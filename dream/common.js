@@ -107,9 +107,10 @@
 
   /* ---------------- 1차시: 프롬프트 작성기 ---------------- */
   const P = {
-    STYLES: ['검은 선 그림(라인 아트)', '귀여운 캐릭터', '스티커', '수채화', '팝아트', '3D 캐릭터', '픽셀 아트', '동화책 일러스트'],
+    // 티셔츠 인쇄용으로 스타일과 색감은 고정이에요 (학생이 고르지 않아요)
+    STYLE: '검은 선 그림(라인 아트)',
+    COLOR: '흑백',
     MOODS: ['밝고 따뜻한', '신나고 활기찬', '멋지고 당당한', '차분하고 평화로운', '신비롭고 환상적인', '귀엽고 사랑스러운'],
-    COLORS: ['흑백', '알록달록한 색', '파스텔 톤', '선명한 원색', '파란 계열', '따뜻한 주황 계열'],
     PRINT: [
       // [키, AI에게 하는 말, 버튼 이름]
       ['white', '배경은 깨끗한 흰색으로', '흰색 배경'],
@@ -145,7 +146,10 @@
       p = p || {};
       const who = clean(p.who), act = clean(p.act), place = clean(p.place), detail = clean(p.detail);
       const out = [];
-      if (who || act) {
+      if (who && !act) {
+        // 행동이 비었으면 "~인 나의 모습", "동물 병원에 있는 ~의 모습"
+        out.push(`${place ? place + '에 있는 ' : ''}${who}의 모습을 그려 줘.`);
+      } else if (who || act) {
         let s = '';
         // "~인 나" → "~인 내가", 그 밖에는 받침에 맞춰 이/가
         if (who) s += (/(^|\s)나$/.test(who) ? who.slice(0, -1) + '내가' : josa(who, '이가')) + ' ';
@@ -157,10 +161,10 @@
       // "청진기를 걸고"처럼 이어지는 말로 끝나면 "있어."를 붙여 문장을 끝내요
       if (detail) out.push(/(고|며|서)$/.test(detail) ? detail + ' 있어.' : endDot(detail));
       const look = [];
-      if (p.style) look.push(`${p.style} 스타일로`);
+      look.push(`${P.STYLE} 스타일로`);
       if (p.mood) look.push(`${p.mood} 분위기를 살려서`);
-      if (p.color) look.push(`${josa(p.color, '으로')} 색칠해서`);
-      if (look.length) out.push(look.join(', ') + ' 그려 줘.');
+      look.push(josa(P.COLOR, '으로'));
+      out.push(look.join(', ') + ' 그려 줘.');
       const pr = P.PRINT.filter(([k]) => (p.print || {})[k]).map(([, t]) => t);
       if (pr.length) out.push('티셔츠에 인쇄할 그림이라서 ' + pr.join(', ') + ' 그려 줘.');
       return out.join(' ');
@@ -172,13 +176,12 @@
         ['누가', !!clean(p.who)],
         ['행동', !!clean(p.act)],
         ['디테일', !!clean(p.detail)],
-        ['스타일', !!p.style],
         ['분위기', !!p.mood],
         ['티셔츠 조건', !!(p.print || {}).white],
       ];
     },
     score(p) { return this.check(p).filter((x) => x[1]).length; },
-    empty() { return { who: '', act: '', place: '', detail: '', style: '', mood: '', color: '', print: { white: true, notext: true, center: true, outline: true } }; },
+    empty() { return { who: '', act: '', place: '', detail: '', mood: '', print: { white: true, notext: true, center: true, outline: true } }; },
   };
 
   /* ---------------- 2차시: 만다라트 ---------------- */

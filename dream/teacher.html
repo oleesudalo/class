@@ -113,7 +113,8 @@ const players = () => list(data.players).sort((a, b) => num(a.at, 0) - num(b.at,
 const act = () => ((data.phase || {}).act) || 'join';
 let toastT = null;
 function toast(m) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2800); }
-const starHtml = (n) => '★'.repeat(n) + `<i>${'★'.repeat(6 - n)}</i>`;
+const MAXSC = PromptKit.check({}).length;
+const starHtml = (n) => { n = Math.min(MAXSC, n); return '★'.repeat(n) + `<i>${'★'.repeat(MAXSC - n)}</i>`; };
 const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ko', { numeric: true });
 const sorted = (arr) => arr.sort(sortBy === 'name' ? byName : (a, b) => num(b.t, 0) - num(a.t, 0));
 
@@ -208,7 +209,7 @@ V.prompt = {
       <div class="row" style="margin:0 0 16px">${sortBtns()}<span class="grow"></span><button type="button" class="ghost" id="pcopy">모두 복사</button><button type="button" class="pri" id="pcsv">엑셀(CSV)로 내려받기</button></div>
       <div id="pw"></div><div class="pgrid" id="pg"></div>`;
     $('pcopy').onclick = async () => { const s = subsP(); if (!s.length) { toast('아직 제출한 학생이 없어요'); return; } toast((await copyText(s.map((x) => `${x.name}\t${x.prompt}`).join('\n'))) ? `${s.length}명의 프롬프트를 복사했어요` : '복사하지 못했어요'); };
-    $('pcsv').onclick = () => { const s = subsP(); if (!s.length) { toast('아직 제출한 학생이 없어요'); return; } download(`프롬프트_${(data.meta || {}).name || room}_${fileDate()}.csv`, [['이름', '프롬프트', '구체성(6점)', '제출 시각', '제출 횟수'], ...s.map((x) => [x.name, x.prompt, x.score, hhmm(x.t), x.v || 1])]); };
+    $('pcsv').onclick = () => { const s = subsP(); if (!s.length) { toast('아직 제출한 학생이 없어요'); return; } download(`프롬프트_${(data.meta || {}).name || room}_${fileDate()}.csv`, [['이름', '프롬프트', `구체성(${MAXSC}점)`, '제출 시각', '제출 횟수'], ...s.map((x) => [x.name, x.prompt, x.score, hhmm(x.t), x.v || 1])]); };
   },
   update() {
     const s = subsP();
@@ -288,7 +289,7 @@ function drawView() {
   const nav = `<button type="button" class="ghost" data-go="-1" ${i ? '' : 'disabled'}>◀ 이전</button><span class="muted">${i + 1} / ${arr.length}</span><button type="button" class="ghost" data-go="1" ${i < arr.length - 1 ? '' : 'disabled'}>다음 ▶</button><button type="button" class="pri" data-close>닫기</button>`;
   if (view.kind === 'p') {
     const pp = x.parts || {};
-    const items = [['누가', pp.who], ['행동', pp.act], ['장소', pp.place], ['디테일', pp.detail], ['스타일', pp.style], ['분위기', pp.mood], ['색감', pp.color]].filter(([, v]) => clean(v));
+    const items = [['누가', pp.who], ['행동', pp.act], ['장소', pp.place], ['디테일', pp.detail], ['분위기', pp.mood]].filter(([, v]) => clean(v));
     $('dbody').innerHTML = `<div class="dh"><h3>${esc(x.name)}</h3><span class="sp"></span>${nav}</div>
       <div class="bigp">${esc(x.prompt)}</div>
       <div class="dmeta"><span class="stars">${starHtml(num(x.score, 0))}</span><div class="checks">${PromptKit.check(pp).map(([n, on]) => `<span class="${on ? 'on' : ''}">${n}</span>`).join('')}</div><span class="grow"></span><span class="muted small">${hhmm(x.t)} 제출${num(x.v, 1) > 1 ? ` · ${x.v}번째` : ''}${pp.custom ? ' · 직접 고친 문장' : ''}</span><button type="button" class="sun" data-copy>프롬프트 복사</button></div>

@@ -41,6 +41,8 @@ main{max-width:1160px;margin:0 auto;padding:22px 16px 80px}
 .grp:last-child{margin-bottom:0}
 .grp .lab{font-weight:700;color:var(--navy);margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
 .grp .lab small{font-weight:400;color:var(--mute);font-size:13px}
+.fixed{background:var(--tint);border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 16px}
+.fixed b{color:var(--navy)}
 .print button[aria-pressed=true]{background:var(--mint)}
 .print button[aria-pressed=true]::before{content:"✓ "}
 .pv{background:var(--navy);color:#fff;border:0}
@@ -222,9 +224,8 @@ V.prompt = {
             ${k === 'detail' ? `<textarea id="f_${k}" data-f="${k}" maxlength="120" placeholder="${esc(ex)}" style="min-height:76px">${esc(pd[k])}</textarea>` : `<input type="text" id="f_${k}" data-f="${k}" maxlength="60" placeholder="${esc(ex)}" value="${esc(pd[k])}">`}</div>`).join('')}
         </section>
         <section class="card"><div class="step"><span class="n">2</span><h3>어떻게 그릴까요?</h3></div>
-          <div class="grp"><div class="lab">그림 스타일 <small>하나만 골라요</small></div><div class="chips">${chip('style', P.STYLES)}</div></div>
+          <div class="fixed">그림 스타일은 <b>${esc(P.STYLE)}</b>, 색감은 <b>${esc(P.COLOR)}</b>으로 정해져 있어요. 티셔츠에 깔끔하게 인쇄하기 위해서예요.</div>
           <div class="grp"><div class="lab">분위기</div><div class="chips">${chip('mood', P.MOODS)}</div></div>
-          <div class="grp"><div class="lab">색감 <small>선택</small></div><div class="chips">${chip('color', P.COLORS)}</div></div>
         </section>
         <section class="card"><div class="step"><span class="n">3</span><h3>티셔츠 인쇄 조건</h3></div>
           <p class="muted small" style="margin:-6px 0 12px">티셔츠에 깔끔하게 찍히도록 AI에게 함께 부탁해요. 필요 없는 건 눌러서 꺼요.</p>
@@ -292,8 +293,8 @@ function drawPreview(rebuild) {
   }
   $('edit').textContent = pd.custom ? '칸 내용으로 다시 만들기' : '직접 고치기';
   const ch = PromptKit.check(pd), sc = ch.filter((x) => x[1]).length;
-  $('stars').innerHTML = '★'.repeat(sc) + `<i>${'★'.repeat(6 - sc)}</i>`;
-  $('stars').setAttribute('aria-label', `구체성 6점 중 ${sc}점`);
+  $('stars').innerHTML = '★'.repeat(sc) + `<i>${'★'.repeat(ch.length - sc)}</i>`;
+  $('stars').setAttribute('aria-label', `구체성 ${ch.length}점 중 ${sc}점`);
   $('checks').innerHTML = ch.map(([n, on]) => `<span class="${on ? 'on' : ''}">${n}</span>`).join('');
 }
 
