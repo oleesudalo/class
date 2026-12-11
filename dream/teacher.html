@@ -235,8 +235,8 @@ V.mandala = {
       <div id="mw"></div><div class="pgrid" id="mg"></div>`;
     $('mcsv').onclick = () => {
       const s = subsM(); if (!s.length) { toast('아직 제출한 학생이 없어요'); return; }
-      download(`만다라트_${(data.meta || {}).name || room}_${fileDate()}.csv`, [['이름', '미래 직업', ...M.CELLS.map(([, n], i) => (i > 5 ? `자유 칸 ${i - 5}` : n)), '한 문장', '제출 시각'],
-        ...s.map((x) => [x.name, x.center, ...M.CELLS.map(([k], i) => (i > 5 && (x.labels || {})[k] ? `[${x.labels[k]}] ` : '') + ((x.cells || {})[k] || '')), x.sentence, hhmm(x.t)])]);
+      download(`만다라트_${(data.meta || {}).name || room}_${fileDate()}.csv`, [['이름', '나의 꿈', ...M.CELLS.map(([, n]) => n), '나의 다짐', '제출 시각'],
+        ...s.map((x) => [x.name, x.center, ...M.CELLS.map(([k]) => ((x.labels || {})[k] ? `[${x.labels[k]}] ` : '') + ((x.cells || {})[k] || '')), x.sentence, hhmm(x.t)])]);
     };
   },
   update() {
@@ -296,7 +296,7 @@ function drawView() {
       ${items.length ? `<div class="parts">${items.map(([n, v]) => `<div><b>${n}</b>${esc(v)}</div>`).join('')}</div>` : ''}`;
   } else {
     $('dbody').innerHTML = `<div class="dh"><h3>${esc(x.name)}</h3><span class="sp"></span>${nav}</div>
-      <div class="mbig">${mandalaHtml(x, { big: true })}<div><div class="kicker" style="margin-bottom:8px">한 문장으로 모은 나의 미래</div>
+      <div class="mbig">${mandalaHtml(x, { big: true })}<div><div class="kicker" style="margin-bottom:8px">나의 다짐</div>
       <div class="sentbox">${clean(x.sentence) ? esc(x.sentence) : '<span class="muted">아직 쓰지 않았어요.</span>'}</div>
       <p class="muted small">${M.filled(x)}/9칸 · ${hhmm(x.t)} 제출${num(x.v, 1) > 1 ? ` · ${x.v}번째` : ''}</p></div></div>`;
   }

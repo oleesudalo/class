@@ -1,6 +1,6 @@
 /* 드림 메이킹 - 선생님·학생 공통 코드
    1차시: 티셔츠에 인쇄할 AI 이미지 프롬프트 작성기
-   2차시: 나의 미래 직업 만다라트 */
+   2차시: 꿈을 이루기 위해 준비할 것 만다라트 */
 (function () {
   'use strict';
 
@@ -186,36 +186,31 @@
 
   /* ---------------- 2차시: 만다라트 ---------------- */
   // [키, 이름, 질문] - 가운데를 둘러싼 8칸 (위 왼쪽부터 시계 방향이 아니라 3×3 순서)
+  // 가운데 = 나의 꿈(미래 직업), 주변 8칸 = 꿈을 이루기 위해 준비할 것
+  // [키, 기본 칸 이름, 질문, 예시] - 칸 이름은 학생이 자기 꿈에 맞게 바꿀 수 있어요
   const M = {
     CELLS: [
-      ['place', '장소 & 분위기', '어떤 장소에서 일하나요? 실내인가요, 야외인가요? 주변 분위기는 어떤가요?'],
-      ['outfit', '옷차림 & 색깔', '무슨 색깔, 어떤 스타일의 옷을 입고 있나요? 유니폼인가요, 정장인가요?'],
-      ['tool', '핵심 소품', '내 손에는 어떤 특별한 도구나 소품이 들려 있나요?'],
-      ['face', '나의 표정', '나의 표정은 어떤가요? 진지하게 집중하나요, 환하게 웃나요?'],
-      ['people', '주변 사람', '내 곁에는 누가 함께 일을 돕거나 지켜보고 있나요?'],
-      ['action', '나의 행동', '지금 나는 무슨 행동을 하고 있나요? 움직임을 구체적으로 상상해요.'],
-      ['free1', '자유 칸', '더 넣고 싶은 장면을 직접 정해요. 예) 시간, 날씨, 동물'],
-      ['free2', '자유 칸', '더 넣고 싶은 장면을 직접 정해요. 예) 나의 꿈, 받고 싶은 상'],
+      ['study', '공부·지식', '어떤 과목이나 지식을 열심히 공부해야 할까요?', '예) 생물·화학 공부하기'],
+      ['skill', '기술·능력', '어떤 기술이나 능력을 길러야 할까요?', '예) 동물과 친해지는 법 익히기'],
+      ['exp', '경험·체험', '어떤 활동이나 체험을 해 보면 좋을까요?', '예) 동물 보호소 봉사, 직업 체험'],
+      ['path', '진학·자격', '어떤 학교·학과에 가거나 어떤 자격증이 필요할까요?', '예) 수의학과 진학하기'],
+      ['habit', '좋은 습관', '매일 꾸준히 실천할 습관은 무엇일까요?', '예) 하루 30분 책 읽기'],
+      ['health', '건강·체력', '꿈을 이루려면 몸을 어떻게 가꿔야 할까요?', '예) 일주일에 3번 운동하기'],
+      ['mind', '마음가짐', '어떤 태도나 성격을 키워야 할까요?', '예) 포기하지 않는 끈기'],
+      ['people', '도움받을 사람', '누구에게 배우거나 도움을 받을 수 있을까요?', '예) 진로 선생님과 상담하기'],
     ],
     // 3×3 화면에서 각 칸이 놓이는 자리 (4번이 가운데)
     POS: [0, 1, 2, 3, 5, 6, 7, 8],
     empty() { return { center: '', cells: {}, labels: {}, sentence: '' }; },
     label(m, k) { const c = M.CELLS.find((x) => x[0] === k); return clean(((m || {}).labels || {})[k]) || (c ? c[1] : ''); },
     filled(m) { return M.CELLS.filter(([k]) => clean(((m || {}).cells || {})[k])).length + (clean((m || {}).center) ? 1 : 0); },
-    // 칸 내용을 모아 한 문장 초안 만들기 (학생이 다듬어요)
+    // 칸 내용으로 다짐 한 문장 초안 만들기 (학생이 다듬어요): 앞에서부터 채운 칸 3개
     draft(m) {
       m = m || {};
-      const c = (k) => clean((m.cells || {})[k]);
-      const bits = [];
-      if (c('place')) bits.push(c('place') + '에서');
-      if (c('outfit')) bits.push(josa(c('outfit'), '을를') + ' 입고');
-      if (c('tool')) bits.push(josa(c('tool'), '을를') + ' 들고');
-      if (c('people')) bits.push(c('people') + '와 함께');
-      if (c('action')) bits.push(c('action'));
-      if (c('face')) bits.push(c('face'));
-      ['free1', 'free2'].forEach((k) => { if (c(k)) bits.push(c(k)); });
+      const items = M.CELLS.map(([k]) => clean((m.cells || {})[k])).filter(Boolean).slice(0, 3);
+      if (!items.length) return '';
       const job = clean(m.center);
-      return bits.length ? `${bits.join(' ')} ${job ? job + '인 ' : ''}나` : '';
+      return `나는 ${job ? josa(job, '이가') + ' 되기 위해 ' : '꿈을 이루기 위해 '}${items.join(', ')}부터 시작하겠다!`;
     },
   };
 
@@ -252,7 +247,7 @@
     m = m || {};
     const big = opts && opts.big;
     const cells = new Array(9);
-    cells[4] = `<div class="mc center"><span class="ml">나의 미래 직업</span><span class="mt">${esc(clean(m.center)) || '<i>비어 있어요</i>'}</span></div>`;
+    cells[4] = `<div class="mc center"><span class="ml">나의 꿈</span><span class="mt">${esc(clean(m.center)) || '<i>비어 있어요</i>'}</span></div>`;
     M.CELLS.forEach(([k], i) => {
       const v = clean((m.cells || {})[k]);
       cells[M.POS[i]] = `<div class="mc${v ? '' : ' blank'}"><span class="ml">${esc(M.label(m, k))}</span><span class="mt">${v ? esc(v) : '<i>-</i>'}</span></div>`;

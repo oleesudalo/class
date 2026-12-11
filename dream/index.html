@@ -195,7 +195,7 @@ V.join = {
     app.innerHTML = `<div class="wait"><div class="ico" aria-hidden="true">🎨</div><h1>준비 완료!</h1>
       <p class="muted">선생님이 활동을 열면 이 화면이 바로 바뀌어요.</p>
       <div class="card" style="text-align:left;margin-top:22px"><div class="row" style="gap:12px;margin-bottom:10px"><span class="kicker">1차시</span><span>티셔츠에 인쇄할 그림의 프롬프트 쓰기</span></div>
-      <div class="row" style="gap:12px"><span class="kicker">2차시</span><span>만다라트로 나의 미래 직업 그리기</span></div></div></div>`;
+      <div class="row" style="gap:12px"><span class="kicker">2차시</span><span>만다라트로 꿈을 이루기 위한 준비 계획 세우기</span></div></div></div>`;
   },
   update() {},
 };
@@ -309,20 +309,19 @@ V.mandala = {
     const saved = store.get(mKey(), null) || (s ? { center: s.center, cells: s.cells || {}, labels: s.labels || {}, sentence: s.sentence || '' } : null);
     md = { ...M.empty(), ...(saved || {}) }; md.cells = { ...(md.cells || {}) }; md.labels = { ...(md.labels || {}) };
     const cells = new Array(9);
-    cells[4] = `<div class="cell mid"><div class="ch">★ 나의 미래 직업</div><textarea id="c_center" data-c="center" maxlength="40" placeholder="예) 따뜻한 마음을 가진 수의사">${esc(md.center)}</textarea><div class="q">'과학자'보다 '인공지능 로봇 공학자'처럼 구체적으로!</div></div>`;
-    M.CELLS.forEach(([k, name, q], i) => {
-      const free = k.startsWith('free');
-      cells[M.POS[i]] = `<div class="cell"><div class="ch" id="h_${k}"><span class="no">${i + 1}</span>${free ? `<input type="text" data-l="${k}" maxlength="10" placeholder="자유 칸 이름" value="${esc(md.labels[k] || '')}" aria-label="자유 칸 ${i - 5} 이름">` : esc(name)}</div>
-        <textarea data-c="${k}" maxlength="80" aria-label="${esc(free ? '자유 칸' : name)}" placeholder="여기에 써요">${esc(md.cells[k] || '')}</textarea><div class="q">${esc(q)}</div></div>`;
+    cells[4] = `<div class="cell mid"><div class="ch">★ 나의 꿈 (미래 직업)</div><textarea id="c_center" data-c="center" maxlength="40" placeholder="예) 따뜻한 마음을 가진 수의사">${esc(md.center)}</textarea><div class="q">'과학자'보다 '인공지능 로봇 공학자'처럼 구체적으로!</div></div>`;
+    M.CELLS.forEach(([k, name, q, ex], i) => {
+      cells[M.POS[i]] = `<div class="cell"><div class="ch" id="h_${k}"><span class="no">${i + 1}</span><input type="text" data-l="${k}" maxlength="10" placeholder="${esc(name)}" value="${esc(md.labels[k] || name)}" aria-label="${i + 1}번 칸 이름 (바꿀 수 있어요)"></div>
+        <textarea data-c="${k}" maxlength="80" aria-label="${esc(name)}" placeholder="${esc(ex)}">${esc(md.cells[k] || '')}</textarea><div class="q">${esc(q)}</div></div>`;
     });
-    app.innerHTML = `<div class="hero"><div class="kicker">2차시 · 만다라트</div><h1>9칸으로 그리는 나의 미래</h1>
-      <p>가운데에 미래 직업을 쓰고, 주변 8칸에 그 모습을 생생하게 만드는 장면을 채워요.</p></div>
+    app.innerHTML = `<div class="hero"><div class="kicker">2차시 · 만다라트</div><h1>나의 꿈을 이루는 만다라트</h1>
+      <p>가운데에 나의 꿈(미래 직업)을 쓰고, 주변 8칸에는 그 꿈을 이루기 위해 <b>준비할 것</b>을 채워요. 칸 이름은 내 꿈에 맞게 바꿔도 돼요.</p></div>
       <div class="ed">${cells.join('')}</div>
       <div class="mbar"><b id="mcount"></b><div class="prog"><i id="mprog"></i></div></div>
-      <section class="card sent"><h3>한 문장으로 모아 보기</h3>
-        <p class="ex">예) "햇살이 들어오는 주방에서 흰색 셰프복을 입고 파스타를 요리하며 웃고 있는 나"</p>
-        <textarea id="sent" maxlength="300" placeholder="칸에 쓴 내용을 이어서 한 장면으로 써 보세요.">${esc(md.sentence)}</textarea>
-        <div class="row" style="margin-top:8px"><button type="button" class="ghost sm" id="fill">칸 내용 모아 오기</button><span class="muted small">모아 온 뒤 자연스럽게 다듬어요.</span></div>
+      <section class="card sent"><h3>나의 다짐 한 문장</h3>
+        <p class="ex">예) "나는 따뜻한 마음을 가진 수의사가 되기 위해 생물 공부와 동물 보호소 봉사부터 시작하겠다!"</p>
+        <textarea id="sent" maxlength="300" placeholder="8칸 중 가장 먼저 시작할 것을 골라 다짐을 써 보세요.">${esc(md.sentence)}</textarea>
+        <div class="row" style="margin-top:8px"><button type="button" class="ghost sm" id="fill">칸 내용으로 초안 만들기</button><span class="muted small">초안을 만든 뒤 내 말로 다듬어요.</span></div>
         <div class="submitbar"><button type="button" class="pri big" id="msend">제출하기</button><p class="status" id="mstat"></p></div>
       </section>`;
     app.querySelectorAll('[data-c]').forEach((el) => { el.oninput = () => {
@@ -340,7 +339,8 @@ V.mandala = {
       if (!clean(md.center)) { toast('가운데 칸에 미래 직업을 먼저 써 주세요'); $('c_center').focus(); return; }
       const prev = msub();
       const cellsOut = {}; M.CELLS.forEach(([k]) => { const v = clean(md.cells[k]); if (v) cellsOut[k] = v.slice(0, 80); });
-      const labelsOut = {}; ['free1', 'free2'].forEach((k) => { const v = clean(md.labels[k]); if (v) labelsOut[k] = v.slice(0, 10); });
+      // 기본 이름에서 바꾼 칸 이름만 저장해요
+      const labelsOut = {}; M.CELLS.forEach(([k, name]) => { const v = clean(md.labels[k]); if (v && v !== name) labelsOut[k] = v.slice(0, 10); });
       $('msend').disabled = true;
       await DB.set(PR('mandalas/' + cid), { name: me().name, center: clean(md.center).slice(0, 40), cells: cellsOut, labels: labelsOut, sentence: clean(md.sentence).slice(0, 300), v: num(prev && prev.v, 0) + 1, t: Date.now() });
       $('msend').disabled = false;
