@@ -203,7 +203,8 @@ V.join = {
 /* ---------- 1차시: 프롬프트 작성기 ---------- */
 const sub = () => ((data.prompts || {})[cid]) || null;
 let pd = null; // 작성 중인 내용
-const pKey = () => `d_p_${room}_${cid}`;
+const rs = () => num(((data || {}).meta || {}).reset, 0); // 선생님이 초기화하면 바뀌어요
+const pKey = () => `d_p_${room}_${rs()}_${cid}`;
 function loadDraft() {
   const s = sub();
   const base = PromptKit.empty();
@@ -301,7 +302,7 @@ function drawPreview(rebuild) {
 /* ---------- 2차시: 만다라트 ---------- */
 const msub = () => ((data.mandalas || {})[cid]) || null;
 let md = null;
-const mKey = () => `d_m_${room}_${cid}`;
+const mKey = () => `d_m_${room}_${rs()}_${cid}`;
 const saveM = () => store.set(mKey(), md);
 V.mandala = {
   build() {
