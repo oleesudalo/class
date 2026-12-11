@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>드림 메이킹 · 선생님</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.top{background:var(--navy);color:#fff;padding:12px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{font-weight:700;font-size:19px}
+.brand small{color:var(--sun);font-weight:500;font-size:13px;margin-left:8px}
+.roomchip{color:var(--lav);font-size:14px}
+.roomchip b{color:#fff;font-size:20px;letter-spacing:.06em;margin:0 2px}
+.top .sp{flex:1}
+.top .ghost{color:#fff;border-color:#ffffff40;min-height:38px}
+.top .ghost:hover{background:#ffffff14}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:10px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;position:sticky;top:62px;z-index:19}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav button{background:transparent;min-height:40px;border-radius:10px}
+.nav button[aria-current=true]{background:var(--navy);color:#fff}
+.stu{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px}
+.stu .chips button{min-height:36px;font-size:14px}
+.stu .chips button[aria-pressed=true]{background:var(--mint)}
+main{max-width:1320px;margin:0 auto;padding:24px 22px 90px}
+.vh{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin:0 0 18px}
+.vh h2{margin:0;font-size:28px;color:var(--navy);font-weight:700;letter-spacing:-.02em}
+.vh p{margin:4px 0 0;color:var(--mute)}
+.vh .sp{flex:1}
+.count{font-size:15px;color:var(--mute)}
+.count b{font-size:26px;color:var(--navy)}
+.notice{background:var(--sunT);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 16px;font-weight:500}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.rooms button{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;min-height:110px;display:flex;flex-direction:column;gap:2px}
+.rooms button:hover{border-color:var(--navy2)}
+.rooms .rc{font-size:30px;font-weight:700;color:var(--navy);letter-spacing:.06em}
+.joinbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.qr{background:#fff;padding:14px;border-radius:16px;border:1px solid var(--line);width:260px}
+.qr svg{width:100%;height:auto;display:block}
+.code{font-size:84px;font-weight:700;color:var(--navy);letter-spacing:.08em;line-height:1.1}
+.url{font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.names span{background:var(--tint);border-radius:999px;padding:6px 14px;font-size:15px}
+.waiting{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.waiting span{background:var(--coralT);color:#b3392e;border-radius:999px;padding:3px 10px;font-size:13px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:0;font-weight:400;align-items:stretch}
+.pc:hover{border-color:var(--navy2);box-shadow:0 6px 20px #1b215014}
+.pc .hd{display:flex;align-items:center;gap:8px}
+.pc .hd b{font-size:17px;color:var(--navy);font-weight:700}
+.pc .hd .stars{margin-left:auto;font-size:15px}
+.pc .tx{font-size:15px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.pc .ft{font-size:13px;color:var(--mute);margin-top:auto}
+.pc .ft .new{color:var(--coral);font-weight:700}
+.mcard .mgrid{gap:4px}
+.mcard .mc{padding:5px;border-radius:8px}
+.mcard .mc .ml{font-size:10px}
+.mcard .mc .mt{font-size:11.5px}
+.mcard .mc.center .mt{font-size:13px}
+dialog{border:0;border-radius:24px;padding:0;width:min(1100px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:#1b2150b3}
+.dlg{padding:26px 30px}
+.dh{display:flex;align-items:center;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.dh h3{margin:0;font-size:28px;color:var(--navy);font-weight:700}
+.dh .sp{flex:1}
+.bigp{background:var(--navy);color:#fff;border-radius:18px;padding:26px 30px;font-size:clamp(20px,2.4vw,28px);line-height:1.7;overflow-wrap:anywhere}
+.dmeta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.dmeta .stars{font-size:24px}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:16px}
+.parts div{background:var(--tint);border-radius:12px;padding:10px 14px;font-size:15px}
+.parts b{display:block;font-size:12px;color:var(--mute)}
+.mbig{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.sentbox{background:var(--sunT);border-radius:16px;padding:18px 20px;font-size:22px;line-height:1.6;color:var(--navy)}
+.list{display:grid;gap:8px}
+.list .it{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.list .it b{font-weight:500}
+.danger{background:var(--coralT);color:#b3392e}
+.danger:hover{background:#ffd9d4}
+@media(max-width:900px){.mbig,.joinbox{grid-template-columns:minmax(0,1fr)}.qr{width:220px}.code{font-size:60px}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo-banner" hidden>체험 모드예요 · 같은 브라우저의 다른 탭에서 학생 화면을 열어 연습할 수 있어요</div>
+<header class="top"><div class="brand">드림 메이킹<small>선생님 화면</small></div><span class="roomchip" id="roomChip"></span><span class="sp"></span><button type="button" class="ghost sm" id="leave" hidden>반 고르기</button></header>
+<div class="bar" id="ctl" hidden>
+  <nav class="nav" id="nav" aria-label="화면"></nav>
+  <div class="stu"><span class="muted">학생 화면</span><div class="chips" id="stu"></div></div>
+</div>
+<main id="main"><p class="muted">불러오는 중…</p></main>
+<dialog id="dlg"><div class="dlg" id="dbody"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="lib/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(async function () {
+'use strict';
+const { DB, P, PromptKit, M, esc, clean, num, list, hhmm, joinUrl, store, copyText, mandalaHtml } = G;
+const $ = (id) => document.getElementById(id);
+const main = $('main');
+const mode = await DB.init();
+$('demo').hidden = mode !== 'demo';
+if (mode === 'demo' && DB.error) $('demo').textContent = '체험 모드예요 (Firebase에 연결하지 못했어요: ' + DB.error + ')';
+
+const TABS = [['join', '접속'], ['prompt', '1차시 프롬프트'], ['mandala', '2차시 만다라트'], ['manage', '관리']];
+const ACTS = [['join', '대기'], ['prompt', '1차시 프롬프트'], ['mandala', '2차시 만다라트']];
+let room = new URLSearchParams(location.search).get('room') || store.get('d_t_room', '');
+let data = {}, unsub = null, tab = store.get('d_t_tab', 'join'), built = '', sortBy = store.get('d_t_sort', 'time'), seen = {};
+if (!TABS.some((t) => t[0] === tab)) tab = 'join';
+const PR = (p) => `rooms/${room}/${p}`;
+const players = () => list(data.players).sort((a, b) => num(a.at, 0) - num(b.at, 0));
+const act = () => ((data.phase || {}).act) || 'join';
+let toastT = null;
+function toast(m) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2800); }
+const starHtml = (n) => '★'.repeat(n) + `<i>${'★'.repeat(6 - n)}</i>`;
+const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ko', { numeric: true });
+const sorted = (arr) => arr.sort(sortBy === 'name' ? byName : (a, b) => num(b.t, 0) - num(a.t, 0));
+
+/* ---------- 반 고르기 ---------- */
+async function roomPicker(msg) {
+  if (unsub) { unsub(); unsub = null; }
+  room = ''; store.set('d_t_room', ''); built = '';
+  history.replaceState(null, '', location.pathname + (/demo=1/.test(location.search) ? '?demo=1' : ''));
+  $('ctl').hidden = true; $('leave').hidden = true; $('roomChip').textContent = '';
+  const all = (await DB.get('rooms')) || {};
+  const mine = Object.entries(all).filter(([, r]) => r && r.meta && r.meta.app === G.APP).sort((a, b) => (b[1].meta.created || 0) - (a[1].meta.created || 0));
+  main.innerHTML = `<div class="vh"><div><h2>반 고르기</h2><p>반마다 방을 하나 만들고, 1·2차시 모두 같은 방을 열어요.</p></div></div>
+    ${msg ? `<p style="color:var(--coral);font-weight:700">${esc(msg)}</p>` : ''}
+    <div class="card" style="max-width:560px"><b>새 반 만들기</b>
+      <div class="row" style="margin-top:10px"><input type="text" id="rn" placeholder="예) 2학년 3반" maxlength="20" style="flex:1 1 200px;width:auto"><button type="button" id="rc" class="pri">만들기</button></div></div>
+    <h3 style="margin:26px 0 12px;color:var(--navy)">만든 반 (${mine.length})</h3>
+    <div class="rooms">${mine.map(([code, r]) => `<button type="button" data-room="${esc(code)}"><span class="rc">${esc(code)}</span><b>${esc(r.meta.name || '')}</b><span class="muted small">학생 ${Object.keys(r.players || {}).length}명 · 프롬프트 ${Object.keys(r.prompts || {}).length} · 만다라트 ${Object.keys(r.mandalas || {}).length}</span></button>`).join('') || '<p class="muted">아직 없어요.</p>'}</div>`;
+  $('rc').onclick = async () => {
+    const name = clean($('rn').value) || '우리 반';
+    let code;
+    for (let i = 0; i < 60; i++) { code = String(1000 + Math.floor(Math.random() * 9000)); if (!all[code]) break; }
+    if (all[code]) { toast('빈 방 번호를 찾지 못했어요. 다시 눌러 주세요'); return; }
+    await DB.set(`rooms/${code}`, { meta: { name, app: G.APP, created: Date.now() }, phase: { act: 'join', t: Date.now() } });
+    tab = 'join'; store.set('d_t_tab', 'join');
+    openRoom(code);
+  };
+  $('rn').onkeydown = (e) => { if (e.key === 'Enter') $('rc').click(); };
+  main.querySelectorAll('[data-room]').forEach((b) => { b.onclick = () => openRoom(b.dataset.room); });
+}
+function openRoom(code) {
+  room = code; store.set('d_t_room', code); built = ''; seen = {};
+  history.replaceState(null, '', location.pathname + '?room=' + code + (/demo=1/.test(location.search) ? '&demo=1' : ''));
+  if (unsub) unsub();
+  unsub = DB.on(`rooms/${code}`, (v) => {
+    if (!v || !v.meta || v.meta.app !== G.APP) { roomPicker('그 반이 없어요. 새로 만들어 주세요.'); return; }
+    data = v; render();
+  });
+}
+$('leave').onclick = () => roomPicker();
+
+/* ---------- 그리기 ---------- */
+function render() {
+  $('ctl').hidden = false; $('leave').hidden = false;
+  $('roomChip').innerHTML = `방 <b>${esc(room)}</b> · ${esc((data.meta || {}).name || '')} · 학생 ${players().length}명 · ${mode === 'demo' ? '체험 모드' : '실시간 연결'}`;
+  $('nav').innerHTML = TABS.map(([id, name]) => `<button type="button" data-tab="${id}" aria-current="${id === tab}">${name}</button>`).join('');
+  $('stu').innerHTML = ACTS.map(([id, name]) => `<button type="button" data-act="${id}" aria-pressed="${act() === id}">${name}</button>`).join('');
+  if (built !== tab) { V[tab].build(); built = tab; }
+  V[tab].update();
+  if ($('dlg').open && view) drawView();
+}
+$('nav').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; store.set('d_t_tab', tab); built = ''; render(); } };
+function setAct(a) { if (act() !== a) { DB.set(PR('phase'), { act: a, t: Date.now() }); toast(`학생 화면을 '${ACTS.find((x) => x[0] === a)[1]}'로 바꿨어요`); } }
+$('stu').onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) setAct(b.dataset.act); };
+main.addEventListener('click', (e) => { const b = e.target.closest('[data-setact]'); if (b) setAct(b.dataset.setact); });
+const actNotice = (want, label) => (act() === want ? '' : `<div class="notice">학생 화면이 지금 '${esc((ACTS.find((x) => x[0] === act()) || [])[1] || '')}'예요.<button type="button" class="sun sm" data-setact="${want}">학생 화면을 ${label}로 바꾸기</button></div>`);
+function download(name, rows) {
+  const csv = '﻿' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const fileDate = () => { const d = new Date(); return `${d.getMonth() + 1}월${d.getDate()}일`; };
+const notYet = (subs) => { const ids = new Set(subs.map((s) => s.id)); return players().filter((p) => !ids.has(p.id)); };
+const sortBtns = () => `<div class="chips" id="sort"><button type="button" data-sort="time" aria-pressed="${sortBy === 'time'}">최근 제출순</button><button type="button" data-sort="name" aria-pressed="${sortBy === 'name'}">이름순</button></div>`;
+main.addEventListener('click', (e) => { const b = e.target.closest('[data-sort]'); if (b) { sortBy = b.dataset.sort; store.set('d_t_sort', sortBy); built = ''; render(); } });
+
+const V = {};
+/* 접속 */
+V.join = {
+  build() {
+    const url = joinUrl(room);
+    let qr = '<div style="padding:30px">QR을 못 불러왔어요</div>';
+    try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 8, margin: 0 }); } catch (e) { /* */ }
+    main.innerHTML = `<div class="card"><div class="joinbox"><div class="qr">${qr}</div>
+      <div><div class="muted" style="font-weight:700">학생 노트북·휴대폰으로 QR을 찍거나, 주소에 들어와 방 번호를 넣어요</div>
+      <div class="code">${esc(room)}</div><div class="url">${esc(url)}</div>
+      <p class="muted small" style="margin:12px 0 0">학생은 로그인 없이 번호와 이름만 써요. 위쪽 오른쪽 <b>학생 화면</b> 버튼으로 학생들이 보는 활동을 바꿔요.</p></div></div></div>
+      <div class="card" style="margin-top:16px"><h3 id="jc"></h3><div class="names" id="jn"></div></div>`;
+  },
+  update() {
+    const ps = players();
+    $('jc').textContent = `들어온 학생 ${ps.length}명`;
+    $('jn').innerHTML = ps.map((p) => `<span>${esc(p.name)}</span>`).join('') || '<span class="muted" style="background:none">아직 없어요</span>';
+  },
+};
+/* 1차시 */
+V.prompt = {
+  build() {
+    main.innerHTML = `<div id="pn"></div><div class="vh"><div><h2>1차시 · 티셔츠 그림 프롬프트</h2><p>카드를 누르면 크게 보여요. 학생이 고쳐서 다시 내면 바로 바뀌어요.</p></div><span class="sp"></span>
+      <div class="count" id="pc"></div></div>
+      <div class="row" style="margin:0 0 16px">${sortBtns()}<span class="grow"></span><button type="button" class="ghost" id="pcopy">모두 복사</button><button type="button" class="pri" id="pcsv">엑셀(CSV)로 내려받기</button></div>
+      <div id="pw"></div><div class="pgrid" id="pg"></div>`;
+    $('pcopy').onclick = async () => { const s = subsP(); if (!s.length) { toast('아직 제출한 학생이 없어요'); return; } toast((await copyText(s.map((x) => `${x.name}\t${x.prompt}`).join('\n'))) ? `${s.length}명의 프롬프트를 복사했어요` : '복사하지 못했어요'); };
+    $('pcsv').onclick = () => { const s = subsP(); if (!s.length) { toast('아직 제출한 학생이 없어요'); return; } download(`프롬프트_${(data.meta || {}).name || room}_${fileDate()}.csv`, [['이름', '프롬프트', '구체성(6점)', '제출 시각', '제출 횟수'], ...s.map((x) => [x.name, x.prompt, x.score, hhmm(x.t), x.v || 1])]); };
+  },
+  update() {
+    const s = subsP();
+    $('pn').innerHTML = actNotice('prompt', '1차시');
+    $('pc').innerHTML = `제출 <b>${s.length}</b> / ${players().length}명`;
+    const w = notYet(s);
+    $('pw').innerHTML = w.length && s.length ? `<p class="muted small" style="margin:0">아직 안 낸 학생</p><div class="waiting" style="margin-bottom:16px">${w.map((p) => `<span>${esc(p.name)}</span>`).join('')}</div>` : '';
+    $('pg').innerHTML = s.map((x) => { const isNew = seen['p' + x.id] !== undefined && seen['p' + x.id] !== x.t; return `<button type="button" class="pc" data-open="p:${esc(x.id)}">
+      <div class="hd"><b>${esc(x.name)}</b><span class="stars">${starHtml(num(x.score, 0))}</span></div>
+      <div class="tx">${esc(x.prompt)}</div>
+      <div class="ft">${hhmm(x.t)}${num(x.v, 1) > 1 ? ` · ${x.v}번째 제출` : ''}${isNew ? ' · <span class="new">방금 고침</span>' : ''}</div></button>`; }).join('') || '<p class="empty">아직 제출한 학생이 없어요. 학생 화면을 1차시로 바꿔 주세요.</p>';
+    s.forEach((x) => { if (seen['p' + x.id] === undefined) seen['p' + x.id] = x.t; });
+  },
+};
+const subsP = () => sorted(list(data.prompts).filter((x) => x.prompt));
+const subsM = () => sorted(list(data.mandalas));
+/* 2차시 */
+V.mandala = {
+  build() {
+    main.innerHTML = `<div id="mn"></div><div class="vh"><div><h2>2차시 · 만다라트</h2><p>카드를 누르면 크게 보여요. 학생이 고쳐서 다시 내면 바로 바뀌어요.</p></div><span class="sp"></span>
+      <div class="count" id="mcnt"></div></div>
+      <div class="row" style="margin:0 0 16px">${sortBtns()}<span class="grow"></span><button type="button" class="pri" id="mcsv">엑셀(CSV)로 내려받기</button></div>
+      <div id="mw"></div><div class="pgrid" id="mg"></div>`;
+    $('mcsv').onclick = () => {
+      const s = subsM(); if (!s.length) { toast('아직 제출한 학생이 없어요'); return; }
+      download(`만다라트_${(data.meta || {}).name || room}_${fileDate()}.csv`, [['이름', '미래 직업', ...M.CELLS.map(([, n], i) => (i > 5 ? `자유 칸 ${i - 5}` : n)), '한 문장', '제출 시각'],
+        ...s.map((x) => [x.name, x.center, ...M.CELLS.map(([k], i) => (i > 5 && (x.labels || {})[k] ? `[${x.labels[k]}] ` : '') + ((x.cells || {})[k] || '')), x.sentence, hhmm(x.t)])]);
+    };
+  },
+  update() {
+    const s = subsM();
+    $('mn').innerHTML = actNotice('mandala', '2차시');
+    $('mcnt').innerHTML = `제출 <b>${s.length}</b> / ${players().length}명`;
+    const w = notYet(s);
+    $('mw').innerHTML = w.length && s.length ? `<p class="muted small" style="margin:0">아직 안 낸 학생</p><div class="waiting" style="margin-bottom:16px">${w.map((p) => `<span>${esc(p.name)}</span>`).join('')}</div>` : '';
+    $('mg').innerHTML = s.map((x) => `<button type="button" class="pc mcard" data-open="m:${esc(x.id)}">
+      <div class="hd"><b>${esc(x.name)}</b><span class="muted small" style="margin-left:auto">${M.filled(x)}/9칸</span></div>
+      ${mandalaHtml(x)}
+      <div class="ft">${hhmm(x.t)}${num(x.v, 1) > 1 ? ` · ${x.v}번째 제출` : ''}</div></button>`).join('') || '<p class="empty">아직 제출한 학생이 없어요. 학생 화면을 2차시로 바꿔 주세요.</p>';
+  },
+};
+/* 관리 */
+V.manage = {
+  build() {
+    main.innerHTML = `<div class="vh"><div><h2>관리</h2><p>반 이름 바꾸기, 학생 지우기, 기록 지우기를 해요.</p></div></div>
+      <div class="card" style="max-width:720px"><h3>반 이름</h3><div class="row"><input type="text" id="mname" maxlength="20" style="flex:1 1 200px;width:auto"><button type="button" class="pri" id="msave">저장</button></div></div>
+      <div class="card" style="max-width:720px;margin-top:16px"><h3>학생 (<span id="mpc"></span>명)</h3><p class="muted small" style="margin:-6px 0 12px">잘못 들어온 이름을 지워요. 그 학생이 낸 프롬프트와 만다라트도 함께 지워져요.</p><div class="list" id="mpl"></div></div>
+      <div class="card" style="max-width:720px;margin-top:16px"><h3>기록 지우기</h3><div class="row">
+        <button type="button" class="danger" id="xp">1차시 프롬프트 모두 지우기</button><button type="button" class="danger" id="xm">2차시 만다라트 모두 지우기</button><button type="button" class="danger" id="xr">이 반 통째로 지우기</button></div></div>`;
+    $('mname').value = (data.meta || {}).name || '';
+    $('msave').onclick = async () => { await DB.set(PR('meta/name'), clean($('mname').value).slice(0, 20) || '우리 반'); toast('반 이름을 바꿨어요'); };
+    $('xp').onclick = () => { if (confirm('1차시 프롬프트를 모두 지울까요? 되돌릴 수 없어요.')) { DB.remove(PR('prompts')); toast('프롬프트를 지웠어요'); } };
+    $('xm').onclick = () => { if (confirm('2차시 만다라트를 모두 지울까요? 되돌릴 수 없어요.')) { DB.remove(PR('mandalas')); toast('만다라트를 지웠어요'); } };
+    $('xr').onclick = async () => { if (confirm(`방 ${room}을(를) 통째로 지울까요? 학생과 모든 기록이 사라지고 되돌릴 수 없어요.`)) { const r = room; await roomPicker(); await DB.remove(`rooms/${r}`); toast('반을 지웠어요'); } };
+    $('mpl').onclick = async (e) => {
+      const b = e.target.closest('[data-del]'); if (!b) return;
+      const p = (data.players || {})[b.dataset.del]; if (!p) return;
+      if (!confirm(`'${p.name}' 학생을 지울까요?`)) return;
+      await DB.update(`rooms/${room}`, { ['players/' + b.dataset.del]: null, ['prompts/' + b.dataset.del]: null, ['mandalas/' + b.dataset.del]: null });
+    };
+  },
+  update() {
+    const ps = players();
+    $('mpc').textContent = ps.length;
+    $('mpl').innerHTML = ps.map((p) => `<div class="it"><b class="grow">${esc(p.name)}</b><span class="muted small">${(data.prompts || {})[p.id] ? '프롬프트 ✓' : ''} ${(data.mandalas || {})[p.id] ? '만다라트 ✓' : ''}</span><button type="button" class="sm danger" data-del="${esc(p.id)}">지우기</button></div>`).join('') || '<p class="empty">아직 없어요.</p>';
+  },
+};
+
+/* ---------- 크게 보기 ---------- */
+let view = null; // { kind: 'p'|'m', id }
+main.addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (!b) return; const [kind, id] = b.dataset.open.split(':'); view = { kind, id }; drawView(); $('dlg').showModal(); });
+function drawView() {
+  const arr = view.kind === 'p' ? subsP() : subsM();
+  const i = arr.findIndex((x) => x.id === view.id);
+  if (i < 0) { $('dlg').close(); return; }
+  const x = arr[i];
+  const nav = `<button type="button" class="ghost" data-go="-1" ${i ? '' : 'disabled'}>◀ 이전</button><span class="muted">${i + 1} / ${arr.length}</span><button type="button" class="ghost" data-go="1" ${i < arr.length - 1 ? '' : 'disabled'}>다음 ▶</button><button type="button" class="pri" data-close>닫기</button>`;
+  if (view.kind === 'p') {
+    const pp = x.parts || {};
+    const items = [['누가', pp.who], ['행동', pp.act], ['장소', pp.place], ['디테일', pp.detail], ['스타일', pp.style], ['분위기', pp.mood], ['색감', pp.color]].filter(([, v]) => clean(v));
+    $('dbody').innerHTML = `<div class="dh"><h3>${esc(x.name)}</h3><span class="sp"></span>${nav}</div>
+      <div class="bigp">${esc(x.prompt)}</div>
+      <div class="dmeta"><span class="stars">${starHtml(num(x.score, 0))}</span><div class="checks">${PromptKit.check(pp).map(([n, on]) => `<span class="${on ? 'on' : ''}">${n}</span>`).join('')}</div><span class="grow"></span><span class="muted small">${hhmm(x.t)} 제출${num(x.v, 1) > 1 ? ` · ${x.v}번째` : ''}${pp.custom ? ' · 직접 고친 문장' : ''}</span><button type="button" class="sun" data-copy>프롬프트 복사</button></div>
+      ${items.length ? `<div class="parts">${items.map(([n, v]) => `<div><b>${n}</b>${esc(v)}</div>`).join('')}</div>` : ''}`;
+  } else {
+    $('dbody').innerHTML = `<div class="dh"><h3>${esc(x.name)}</h3><span class="sp"></span>${nav}</div>
+      <div class="mbig">${mandalaHtml(x, { big: true })}<div><div class="kicker" style="margin-bottom:8px">한 문장으로 모은 나의 미래</div>
+      <div class="sentbox">${clean(x.sentence) ? esc(x.sentence) : '<span class="muted">아직 쓰지 않았어요.</span>'}</div>
+      <p class="muted small">${M.filled(x)}/9칸 · ${hhmm(x.t)} 제출${num(x.v, 1) > 1 ? ` · ${x.v}번째` : ''}</p></div></div>`;
+  }
+}
+$('dbody').addEventListener('click', async (e) => {
+  if (e.target.closest('[data-close]')) { $('dlg').close(); return; }
+  const g = e.target.closest('[data-go]');
+  if (g) { const arr = view.kind === 'p' ? subsP() : subsM(); const i = arr.findIndex((x) => x.id === view.id) + Number(g.dataset.go); if (arr[i]) { view.id = arr[i].id; drawView(); } return; }
+  if (e.target.closest('[data-copy]')) { const x = subsP().find((y) => y.id === view.id); if (x) toast((await copyText(x.prompt)) ? '복사했어요' : '복사하지 못했어요'); }
+});
+$('dlg').addEventListener('click', (e) => { if (e.target === $('dlg')) $('dlg').close(); });
+document.addEventListener('keydown', (e) => { if (!$('dlg').open) return; if (e.key === 'ArrowRight') { const b = $('dbody').querySelector('[data-go="1"]'); if (b && !b.disabled) b.click(); } if (e.key === 'ArrowLeft') { const b = $('dbody').querySelector('[data-go="-1"]'); if (b && !b.disabled) b.click(); } });
+
+if (room) {
+  const meta = await DB.get(`rooms/${room}/meta`);
+  if (meta && meta.app === G.APP) openRoom(room); else roomPicker();
+} else roomPicker();
+})();
+</script>
+</body>
+</html>
