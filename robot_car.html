@@ -325,7 +325,7 @@ M.turtle=(el,a,id)=>{const SH=[[3,'정삼각형'],[4,'정사각형'],[5,'정오�
 
 /* 선 따라가기 */
 M.line=(el,a,id)=>{const W=640,H=380;const modes=a.learn?[['me','내가 운전하며 가르치기'],['copy','로봇이 따라 하기']]:[['me','내가 운전하기'],['robot','로봇 규칙으로 달리기']];let mode=modes[0][0],run=false,raf=0,steer=0,car,trail,on=0,tot=0,rec=[],ri=0;
- el.innerHTML=`<div class="lv">${modes.map(x=>`<button data-m="${x[0]}" aria-pressed="${x[0]===mode}">${x[1]}</button>`).join('')}</div><canvas width="${W}" height="${H}"></canvas><div class="row"><button class="cmd" data-s="-1" style="font-size:22px">◀ 왼쪽</button><button class="go big" data-go>출발!</button><button class="cmd" data-s="1" style="font-size:22px">오른쪽 ▶</button><button class="ghost" data-halt>멈추기</button></div><p class="msg"></p>${a.note?`<p class="hint">${a.note}</p>`:''}`;
+ el.innerHTML=`<div class="lv">${modes.map(x=>`<button data-m="${x[0]}" aria-pressed="${x[0]===mode}">${x[1]}</button>`).join('')}</div><canvas width="${W}" height="${H}"></canvas><div class="row"><button class="cmd" data-s="-1" style="font-size:22px">◀ 왼쪽</button><button class="go big" data-go>출발!</button><button class="cmd" data-s="1" style="font-size:22px">오른쪽 ▶</button><button class="ghost" data-halt>멈추기</button><button class="ghost" data-home>처음 위치로</button></div><p class="msg"></p>${a.note?`<p class="hint">${a.note}</p>`:''}`;
  const cv=$('canvas',el),cx=cv.getContext('2d');const pts=[];for(let k=0;k<=240;k++){const t=k/240*Math.PI*2,r=1+.16*Math.sin(3*t);pts.push([W/2+235*r*Math.cos(t),H/2+130*r*Math.sin(t)])}
  const path=new Path2D();pts.forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]));path.closePath();
  const onLine=(x,y)=>{cx.lineWidth=30;return cx.isPointInStroke(path,x,y)};
@@ -338,9 +338,9 @@ M.line=(el,a,id)=>{const W=640,H=380;const modes=a.learn?[['me','내가 운전�
   cx.beginPath();cx.arc(sx,sy,6,0,7);cx.fillStyle=s?'#22a55a':'#e8402a';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke();return s}
  function loop(){const sx=car.x+Math.cos(car.h)*16,sy=car.y+Math.sin(car.h)*16;const s=onLine(sx,sy);let st=steer;
   if(mode==='robot')st=s?1:-1;if(mode==='copy')st=rec[ri++]??0;if(mode==='me'&&a.learn)rec.push(steer);
-  car.h+=st*.065;car.x+=Math.cos(car.h)*1.7;car.y+=Math.sin(car.h)*1.7;car.x=Math.max(5,Math.min(W-5,car.x));car.y=Math.max(5,Math.min(H-5,car.y));
+  const sp=a.speed||1.7;car.h+=st*.065*Math.min(1,sp/1.4);car.x+=Math.cos(car.h)*sp;car.y+=Math.sin(car.h)*sp;car.x=Math.max(5,Math.min(W-5,car.x));car.y=Math.max(5,Math.min(H-5,car.y));
   trail.push([car.x,car.y]);if(trail.length>500)trail.shift();tot++;if(onLine(car.x,car.y))on++;draw();
-  const msg=$('.msg',el);const lim=mode==='copy'?rec.length:a.learn?900:1100;
+  const msg=$('.msg',el);const lim=mode==='copy'?rec.length:a.learn?1500:1100;
   if(tot>=lim){run=false;const pc=Math.round(on/tot*100);
    if(mode==='robot'){msg.textContent=`로봇은 선 위에 ${pc}% 있었어요. 파란 자국을 봐요, 비틀비틀하죠?`;msg.className='msg ok';done(id,el)}
    else if(mode==='copy'){msg.textContent=`로봇이 내 운전을 보고 똑같이 따라 했어요! (선 위 ${pc}%)`;msg.className='msg ok';done(id,el)}
@@ -349,7 +349,8 @@ M.line=(el,a,id)=>{const W=640,H=380;const modes=a.learn?[['me','내가 운전�
   if(run)raf=requestAnimationFrame(loop)}
  el.addEventListener('click',e=>{const mb=e.target.closest('[data-m]');if(mb){mode=mb.dataset.m;$$('[data-m]',el).forEach(x=>x.setAttribute('aria-pressed',x===mb));run=false;cancelAnimationFrame(raf);reset();$('.msg',el).textContent='';return}
   if(e.target.closest('[data-go]')){if(mode==='copy'&&!rec.length){$('.msg',el).textContent='먼저 "내가 운전하며 가르치기"를 해요.';return}if(mode==='me'&&a.learn)rec=[];cancelAnimationFrame(raf);reset();run=true;loop();return}
-  if(e.target.closest('[data-halt]')){run=false;cancelAnimationFrame(raf)}});
+  if(e.target.closest('[data-halt]')){run=false;cancelAnimationFrame(raf)}
+  if(e.target.closest('[data-home]')){run=false;cancelAnimationFrame(raf);reset();const m=$('.msg',el);m.textContent='처음 위치로 돌아왔어요.';m.className='msg'}});
  $$('[data-s]',el).forEach(b=>{const v=+b.dataset.s;b.addEventListener('pointerdown',e=>{e.preventDefault();steer=v});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>steer=0))});
  el.tabIndex=-1;el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')steer=-1;if(e.key==='ArrowRight')steer=1});el.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer=0});
  reset()};
@@ -518,7 +519,7 @@ const L=[
  {k:'links',p:1,m:10,title:'영상 보기',say:'한국과학창의재단 영상이에요. (PPT에 있는 주소)',items:[{t:'미래 교통 수단과 강·약 인공지능',u:'https://sai.software.kr/_static/contents/2023primary/video.html?url=07/01'},{t:'자율주행 자동차',u:'https://sai.software.kr/_static/contents/2023primary/video.html?url=07/04'},{t:'자율주행 자동차가 사회에 미치는 영향과 윤리',u:'https://sai.software.kr/_static/contents/2023primary/video.html?url=07/12'}]},
  {k:'quiz',p:1,m:10,title:'인공지능 퀴즈',say:'알맞은 답을 골라요.',items:[{pic:'🚗',q:'운전만 아주 잘하는 인공지능은?',o:['한 가지만 잘하는 인공지능(약인공지능)','사람처럼 무엇이든 하는 인공지능(강인공지능)'],a:0},{pic:'🧠',q:'사람처럼 생각하고 스스로 결정하는 인공지능은?',o:['약인공지능','강인공지능'],a:1},{q:'사람이 운전하는 모습을 보고 따라 배우는 것은?',o:['모방 학습','줄넘기','받아쓰기'],a:0}]},
  {k:'match',p:1,m:10,title:'자율주행 자동차의 눈',say:'센서와 하는 일을 짝지어요.',pairs:[['카메라','차선과 표지판을 봐요'],['라이다','레이저 빛을 쏘아 물건을 알아내요'],['레이더','전파로 거리와 속도를 재요']]},
- {k:'line',p:1,m:10,learn:true,title:'모방 학습 놀이',say:'내가 먼저 운전해서 가르쳐 주면, 로봇이 보고 똑같이 따라 해요.',note:'모방 학습: 사람이 하는 것을 보고 따라 배우는 인공지능이에요. 잘 운전할수록 로봇도 잘 따라 해요.'},
+ {k:'line',p:1,m:10,learn:true,speed:.9,title:'모방 학습 놀이',say:'내가 먼저 운전해서 가르쳐 주면, 로봇이 보고 똑같이 따라 해요.',note:'모방 학습: 사람이 하는 것을 보고 따라 배우는 인공지능이에요. 잘 운전할수록 로봇도 잘 따라 해요.'},
  {k:'links',p:2,m:20,title:'웹 게임',say:'태블릿이나 컴퓨터로 해 봐요.',items:[{t:'차선 인식 게임',u:'https://sai.software.kr/_static/contents/2023primary/07/07_06.html?lock=false'},{t:'모방 학습 게임',u:'https://sai.software.kr/_static/contents/2023primary/07/07_10.html?lock=false'},{t:'배운 내용 복습 게임',u:'https://sai.software.kr/_static/contents/2023primary/07/07_12.html?lock=false'}]},
  {k:'talk',p:2,m:15,title:'자율주행 자동차의 약속',say:'카드를 눌러 함께 정해 봐요.',items:['길에 친구가 있으면 꼭 멈춰요. 왜 그럴까요?','자율주행 자동차가 실수하면 누가 도와줘야 할까요?','내가 만들고 싶은 미래 자동차는 무엇을 할까요?']},
  {k:'wrap',p:2,m:5,title:'12차시 끝! 어땠나요?',say:'내 마음에 맞는 얼굴을 눌러요.',items:['로봇은 센서로 봐요','로봇도 배울 수 있어요','자율주행 자동차도 약속을 지켜요']}]}
