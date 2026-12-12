@@ -2767,7 +2767,8 @@ M.scroll=(el,a,id)=>{const animals=['🐶','🐱','🐰','🐻','🐼','🐨','�
  el.addEventListener('click',e=>{if(e.target.closest('[data-star]')){const m=$('.msg',el);m.textContent='스크롤 성공! 숨은 별을 찾았어요.';m.className='msg ok';done(id,el)}if(e.target.closest('[data-again]'))$('#sc-'+id,el).scrollTop=0})};
 
 /* 0차시: QR */
-M.qr=(el,a,id)=>{el.innerHTML=`<div class="two"><div style="display:grid;justify-items:center;gap:10px"><div id="qr-${id}" style="background:#fff;padding:16px;border:4px solid #1d1f24;border-radius:18px;width:min(280px,100%);aspect-ratio:1;display:grid;place-items:center"></div><span style="font-weight:900;font-size:18px">찍으면 1차시가 열려요</span></div><div id="st-${id}"></div></div>`;
+M.qr=(el,a,id)=>{el.innerHTML=`<div class="two"><div style="display:grid;justify-items:center;gap:10px"><div id="qr-${id}" style="background:#fff;padding:16px;border:4px solid #1d1f24;border-radius:18px;width:min(280px,100%);aspect-ratio:1;display:grid;place-items:center"></div><span style="font-weight:900;font-size:18px">찍으면 1차시가 열려요</span>
+ <div style="width:min(300px,100%);border:3px solid #1d1f24;border-radius:18px;background:#fff;padding:12px;display:grid;gap:8px"><span style="font-weight:900;font-size:16px;color:var(--blue)">QR을 찍으면 이런 창이 떠요</span><div style="font-size:14px;color:#555b66;overflow-wrap:anywhere">oleesudalo.github.io/class/…</div><div style="display:flex;gap:8px"><span style="flex:1;text-align:center;border-radius:12px;padding:10px 4px;background:#eef4ff;font-weight:700;font-size:15px">옵션 보기</span><span style="flex:1;text-align:center;border-radius:12px;padding:10px 4px;background:var(--blue);color:#fff;font-weight:900;font-size:15px;outline:4px solid var(--red);outline-offset:2px">브라우저에서 열기</span></div><span style="font-size:14px">빨간 테두리 버튼을 눌러요</span></div></div><div id="st-${id}"></div></div>`;
  const box=$('#qr-'+id,el);try{const q=qrcode(0,'M');q.addData(a.url);q.make();box.innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true})}catch(e){box.innerHTML=`<a href="${a.url}" style="font-size:16px;overflow-wrap:anywhere">${a.url}</a>`}
  M.robot($('#st-'+id,el),{steps:a.steps,hint:a.hint},id)};
 
@@ -2811,7 +2812,7 @@ const L=[
  {k:'drag',p:1,m:10,title:'드래그: 자동차를 주차장에',say:'드래그는 누른 채로 손가락을 떼지 않고 끌어서 옮기는 거예요.',box:'주차장',items:['🚗','🚌','🚓']},
  {k:'scroll',p:2,m:10,title:'스크롤: 숨은 별 찾기',say:'스크롤은 화면을 손가락으로 위아래로 밀어서 다른 곳을 보는 거예요. 아래로 내려가며 별을 찾아요.'},
  {k:'match',p:2,m:10,title:'말과 동작 짝 찾기',say:'말과 하는 방법을 짝지어요.',pairs:[['터치','손가락으로 톡 누르기'],['길게 누르기','꾹 누르고 기다리기'],['드래그','누른 채로 끌어서 옮기기'],['스크롤','화면을 위아래로 밀기'],['QR 코드','카메라로 찍으면 사이트가 열려요']]},
- {k:'qr',p:2,m:15,title:'QR 코드 읽기',say:'태블릿 카메라로 QR 코드를 찍어 봐요. 하나씩 해 보고 체크해요.',url:'https://oleesudalo.github.io/class/robot_car.html#c1',steps:['카메라 앱을 열어요','QR 코드가 화면 네모 안에 들어오게 비춰요','화면에 나온 노란 주소(링크)를 터치해요','브라우저(크롬)가 열리면 성공!'],hint:'QR은 GitHub에 올린 이 웹앱의 1차시 주소예요. 카메라가 QR을 못 읽는 기기는 "Google 렌즈"나 QR 앱을 쓰세요.'},
+ {k:'qr',p:2,m:15,title:'QR 코드 읽기',say:'태블릿 카메라로 QR 코드를 찍어 봐요. 하나씩 해 보고 체크해요.',url:'https://oleesudalo.github.io/class/robot_car.html#c1',steps:['카메라 앱을 열어요','QR 코드가 화면 네모 안에 들어오게 비춰요','창이 뜨면 "브라우저에서 열기"를 터치해요 (안 보이면 "옵션 보기" → "브라우저에서 열기")','브라우저(크롬)가 열리면 성공!'],hint:'QR은 GitHub에 올린 이 웹앱의 1차시 주소예요. 카메라가 QR을 못 읽는 기기는 "Google 렌즈"나 QR 앱을 쓰세요.'},
  {k:'wrap',p:2,m:5,title:'오늘 수업 어땠나요?',say:'내 마음에 맞는 얼굴을 눌러요.',items:['터치','길게 누르기','드래그','스크롤','QR 코드']}]},
 {t:'로봇이 감정을 표현해요',s:'감정 표현',goal:'로봇 자동차가 불빛과 소리로 내 기분을 보여 줘요.',memo:'PPT 2~18쪽. 음악 블록은 확장 블록으로 추가해야 해요. 10쪽 음계 중 "미(63)"는 오타로, 미는 64예요.',
  acts:[
