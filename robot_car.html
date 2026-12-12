@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>로봇 자동차 교실</title>
-<meta name="claude:search" content="초등 1·2학년 로봇 자동차(자율주행) 수업을 위한 12차시 활동 웹앱입니다. 차시마다 2시간 수업 흐름표와 퀴즈, 순서 카드, 짝 찾기, 격자 위 로봇 운전 놀이, 색깔 규칙 자율주행 시뮬레이터, 선 따라가기 게임, 피아노, 기록표가 들어 있습니다. 노란 스쿨버스 색과 검정 테이프 도로 그림으로 꾸민 큰 글씨 화면이며, 읽어 주기 버튼과 별 스티커 보상이 있습니다.">
+<meta name="claude:search" content="초등 1·2학년 로봇 자동차(자율주행) 수업을 위한 12차시 활동 웹앱입니다. 차시마다 2시간 수업 흐름표와 퀴즈, 순서 카드, 짝 찾기, 격자 위 로봇 운전 놀이, 색깔 규칙 자율주행 시뮬레이터, 선 따라가기 게임, 피아노, 기록표가 들어 있습니다. 파랑·빨강·노랑 원색과 검정 테이프 도로 그림으로 꾸민 밝고 큰 글씨 화면이며, 읽어 주기 버튼과 별 스티커 보상이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171b);--ink:light-dark(#1d1f24,#f3f1ea);--card:light-dark(#ffffff,#20232a);--soft:light-dark(#f2f3f5,#2a2e36);--line:light-dark(#dfe2e7,#3a3f49);--sun:#ffc727;--sun2:light-dark(#fff3c4,#3a3218);--red:#e8402a;--blue:#2f6fe0;--blue2:light-dark(#e6eeff,#1d2a45);--ok:#1f9d55;--tape:#1d1f24;--floor:#f4f5f7}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#1d1f24;--card:#ffffff;--soft:#eef4ff;--line:#cfe0ff;--sun:#ffd400;--sun2:#fff6b8;--red:#ff3b30;--blue:#1e7bff;--blue2:#e3efff;--ok:#1f9d55;--tape:#1d1f24;--floor:#f4f5f7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:150px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.jua,button{font-family:Jua,"Gowun Dodum",system-ui,sans-serif;font-weight:400}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua,button{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:900}
 h1,h2,h3{line-height:1.1;margin:0}
 button{font-size:18px;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--soft)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -23,57 +23,57 @@ input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);
 .top{background:var(--sun);color:#1d1f24;padding-block:14px 0;position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;max-width:1240px;margin:auto}
 .brand h1{font-size:clamp(24px,4vw,34px)}
-.stars{display:flex;align-items:center;gap:8px;font-family:Jua;font-size:22px;background:#1d1f24;color:var(--sun);border-radius:999px;padding:4px 14px 4px 8px}
+.stars{display:flex;align-items:center;gap:8px;font-family:"Noto Sans KR";font-weight:900;font-size:22px;background:var(--red);color:#fff;border-radius:999px;padding:4px 14px 4px 8px}
 .stars svg{width:28px;height:28px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 14px;max-width:1240px;margin:auto;scrollbar-width:thin}
-.tabs a{flex:none;text-decoration:none;color:#1d1f24;background:#fff8dc;border-radius:16px;padding:6px 12px;display:flex;align-items:center;gap:8px;font-family:Jua;font-size:17px;border:3px solid transparent}
-.tabs a b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1d1f24;color:var(--sun);font-weight:400}
-.tabs a[aria-current]{background:#1d1f24;color:#fff}
-.tabs a[aria-current] b{background:var(--sun);color:#1d1f24}
-.hero{background:#1d1f24;color:#fff;padding-block:28px}
+.tabs a{flex:none;text-decoration:none;color:#1d1f24;background:#fff;border-radius:16px;padding:6px 12px;display:flex;align-items:center;gap:8px;font-family:"Noto Sans KR";font-weight:900;font-size:17px;border:3px solid transparent}
+.tabs a b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900}
+.tabs a[aria-current]{background:var(--red);color:#fff}
+.tabs a[aria-current] b{background:#fff;color:var(--red)}
+.hero{background:var(--blue);color:#fff;padding-block:28px}
 .hero .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}}
-.num{font-family:Jua;color:var(--sun);font-size:20px}
+.num{font-family:"Noto Sans KR";font-weight:900;color:var(--sun);font-size:20px}
 .hero h2{font-size:clamp(32px,5vw,50px);margin:6px 0 12px}
-.goal{font-size:19px;color:#e9e6dc;margin:0 0 14px}
+.goal{font-size:20px;color:#fff;margin:0 0 14px}
 .road{width:100%;height:auto;display:block;border-radius:18px}
-.plan{background:#2a2d34;border-radius:18px;padding:16px}
-.plan h3{color:var(--sun);font-size:20px;margin-bottom:8px}
+.plan{background:#fff;color:#1d1f24;border-radius:18px;padding:16px}
+.plan h3{color:var(--red);font-size:20px;margin-bottom:8px}
 .per{margin-bottom:12px}
-.per>div:first-child{font-family:Jua;font-size:17px;color:#cfd3da;margin:6px 0}
-.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;background:transparent;color:#fff;padding:4px 6px;min-height:40px;border-radius:10px}
-.step:hover{background:#353944}
-.step .m{font-family:Jua;color:var(--sun);text-align:right}
+.per>div:first-child{font-family:"Noto Sans KR";font-weight:900;font-size:17px;color:var(--blue);margin:6px 0}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;background:transparent;color:#1d1f24;padding:4px 6px;min-height:40px;border-radius:10px}
+.step:hover{background:#eef4ff}
+.step .m{font-family:"Noto Sans KR";font-weight:900;color:var(--red);text-align:right}
 .step .bar{min-width:fit-content;max-width:100%;height:30px;border-radius:9px;display:flex;align-items:center;padding:0 10px;color:#1d1f24;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brk{font-size:15px;color:#9aa0aa;padding-left:62px}
-details.memo{margin-top:12px;color:#d8dbe0;font-size:15px}
-details.memo summary{cursor:pointer;font-family:Jua;color:var(--sun);font-size:17px}
+.brk{font-size:15px;color:#7a8594;padding-left:62px}
+details.memo{margin-top:12px;color:#fff;background:rgba(0,0,0,.12);border-radius:12px;padding:8px 12px;font-size:15px}
+details.memo summary{cursor:pointer;font-family:"Noto Sans KR";font-weight:900;color:var(--sun);font-size:17px}
 main{max-width:1240px;margin:auto;padding-block:24px 60px}
 .acts{display:grid;gap:22px}
-.act{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,2.5vw,28px)}
+.act{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:clamp(16px,2.5vw,28px)}
 .act>header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
-.tag{font-family:Jua;font-size:15px;padding:4px 12px;border-radius:999px;color:#1d1f24}
+.tag{font-family:"Noto Sans KR";font-weight:900;font-size:15px;padding:4px 12px;border-radius:999px;color:#1d1f24}
 .act h3{font-size:clamp(24px,3vw,30px);flex:1 1 220px}
 .spk{background:var(--blue2);color:var(--blue);font-size:16px}
 .lead{font-size:19px;margin:4px 0 16px}
-.done-mark{font-family:Jua;color:var(--ok);font-size:16px}
+.done-mark{font-family:"Noto Sans KR";font-weight:900;color:var(--ok);font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
 .big{font-size:22px;padding:12px 22px;min-height:56px}
 .go{background:var(--sun);color:#1d1f24}
 .ghost{background:transparent;border:2px solid var(--line)}
-.msg{font-family:Jua;font-size:22px;min-height:1.4em;margin:10px 0 0}
+.msg{font-family:"Noto Sans KR";font-weight:900;font-size:22px;min-height:1.4em;margin:10px 0 0}
 .msg.ok{color:var(--ok)}.msg.no{color:var(--red)}
 .pic{font-size:72px;line-height:1;margin:6px 0}
 .pic svg{width:110px;height:110px}
-.q{font-family:Jua;font-size:clamp(24px,3.4vw,32px);margin:8px 0 14px;line-height:1.25}
+.q{font-family:"Noto Sans KR";font-weight:900;font-size:clamp(24px,3.4vw,32px);margin:8px 0 14px;line-height:1.25}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .opt{font-size:22px;min-height:72px;background:var(--soft);border:3px solid transparent}
 .opt.ok{background:#d8f5e3;border-color:var(--ok);color:#0f5a30}
 .opt.no{animation:shake .35s;border-color:var(--red)}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.prog{font-family:Jua;color:var(--blue)}
+.prog{font-family:"Noto Sans KR";font-weight:900;color:var(--blue)}
 .slots{display:grid;gap:8px;padding:0;margin:0 0 14px;list-style:none;counter-reset:s}
-.slots li{counter-increment:s;display:flex;align-items:center;gap:12px;min-height:56px;border:3px dashed var(--line);border-radius:14px;padding:6px 12px;font-family:Jua;font-size:21px}
+.slots li{counter-increment:s;display:flex;align-items:center;gap:12px;min-height:56px;border:3px dashed var(--line);border-radius:14px;padding:6px 12px;font-family:"Noto Sans KR";font-weight:900;font-size:21px}
 .slots li::before{content:counter(s);display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--sun);color:#1d1f24}
 .slots li.bad{border-color:var(--red);border-style:solid}
 .slots li.good{border-color:var(--ok);border-style:solid}
@@ -89,16 +89,16 @@ main{max-width:1240px;margin:auto;padding-block:24px 60px}
 .cmd{display:flex;align-items:center;gap:8px;font-size:20px;min-height:60px;background:var(--blue);color:#fff}
 .cmd svg{width:30px;height:30px}
 .prg{display:flex;flex-wrap:wrap;gap:6px;min-height:58px;padding:8px;border:3px dashed var(--line);border-radius:14px;align-items:center}
-.prg span{display:flex;align-items:center;gap:4px;background:var(--blue);color:#fff;border-radius:10px;padding:6px 10px;font-family:Jua;font-size:17px}
+.prg span{display:flex;align-items:center;gap:4px;background:var(--blue);color:#fff;border-radius:10px;padding:6px 10px;font-family:"Noto Sans KR";font-weight:900;font-size:17px}
 .prg span.now{background:var(--sun);color:#1d1f24}
 .prg span svg{width:22px;height:22px}
 .prg em{color:#8a909b;font-style:normal}
 .lv{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.lv button[aria-pressed=true]{background:#1d1f24;color:var(--sun)}
+.lv button[aria-pressed=true]{background:var(--red);color:#fff}
 .rules{display:grid;gap:10px;margin:12px 0}
 .rule{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:center;background:var(--soft);border-radius:16px;padding:10px}
 @media(max-width:600px){.rule{grid-template-columns:minmax(0,1fr)}}
-.rule .when{display:flex;align-items:center;gap:10px;font-family:Jua;font-size:19px}
+.rule .when{display:flex;align-items:center;gap:10px;font-family:"Noto Sans KR";font-weight:900;font-size:19px}
 .chip{width:34px;height:34px;border-radius:9px;flex:none;border:3px solid #1d1f24}
 .acts-c{display:flex;flex-wrap:wrap;gap:6px}
 .acts-c button{font-size:17px;background:var(--card);border:2px solid var(--line);min-height:44px;padding:6px 12px}
@@ -113,39 +113,39 @@ canvas{width:100%;max-width:760px;display:block;border-radius:18px;background:#f
 .ring{width:56px;height:56px;border-radius:50%;border:6px solid #1d1f24}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);padding:0}
 .sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
-.kcard{border:3px solid #1d1f24;border-radius:18px;padding:14px;background:var(--sun2);font-family:Jua;font-size:19px;display:grid;gap:6px}
+.kcard{border:3px solid #1d1f24;border-radius:18px;padding:14px;background:var(--sun2);font-family:"Noto Sans KR";font-weight:900;font-size:19px;display:grid;gap:6px}
 .keys{display:flex;gap:6px;width:100%;max-width:760px}
 .keys button{flex:1;min-height:150px;border-radius:0 0 14px 14px;display:flex;align-items:flex-end;justify-content:center;font-size:22px;color:#1d1f24;border:3px solid #1d1f24;padding-bottom:12px}
 .keys button.hit{transform:translateY(4px);filter:brightness(.85)}
 .keys button.next{outline:5px solid var(--ink);outline-offset:-10px}
 .sheet{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.sheet span{font-family:Jua;font-size:20px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#1d1f24;opacity:.45}
+.sheet span{font-family:"Noto Sans KR";font-weight:900;font-size:20px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#1d1f24;opacity:.45}
 .sheet span.now{opacity:1;outline:4px solid var(--ink)}
 .sheet span.past{opacity:1}
 .sheet i{width:14px}
 .chk{display:grid;gap:10px;padding:0;margin:0;list-style:none}
 .chk label{display:flex;gap:14px;align-items:center;font-size:20px;background:var(--soft);border-radius:14px;padding:10px 14px;cursor:pointer;min-height:56px}
 .chk input{width:30px;height:30px;flex:none;accent-color:var(--ok)}
-.hint{font-size:15px;color:light-dark(#555b66,#b8bdc6);background:var(--sun2);border-radius:12px;padding:10px 14px;margin-top:12px}
+.hint{font-size:15px;color:#555b66;background:var(--sun2);border-radius:12px;padding:10px 14px;margin-top:12px}
 .faces{display:flex;flex-wrap:wrap;gap:14px}
 .faces button{display:grid;justify-items:center;gap:4px;background:var(--soft);padding:12px 18px;border:3px solid transparent;font-size:19px}
 .faces button[aria-pressed=true]{border-color:var(--ink);background:var(--sun2)}
 .faces svg{width:70px;height:70px}
 .talk{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.talk button{text-align:left;font-family:"Gowun Dodum";font-size:20px;line-height:1.4;background:var(--blue2);border:3px solid transparent;padding:16px;min-height:90px}
+.talk button{text-align:left;font-family:"Noto Sans KR";font-weight:400;font-size:20px;line-height:1.4;background:var(--blue2);border:3px solid transparent;padding:16px;min-height:90px}
 .talk button.seen{border-color:var(--blue)}
 .story{font-size:20px;background:var(--sun2);border-radius:16px;padding:14px 18px;margin:0 0 14px}
-.watch{font-family:Jua;font-size:clamp(48px,9vw,80px);line-height:1}
+.watch{font-family:"Noto Sans KR";font-weight:900;font-size:clamp(48px,9vw,80px);line-height:1}
 table{border-collapse:collapse;width:100%;font-size:18px}
 td,th{border-bottom:2px solid var(--line);padding:8px;text-align:left}
-th{font-family:Jua;font-weight:400}
+th{font-family:"Noto Sans KR";font-weight:900;font-weight:400}
 .res{display:flex;flex-wrap:wrap;gap:6px}
 .res button{font-size:16px;min-height:44px;padding:6px 10px}
 .res button[aria-pressed=true]{background:var(--sun);color:#1d1f24}
 .links{display:grid;gap:10px;padding:0;margin:0;list-style:none}
-.links a{display:block;background:var(--blue2);border-radius:14px;padding:12px 16px;color:var(--blue);font-family:Jua;font-size:19px;text-decoration:none}
-.links small{display:block;font-family:"Gowun Dodum";color:light-dark(#555b66,#b8bdc6);font-size:14px;overflow-wrap:anywhere}
-.foot{text-align:center;font-size:14px;color:light-dark(#666,#999);padding-bottom:30px}
+.links a{display:block;background:var(--blue2);border-radius:14px;padding:12px 16px;color:var(--blue);font-family:"Noto Sans KR";font-weight:900;font-size:19px;text-decoration:none}
+.links small{display:block;font-family:"Noto Sans KR";font-weight:400;color:#555b66;font-size:14px;overflow-wrap:anywhere}
+.foot{text-align:center;font-size:14px;color:#666;padding-bottom:30px}
 .foot button{font-size:15px}
 .wave{animation:wv 1.2s linear infinite}
 @keyframes wv{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(var(--to,200px))}}
@@ -241,7 +241,7 @@ M.quiz=(el,a,id)=>{let i=0;const draw=()=>{if(i>=a.items.length){el.innerHTML=`<
 M.order=(el,a,id)=>{let pick=[];let sh=shuffle(a.items.map((t,i)=>i));const draw=(chk)=>{el.innerHTML=`<ol class="slots">${a.items.map((_,k)=>{const v=pick[k];let c='';if(chk&&v!=null)c=v===k?'good':'bad';return `<li class="${c}">${v!=null?a.items[v]:''}</li>`}).join('')}</ol><div class="pool">${sh.map(i=>`<button class="card" data-i="${i}" ${pick.includes(i)?'disabled':''}>${a.items[i]}</button>`).join('')}</div><div class="row"><button class="ghost" data-back>한 장 빼기</button><button class="ghost" data-reset>다시 섞기</button></div><p class="msg"></p>`};
  el.addEventListener('click',e=>{if(e.target.closest('[data-reset]')){pick=[];sh=shuffle(sh);draw();return}if(e.target.closest('[data-back]')){pick.pop();draw();return}const b=e.target.closest('.card');if(!b)return;pick.push(+b.dataset.i);tone(600,.1);if(pick.length===a.items.length){const ok=pick.every((v,k)=>v===k);draw(true);const m=$('.msg',el);if(ok){m.textContent='순서가 딱 맞아요! 이대로 블록을 만들어 봐요.';m.className='msg ok';done(id,el)}else{m.textContent='빨간 칸을 다시 생각해 봐요.';m.className='msg no';boo()}}else draw()});draw()};
 
-M.match=(el,a,id)=>{const cols=['#ffd23f','#7bd389','#9fd3ff','#ffb3a7','#d7b8ff'];let L=null,n=0;const right=shuffle(a.pairs.map((p,i)=>i));const paired={};
+M.match=(el,a,id)=>{const cols=['#ffd23f','#7bd389','#9fd3ff','#ffb3a7','#c9a3ff'];let L=null,n=0;const right=shuffle(a.pairs.map((p,i)=>i));const paired={};
  el.innerHTML=`<div class="mgrid">${a.pairs.map((p,i)=>`<button data-l="${i}">${p[0]}</button><button data-r="${right[i]}">${a.pairs[right[i]][1]}</button>`).join('')}</div><p class="msg">왼쪽을 누르고, 짝이 되는 오른쪽을 눌러요.</p>`;
  el.addEventListener('click',e=>{const b=e.target.closest('.mgrid button');if(!b||b.classList.contains('paired'))return;const m=$('.msg',el);
   if(b.dataset.l!=null){$$('[data-l]',el).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L=+b.dataset.l;say(b.textContent);return}
@@ -279,7 +279,7 @@ M.auto=(el,a,id)=>{const m=parse(a.map);const rules={};a.sensors.forEach(s=>rule
  let st;const car=()=>$('#car-'+id,el);
  function put(){car().style.transform=`translate(${st.x*100+50}px,${st.y*100+50}px) rotate(${st.rot}deg)`}
  function obs(){$('#ob-'+id,el).innerHTML=st.ob.filter(o=>!o.gone).map((o,i)=>o.ch==='X'?ROCK(o.x*100+50,o.y*100+50):FRIEND(o.x*100+50,o.y*100+46,['#b388eb','#ff9f43'][i%2])).join('')}
- function bubble(t){$('#bub-'+id,el).innerHTML=t?`<g transform="translate(${st.x*100+50},${st.y*100-8})"><rect x="-46" y="-30" width="92" height="40" rx="12" fill="#fff" stroke="#1d1f24" stroke-width="3"/><text x="0" y="-2" text-anchor="middle" font-family="Jua" font-size="24" fill="#1d1f24">${t}</text></g>`:''}
+ function bubble(t){$('#bub-'+id,el).innerHTML=t?`<g transform="translate(${st.x*100+50},${st.y*100-8})"><rect x="-46" y="-30" width="92" height="40" rx="12" fill="#fff" stroke="#1d1f24" stroke-width="3"/><text x="0" y="-2" text-anchor="middle" font-family="Noto Sans KR" font-weight="900" font-size="24" fill="#1d1f24">${t}</text></g>`:''}
  function reset(){clearInterval(timer);timer=null;st={x:m.S[0],y:m.S[1],d:a.d,rot:a.d*90,px:-1,py:-1,t:0,wait:0,hold:false,ob:m.obs.map((o,i)=>({x:o[0],y:o[1],ch:o[2],leave:(a.leave||[])[i]})),used:{}};car().style.transition='none';put();requestAnimationFrame(()=>car().style.transition='');obs();bubble('')}
  function end(ok,t){clearInterval(timer);timer=null;const msg=$('.msg',el);
   if(ok){const bad=Object.entries(a.want||{}).filter(([s,k])=>st.used[s]&&rules[s]!==k).map(([s,k])=>`${TNAME[s]}은 "${ACT[k]}"`);if(bad.length){msg.textContent='학교에 왔어요! 그런데 약속과 달라요: '+bad.join(', ');msg.className='msg no'}else{msg.textContent=t||'도착! 약속을 잘 지켰어요.';msg.className='msg ok';done(id,el)}}else{msg.textContent=t;msg.className='msg no';boo()}}
@@ -383,7 +383,7 @@ M.piano=(el,a,id)=>{let si=0,k=0;const keys=['도','레','미','파','솔','라'
  sheet()};
 
 /* 초음파 */
-M.sonar=(el,a,id)=>{el.innerHTML=`<svg class="board" viewBox="0 0 640 220" style="background:#f4f5f7"><line x1="0" y1="190" x2="640" y2="190" stroke="#c9ced6" stroke-width="4"/><g transform="translate(70,140) rotate(90)">${CAR}</g><g id="wv-${id}"></g><g id="wall-${id}"></g><text id="tx-${id}" x="320" y="40" text-anchor="middle" font-family="Jua" font-size="30" fill="#1d1f24"></text></svg>
+M.sonar=(el,a,id)=>{el.innerHTML=`<svg class="board" viewBox="0 0 640 220" style="background:#f4f5f7"><line x1="0" y1="190" x2="640" y2="190" stroke="#c9ced6" stroke-width="4"/><g transform="translate(70,140) rotate(90)">${CAR}</g><g id="wv-${id}"></g><g id="wall-${id}"></g><text id="tx-${id}" x="320" y="40" text-anchor="middle" font-family="Noto Sans KR" font-weight="900" font-size="30" fill="#1d1f24"></text></svg>
  <div class="row" style="max-width:760px"><label for="sl-${id}" class="jua" style="font-size:20px">상자를 움직여 봐요</label><input id="sl-${id}" type="range" min="3" max="45" value="30" style="flex:1;border:0;padding:0;accent-color:#2f6fe0;min-height:44px"></div><p class="msg"></p>`;
  const sl=$('#sl-'+id,el);let moved=new Set();
  function draw(){const d=+sl.value,x=120+d*11;$('#wall-'+id,el).innerHTML=ROCK(x+26,150);$('#wv-'+id,el).innerHTML=[0,.4,.8].map(t=>`<path class="wave" style="--to:${x-130}px;animation-delay:${t}s" d="M125 115 Q140 140 125 165" fill="none" stroke="#2f6fe0" stroke-width="5" stroke-linecap="round"/>`).join('');
@@ -393,7 +393,7 @@ M.sonar=(el,a,id)=>{el.innerHTML=`<svg class="board" viewBox="0 0 640 220" style
 /* 터치 */
 M.touch=(el,a,id)=>{let on='#2f6fe0',off='#e8402a',snd='띵',cnt=0;const cols=['#2f6fe0','#e8402a','#22a55a','#ffd23f','#b388eb'];
  el.innerHTML=`<div class="two"><div style="display:grid;justify-items:center;gap:14px"><div class="hub" style="width:220px"><div class="ring" id="lt-${id}" style="width:90px;height:90px"></div><span class="jua" id="stt-${id}" style="font-size:20px;color:#1d1f24">누르지 않음</span></div>
- <button id="tb-${id}" style="width:170px;height:170px;border-radius:50%;background:#1d1f24;color:#fff;font-size:34px;border:10px solid #c9ced6">툭!</button></div>
+ <button id="tb-${id}" style="width:170px;height:170px;border-radius:50%;background:var(--red);color:#fff;font-size:34px;border:10px solid #ffd9d6">툭!</button></div>
  <div><p class="jua" style="font-size:20px;margin:0 0 6px">눌렀을 때 불빛</p><div class="row" data-g="on">${cols.map(c=>`<button class="sw" data-v="${c}" style="background:${c}" aria-label="색"></button>`).join('')}</div>
  <p class="jua" style="font-size:20px;margin:10px 0 6px">누르지 않을 때 불빛</p><div class="row" data-g="off">${cols.map(c=>`<button class="sw" data-v="${c}" style="background:${c}" aria-label="색"></button>`).join('')}</div>
  <p class="jua" style="font-size:20px;margin:10px 0 6px">눌렀을 때 소리</p><div class="row" data-g="snd">${['띵','삐','작은 별','강아지 멍멍'].map(s=>`<button class="ghost" data-v="${s}">${s}</button>`).join('')}</div><p class="msg"></p></div></div>`;
@@ -523,10 +523,10 @@ const L=[
  {k:'talk',p:2,m:15,title:'자율주행 자동차의 약속',say:'카드를 눌러 함께 정해 봐요.',items:['길에 친구가 있으면 꼭 멈춰요. 왜 그럴까요?','자율주행 자동차가 실수하면 누가 도와줘야 할까요?','내가 만들고 싶은 미래 자동차는 무엇을 할까요?']},
  {k:'wrap',p:2,m:5,title:'12차시 끝! 어땠나요?',say:'내 마음에 맞는 얼굴을 눌러요.',items:['로봇은 센서로 봐요','로봇도 배울 수 있어요','자율주행 자동차도 약속을 지켜요']}]}
 ];
-const KIND={talk:['생각 열기','#9fd3ff'],quiz:['퀴즈 활동지','#7bd389'],order:['순서 카드','#7bd389'],match:['짝 찾기','#7bd389'],drive:['로봇 운전사','#ffb3a7'],auto:['자율주행 규칙','#ffb3a7'],turtle:['도형 그리기','#ffb3a7'],line:['선 따라가기','#ffb3a7'],matrix:['빛과 소리','#ffb3a7'],piano:['피아노','#d7b8ff'],sonar:['초음파 놀이','#ffb3a7'],touch:['터치 놀이','#ffb3a7'],rec:['기록표','#d7b8ff'],robot:['진짜 로봇 코딩','#ffc727'],links:['영상·게임','#9fd3ff'],wrap:['마무리','#f3f1ea']};
+const KIND={talk:['생각 열기','#6ec3ff'],quiz:['퀴즈 활동지','#5fd068'],order:['순서 카드','#5fd068'],match:['짝 찾기','#5fd068'],drive:['로봇 운전사','#ff8a7a'],auto:['자율주행 규칙','#ff8a7a'],turtle:['도형 그리기','#ff8a7a'],line:['선 따라가기','#ff8a7a'],matrix:['빛과 소리','#ff8a7a'],piano:['피아노','#c9a3ff'],sonar:['초음파 놀이','#ff8a7a'],touch:['터치 놀이','#ff8a7a'],rec:['기록표','#c9a3ff'],robot:['진짜 로봇 코딩','#ffc727'],links:['영상·게임','#6ec3ff'],wrap:['마무리','#ffe066']};
 
 /* ---------- 화면 ---------- */
-function heroRoad(n){return `<svg class="road" viewBox="0 0 600 150" aria-hidden="true"><rect width="600" height="150" fill="#2a2d34"/><path d="M-10 105 C120 105 160 45 300 45 S480 105 610 105" fill="none" stroke="#ffc727" stroke-width="46" stroke-linecap="round" opacity=".18"/><path d="M-10 105 C120 105 160 45 300 45 S480 105 610 105" fill="none" stroke="#f3f4f6" stroke-width="30"/><path d="M-10 105 C120 105 160 45 300 45 S480 105 610 105" fill="none" stroke="#1d1f24" stroke-width="14"/>${[...Array(12)].map((_,i)=>`<circle cx="${30+i*49}" cy="${132}" r="${i<n?7:5}" fill="${i<n?'#ffc727':'#4a4f59'}"/>`).join('')}<g transform="translate(300,45) rotate(90) scale(.55)">${CAR}</g></svg>`}
+function heroRoad(n){return `<svg class="road" viewBox="0 0 600 150" aria-hidden="true"><rect width="600" height="150" fill="#5fd068"/><path d="M-10 105 C120 105 160 45 300 45 S480 105 610 105" fill="none" stroke="#ffc727" stroke-width="46" stroke-linecap="round" opacity=".18"/><path d="M-10 105 C120 105 160 45 300 45 S480 105 610 105" fill="none" stroke="#f3f4f6" stroke-width="30"/><path d="M-10 105 C120 105 160 45 300 45 S480 105 610 105" fill="none" stroke="#1d1f24" stroke-width="14"/>${[...Array(12)].map((_,i)=>`<circle cx="${30+i*49}" cy="${132}" r="${i<n?7:5}" fill="${i<n?'#ff3b30':'#ffffff'}"/>`).join('')}<g transform="translate(300,45) rotate(90) scale(.55)">${CAR}</g></svg>`}
 function render(){const n=Math.min(12,Math.max(1,+((location.hash.match(/^#c(\d+)$/)||[])[1]||store.get('last',1))));store.set('last',n);const l=L[n-1];
  $('#tabs').innerHTML=L.map((x,i)=>`<a href="#c${i+1}" ${i+1===n?'aria-current="page"':''}><b>${i+1}</b>${x.s}</a>`).join('');
  const cur=$('#tabs [aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
