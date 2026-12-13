@@ -259,8 +259,8 @@ const ACTS=[
  {type:'find',sc:'home',tgt:'app-camera',q:'사진을 찍고 QR코드도 읽는 카메라 앱을 눌러 보세요!'},
  {type:'scene',sc:'home',mark:'st-wifi',q:'반짝이는 부채 모양은 무엇일까요? 인터넷이 연결되었다는 표시예요.',o:[['📶','와이파이'],['🔋','배터리'],['⏰','시계']],a:0},
  {type:'scene',sc:'home',mark:'st-bat',q:'반짝이는 것은 무엇일까요? 얼마나 충전되었는지 알려 줘요.',o:[['📶','와이파이'],['🔋','배터리'],['🔊','소리']],a:1},
- {type:'scene',sc:'home',mark:'hw-vol',q:'태블릿 옆의 반짝이는 버튼은? 소리를 크게, 작게 해요.',o:[['🔊','음량 버튼'],['⏻','전원 버튼'],['📷','카메라']],a:0},
- {type:'scene',sc:'home',mark:'hw-pow',q:'화면을 켜고 끄는 반짝이는 버튼은?',o:[['🔊','음량 버튼'],['⏻','전원 버튼'],['🏠','홈 버튼']],a:1},
+ {type:'scene',sc:'home',mark:'hw-vol',q:'태블릿 위쪽 왼편의 반짝이는 긴 버튼은? 소리를 크게, 작게 해요.',o:[['🔊','음량 버튼'],['⏻','전원 버튼'],['📷','카메라']],a:0},
+ {type:'scene',sc:'home',mark:'hw-pow',q:'태블릿 위쪽 왼편, 화면을 켜고 끄는 반짝이는 버튼은?',o:[['🔊','음량 버튼'],['⏻','전원 버튼'],['🏠','홈 버튼']],a:1},
  {type:'scene',sc:'chrome',mark:'addr',q:'크롬을 열었어요. 반짝이는 긴 칸, 인터넷 주소를 쓰는 곳은?',o:[['🔤','주소창'],['🖼️','바탕화면'],['📑','탭']],a:0},
  {type:'find',sc:'chrome',tgt:'back',q:'앞 화면으로 돌아가는 뒤로 가기 버튼을 눌러 보세요!'},
  {type:'find',sc:'chrome',tgt:'reload',q:'화면을 다시 불러오는 새로고침 버튼을 눌러 보세요!'},
@@ -439,7 +439,7 @@ STEP.think=(st,el,done)=>{el.innerHTML=qh(st.q)+`<div style="display:grid;gap:10
 STEP.cert=(st,el,done)=>{const d=new Date();el.innerHTML=`<div class="cert"><div style="width:70px;margin:0 auto">${BOTF}</div><h3>수료증</h3><p style="font-size:22px">이름: <input id="cn" maxlength="10" aria-label="이름" placeholder="이름 쓰기"></p><p style="font-size:19px;line-height:1.45;margin:6px 0">위 탐험대원은 카미봇 <b style="color:var(--or);font-weight:400">${esc(bn())}</b>와 함께<br>명령, 순서, 반복, 조건, 규칙을 배우고<br>친구와 협력하여 모든 미션을 해결하였기에<br>이 수료증을 드립니다.</p><p>${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</p><p style="font-size:21px">출동! 로봇 코딩 탐험대</p></div><p class="lab" style="text-align:center">화면을 캡처해서 간직해요.</p>`;confetti();SFX.ok();say('모든 탐험을 마쳤어요! 정말 잘했어요!');done()};
 
 /* ---------- 태블릿 화면 ---------- */
-function tabletHTML(sc){const hw=`<div class="tab"><span class="cam"></span><i class="hw" data-t="hw-pow" style="right:-6px;top:16%;width:6px;height:12%"></i><i class="hw" data-t="hw-vol" style="right:-6px;top:34%;width:6px;height:20%"></i><div class="scr" data-t="wall">`;
+function tabletHTML(sc){const hw=`<div class="tab"><span class="cam"></span><i class="hw" data-t="hw-pow" style="top:-6px;left:7%;height:6px;width:10%"></i><i class="hw" data-t="hw-vol" style="top:-6px;left:20%;height:6px;width:18%"></i><div class="scr" data-t="wall">`;
  const sb=`<div class="sb"><span>9:00</span><span><b data-t="st-wifi" class="hot">📶 와이파이</b><b data-t="st-bat" class="hot">🔋 80%</b></span></div>`;
  const apps=[['app-chrome',CHROME,'#fff','크롬'],['app-camera','📷','#37474f','카메라'],['app-kami','🤖','#5847e8','카미봇'],['app-photo','🖼️','#ff9800','사진'],['app-set','⚙️','#78909c','설정'],['app-clock','⏰','#263238','시계'],['app-calc','🧮','#43a047','계산기'],['app-video','▶️','#e53935','동영상'],['app-draw','🎨','#ec407a','그림판'],['app-book','📖','#8d6e63','책']];
  if(sc==='home')return hw+sb+`<div class="apps">${apps.map(a=>`<div class="app hot" data-t="${a[0]}"><i style="background:${a[2]}">${a[1]}</i>${a[3]}</div>`).join('')}</div><div class="dock">${apps.slice(0,3).map(a=>`<div class="app"><i style="background:${a[2]}">${a[1]}</i></div>`).join('')}</div><div class="homebar hot" data-t="home"></div></div></div>`;
