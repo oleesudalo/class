@@ -2749,6 +2749,72 @@ M.tap=(el,a,id)=>{let step=0;const N=[5,3];let t0=0,raf=0;
  const up=()=>{if(t0){t0=0;cancelAnimationFrame(raf);tg.style.boxShadow='0 0 0 4px var(--blue)';const m=$('.msg',el);m.textContent='조금 더 오래 꾹~ 눌러 봐요.';m.className='msg no';setTimeout(()=>{m.textContent=''},1500)}};['pointerup','pointerleave','pointercancel'].forEach(t=>tg.addEventListener(t,up));
  el.addEventListener('click',e=>{if(e.target.closest('[data-again]')){step=0;cnt=0;show()}});show()};
 
+/* 0차시: 태블릿 구석구석 (버튼 이름 익히기) */
+const TPART={
+ power:{n:'전원 버튼',d:'화면을 켜고 꺼요. 한 번 누르면 화면이 꺼지고, 다시 누르면 켜져요.',tag:[185,18]},
+ volume:{n:'음량 버튼',d:'소리를 크게, 작게 해요. + 쪽은 크게, − 쪽은 작게!',tag:[315,18]},
+ camera:{n:'앞 카메라',d:'내 얼굴을 찍는 작은 눈이에요. 손가락으로 가리지 않아요.',tag:[500,46]},
+ port:{n:'충전 구멍',d:'충전선을 꽂는 곳이에요. 배터리가 없으면 여기에 선을 꽂아요.',tag:[960,250]},
+ wifi:{n:'와이파이',d:'부채 모양이에요. 인터넷이 연결되었다는 표시예요.',tag:[745,150]},
+ battery:{n:'배터리',d:'태블릿 밥이 얼마나 남았는지 알려 줘요. 초록이 많으면 넉넉해요.',tag:[845,150]},
+ recent:{n:'최근 앱 버튼',d:'세 줄 모양이에요. 열어 둔 앱들을 한꺼번에 볼 수 있어요.',tag:[290,628,380,548]},
+ home:{n:'홈 버튼',d:'동그란 네모 모양이에요. 언제든 첫 화면(바탕화면)으로 돌아가요.',tag:[505,628,500,548]},
+ back:{n:'뒤로 가기 버튼',d:'꺾쇠 모양이에요. 바로 앞 화면으로 돌아가요.',tag:[720,628,620,548]}};
+const TAPP={chrome:['크롬','#e8f1ff','인터넷 사이트를 보는 앱'],camera:['카메라','#fff3c4','사진을 찍는 앱'],spike:['스파이크','#ffe14d','로봇에게 명령을 보내는 앱']};
+function tabletSVG(id){const hit=(p,x,y,w,h)=>`<rect class="th" data-p="${p}" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>`;
+ return `<svg viewBox="0 0 1020 660" style="width:100%;height:auto;display:block;touch-action:manipulation;user-select:none" id="tb-${id}">
+ <g class="tv" data-v="power"><rect x="150" y="44" width="70" height="18" rx="6" fill="#ff8a00" stroke="#1d1f24" stroke-width="3"/></g>
+ <g class="tv" data-v="volume"><rect x="240" y="44" width="150" height="18" rx="6" fill="#2f7cf6" stroke="#1d1f24" stroke-width="3"/><text x="275" y="59" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">−</text><text x="355" y="59" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">+</text></g>
+ <g class="tv" data-v="port"><rect x="944" y="270" width="16" height="80" rx="7" fill="#22a55a" stroke="#1d1f24" stroke-width="3"/></g>
+ <rect x="60" y="56" width="890" height="540" rx="48" fill="#eef1f6" stroke="#1d1f24" stroke-width="5"/>
+ <g class="tv" data-v="camera"><circle cx="505" cy="80" r="10" fill="#1d1f24"/><circle cx="508" cy="77" r="3" fill="#6ec3ff"/></g>
+ <rect x="100" y="100" width="810" height="456" rx="14" fill="#cfe9ff" stroke="#1d1f24" stroke-width="3"/>
+ <g id="ts-${id}"></g>
+ <rect x="100" y="100" width="810" height="40" fill="rgba(255,255,255,.65)"/>
+ <text x="122" y="128" font-size="22" font-weight="900" fill="#1d1f24">10:30</text>
+ <g class="tv" data-v="wifi"><path d="M730 116 q15 -14 30 0 M736 122 q9 -8 18 0" stroke="#1d1f24" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="745" cy="129" r="4" fill="#1d1f24"/></g>
+ <g class="tv" data-v="battery"><rect x="820" y="110" width="44" height="22" rx="4" fill="#fff" stroke="#1d1f24" stroke-width="3"/><rect x="864" y="116" width="5" height="10" rx="2" fill="#1d1f24"/><rect x="824" y="114" width="30" height="14" rx="2" fill="#22a55a"/></g>
+ <rect x="100" y="506" width="810" height="50" fill="rgba(255,255,255,.75)"/>
+ <g class="tv" data-v="recent"><path d="M366 520 v22 M380 520 v22 M394 520 v22" stroke="#1d1f24" stroke-width="4" stroke-linecap="round"/></g>
+ <g class="tv" data-v="home"><rect x="486" y="518" width="28" height="28" rx="10" fill="none" stroke="#1d1f24" stroke-width="4"/></g>
+ <g class="tv" data-v="back"><path d="M628 518 l-14 13 l14 13" stroke="#1d1f24" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <rect id="toff-${id}" x="100" y="100" width="810" height="456" rx="14" fill="#1d1f24" style="display:none"/>
+ <text id="tofft-${id}" x="505" y="335" font-size="26" font-weight="900" fill="#fff" text-anchor="middle" style="display:none">화면이 꺼졌어요 (전원 버튼을 눌러 켜요)</text>
+ <g id="tvol-${id}" style="display:none"><rect x="160" y="170" width="300" height="56" rx="28" fill="#fff" stroke="#2f7cf6" stroke-width="4"/><text x="190" y="208" font-size="26">🔊</text><rect x="230" y="190" width="200" height="16" rx="8" fill="#dbe8ff"/><rect id="tvl-${id}" x="230" y="190" width="100" height="16" rx="8" fill="#2f7cf6"/></g>
+ <g id="ttag-${id}"></g>
+ ${hit('power',140,0,90,92)}${hit('volume',232,0,170,92)}${hit('camera',470,58,70,40)}${hit('port',930,230,90,160)}${hit('wifi',712,100,66,44)}${hit('battery',806,100,76,44)}${hit('recent',340,506,80,50)}${hit('home',460,506,80,50)}${hit('back',580,506,80,50)}
+ </svg>`}
+M.tablet=(el,a,id)=>{const find=a.mode==='find';const keys=Object.keys(TPART);const seen=new Set();let st={on:true,scr:'home',vol:5,opened:[]};let order=[],qi=0;
+ el.innerHTML=`<p class="q" id="tq-${id}" style="font-size:24px;font-weight:900"></p><div style="background:#fff;border:3px solid var(--line);border-radius:22px;padding:10px">${tabletSVG(id)}</div>
+ <div id="tc-${id}" style="min-height:96px;margin-top:12px;background:#f7fbff;border:3px solid var(--line);border-radius:18px;padding:12px 16px;font-size:22px;line-height:1.45"></div>
+ <div class="row"><button class="ghost" data-again>처음부터</button></div>${a.hint?`<p class="hint">선생님 참고: ${a.hint}</p>`:''}<p class="msg"></p>`;
+ const svg=$('#tb-'+id,el),scr=$('#ts-'+id,el),tq=$('#tq-'+id,el),tc=$('#tc-'+id,el),tags=$('#ttag-'+id,el),msg=$('.msg',el);let volT=0;
+ function screen(){const off=!st.on;$('#toff-'+id,el).style.display=off?'':'none';$('#tofft-'+id,el).style.display=off?'':'none';
+  if(st.scr==='home'){scr.innerHTML=Object.entries(TAPP).map(([k,v],i)=>`<g class="tapp" data-app="${k}" style="cursor:pointer"><rect x="${250+i*190}" y="230" width="120" height="120" rx="28" fill="${v[1]}" stroke="#1d1f24" stroke-width="3"/><text x="${310+i*190}" y="310" font-size="56" text-anchor="middle">${k==='chrome'?'🌐':k==='camera'?'📷':'🤖'}</text><text x="${310+i*190}" y="386" font-size="24" font-weight="900" text-anchor="middle" fill="#1d1f24">${v[0]}</text></g>`).join('')+`<text x="505" y="470" font-size="22" font-weight="700" text-anchor="middle" fill="#2f5fb3">바탕화면 (앱을 눌러 열어 봐요)</text>`}
+  else if(st.scr==='recent'){scr.innerHTML=(st.opened.length?st.opened.map((k,i)=>`<g class="tapp" data-app="${k}" style="cursor:pointer"><rect x="${150+i*250}" y="180" width="210" height="270" rx="16" fill="#fff" stroke="#1d1f24" stroke-width="3"/><rect x="${150+i*250}" y="180" width="210" height="50" rx="16" fill="${TAPP[k][1]}" stroke="#1d1f24" stroke-width="3"/><text x="${255+i*250}" y="214" font-size="22" font-weight="900" text-anchor="middle">${TAPP[k][0]}</text></g>`).join(''):`<text x="505" y="320" font-size="26" font-weight="700" text-anchor="middle">열어 둔 앱이 없어요</text>`)+`<text x="505" y="490" font-size="22" font-weight="700" text-anchor="middle" fill="#2f5fb3">최근 앱 화면</text>`}
+  else{const v=TAPP[st.scr];scr.innerHTML=`<rect x="100" y="140" width="810" height="366" fill="#fff"/><rect x="100" y="140" width="810" height="60" fill="${v[1]}"/><text x="130" y="180" font-size="26" font-weight="900">${v[0]}</text><text x="505" y="330" font-size="40" font-weight="900" text-anchor="middle" fill="#2f7cf6">${v[0]} 앱이 열렸어요!</text><text x="505" y="380" font-size="24" text-anchor="middle">${v[2]}</text><text x="505" y="450" font-size="22" font-weight="700" text-anchor="middle" fill="#e0453a">홈 버튼이나 뒤로 가기 버튼을 눌러 봐요</text>`}}
+ function glow(p){$$('.tv',svg).forEach(g=>g.style.filter='');const g=$(`.tv[data-v="${p}"]`,svg);if(g){g.style.filter='drop-shadow(0 0 6px #ffd400) drop-shadow(0 0 10px #ffd400)'}}
+ function drawTags(){tags.innerHTML=[...seen].map(p=>{const [x,y,lx,ly]=TPART[p].tag;const w=TPART[p].n.length*19+24;return `<g style="pointer-events:none">${lx?`<path d="M${x} ${y-16} L${lx} ${ly}" stroke="#1d1f24" stroke-width="3"/>`:''}<rect x="${Math.min(1018-w,Math.max(2,x-w/2))}" y="${y-16}" width="${w}" height="32" rx="16" fill="#ffd400" stroke="#1d1f24" stroke-width="2"/><text x="${Math.min(1018-w,Math.max(2,x-w/2))+w/2}" y="${y+7}" font-size="19" font-weight="900" text-anchor="middle">${TPART[p].n}</text></g>`}).join('')}
+ function act(p,e){// 버튼이 하는 일
+  if(p==='power'){st.on=!st.on;tone(st.on?660:330,.15)}
+  else if(!st.on){return}
+  else if(p==='volume'){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const x=pt.matrixTransform(svg.getScreenCTM().inverse()).x;st.vol=Math.max(0,Math.min(10,st.vol+(x>317?1:-1)));$('#tvol-'+id,el).style.display='';$('#tvl-'+id,el).setAttribute('width',st.vol*20);tone(300+st.vol*60,.12,0,'triangle');clearTimeout(volT);volT=setTimeout(()=>{$('#tvol-'+id,el).style.display='none'},1600)}
+  else if(p==='home'){st.scr='home'}
+  else if(p==='back'){st.scr='home'}
+  else if(p==='recent'){st.scr=st.scr==='recent'?'home':'recent'}
+  screen()}
+ function info(p){const t=TPART[p];tc.innerHTML=`<b style="font-size:30px;color:var(--blue)">${t.n}</b><br>${t.d}`;say(t.n+'. '+t.d)}
+ function ask(){if(qi>=order.length){tq.textContent='모두 찾았어요! 태블릿 박사!';msg.textContent='버튼 찾기 성공!';msg.className='msg ok';done(id,el);return}tq.textContent=`(${qi+1}/${order.length}) 찾아서 눌러요: ${TPART[order[qi]].n}`;say(TPART[order[qi]].n+', 찾아서 눌러요')}
+ function reset(){st={on:true,scr:'home',vol:5,opened:[]};seen.clear();drawTags();glow('');tc.innerHTML=find?'':'태블릿의 버튼이나 표시를 눌러 봐요. 이름과 하는 일을 알려 줘요.';msg.textContent='';msg.className='msg';
+  if(find){order=keys.slice().sort(()=>Math.random()-.5).slice(0,a.n||6);qi=0;ask()}else{tq.textContent=`태블릿 구석구석을 눌러 봐요 (0/${keys.length})`}screen()}
+ svg.addEventListener('click',e=>{const h=e.target.closest('.th');const ap=e.target.closest('.tapp');
+  if(h){const p=h.dataset.p;glow(p);act(p,e);
+   if(find){if(p===order[qi]){seen.add(p);drawTags();tone(880,.15);yay&&yay();msg.textContent='찾았어요! '+TPART[p].n;msg.className='msg ok';info(p);qi++;setTimeout(ask,1300)}else{msg.textContent=`그건 "${TPART[p].n}"이에요. 다시 찾아봐요.`;msg.className='msg no';tone(220,.15)}}
+   else{info(p);if(!seen.has(p)){seen.add(p);drawTags();tone(880,.12)}tq.textContent=`태블릿 구석구석을 눌러 봐요 (${seen.size}/${keys.length})`;if(seen.size===keys.length){msg.textContent='모든 버튼을 찾았어요!';msg.className='msg ok';done(id,el)}}
+   return}
+  if(ap&&st.on){const k=ap.dataset.app;st.scr=k;st.opened=[k,...st.opened.filter(x=>x!==k)].slice(0,3);tone(700,.1);screen();if(!find){tc.innerHTML=`<b style="font-size:30px;color:var(--blue)">${TAPP[k][0]}</b> 앱을 열었어요. 이제 홈 버튼이나 뒤로 가기 버튼을 눌러 봐요.`;say(TAPP[k][0]+' 앱을 열었어요. 홈 버튼을 눌러 봐요.')}}});
+ el.addEventListener('click',e=>{if(e.target.closest('[data-again]'))reset()});reset()};
+
 /* 0차시: 드래그 */
 M.drag=(el,a,id)=>{const items=a.items;
  el.innerHTML=`<div id="dz-${id}" style="position:relative;height:360px;border:3px dashed var(--line);border-radius:20px;background:#f7fbff;overflow:hidden;touch-action:none"><div id="gar-${id}" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);width:44%;height:78%;border:5px solid #1d1f24;border-radius:18px;background:#fff6b8;display:grid;place-items:start center;padding-top:8px;font-weight:900;font-size:22px">${a.box}</div>${items.map((t,i)=>`<div class="dg" data-i="${i}" style="position:absolute;left:16px;top:${16+i*110}px;width:96px;height:96px;display:grid;place-items:center;font-size:58px;background:#fff;border:3px solid var(--blue);border-radius:18px;touch-action:none;cursor:grab;user-select:none">${t}</div>`).join('')}</div><div class="row"><button class="ghost" data-again>처음부터</button></div><p class="msg">그림을 손가락으로 누른 채로 끌어서 ${a.box}에 넣어요.</p>`;
@@ -2798,9 +2864,11 @@ M.wrap=(el,a,id)=>{const F=[['good','재미있고 쉬웠어요'],['mid','조금 
 /* ---------- 12차시 데이터 ---------- */
 const AUTO_ACTS={all:['go','stop','wait','spin','left','right']};
 const L=[
-{t:'태블릿과 친해져요',s:'태블릿 익히기',goal:'터치, 길게 누르기, 드래그, 스크롤, 버튼, 크롬, QR 코드가 무엇인지 말로 알고 직접 해 봐요.',memo:'첫 시간 오리엔테이션이에요. 아이들이 조작은 해도 이름을 모르는 경우가 많아서, 선생님이 "드래그해요", "스크롤해요"처럼 앞으로 쓸 말을 정확히 써 주세요. QR 활동은 태블릿 카메라 앱으로 해요(크롬이 없는 기기는 기본 브라우저로 열려요).',
+{t:'태블릿과 친해져요',s:'태블릿 익히기',goal:'전원·음량·홈 버튼 같은 태블릿 부분과 터치, 길게 누르기, 드래그, 스크롤, 버튼, 크롬, QR 코드가 무엇인지 말로 알고 직접 해 봐요.',memo:'첫 시간 오리엔테이션이에요. 아이들이 조작은 해도 이름을 모르는 경우가 많아서, 선생님이 "드래그해요", "스크롤해요"처럼 앞으로 쓸 말을 정확히 써 주세요. QR 활동은 태블릿 카메라 앱으로 해요(크롬이 없는 기기는 기본 브라우저로 열려요).',
  acts:[
  {k:'talk',p:1,m:5,title:'태블릿 약속',say:'태블릿을 쓸 때 지킬 약속이에요. 카드를 눌러 읽어 봐요.',items:['태블릿은 두 손으로 잡고, 책상 위에 놓고 써요','화면은 손가락으로 살살 눌러요','선생님이 "손 머리!" 하면 손을 머리에 올리고 화면을 봐요','다 쓰면 화면을 끄고 제자리에 놓아요']},
+ {k:'tablet',p:1,m:10,title:'태블릿 구석구석 탐험',say:'태블릿의 버튼과 표시를 하나씩 눌러 봐요. 전원 버튼을 누르면 화면이 꺼지고, 음량 버튼을 누르면 소리 크기가 바뀌어요. 앱을 열고 홈 버튼으로 돌아와 봐요.',hint:'태블릿마다 버튼 위치가 조금 달라요. 그림으로 익힌 뒤 "내 태블릿에서 전원 버튼은 어디 있을까?" 하고 진짜 태블릿에서 손가락으로 짚어 보게 해요. 홈·뒤로 가기 버튼이 안 보이는 기기는 화면 아래에서 위로 밀어 올리면 첫 화면으로 가요.'},
+ {k:'tablet',mode:'find',n:6,p:1,m:5,title:'버튼 찾기 놀이',say:'선생님이 말하는 버튼을 찾아서 눌러요. 틀려도 괜찮아요, 다시 찾으면 돼요.'},
  {k:'learn',p:1,m:10,title:'그림으로 알아보기',say:'그림을 보며 이름과 하는 일을 알아봐요. 다음을 누르면 읽어 줘요.',cards:[
   {pic:'apps',name:'앱',desc:'태블릿 화면에 있는 작은 그림들이에요. 그림을 톡 누르면 그 프로그램이 열려요.'},
   {pic:'chrome',name:'크롬',also:'인터넷을 보는 앱 (브라우저)',desc:'빨강, 노랑, 초록 동그라미 가운데 파란 점이 있는 그림이에요. 누르면 인터넷 사이트를 볼 수 있어요. 오늘 우리가 쓸 앱이에요!'},
@@ -2810,12 +2878,12 @@ const L=[
   {pic:'qr',name:'QR 코드',desc:'검은 네모 점들이 모인 그림이에요. 카메라로 비추면 사이트가 바로 열려요.'},
   {pic:'spike',name:'스파이크 앱',also:'레고 에듀케이션 SPIKE',desc:'노란 바탕에 spike라고 쓰인 앱이에요. 이 앱에서 블록을 끼워 맞춰 로봇 자동차에게 명령을 보내요. 1차시부터 매일 쓸 앱이에요!'}]},
  {k:'quiz',p:1,m:5,title:'이건 뭐라고 부를까요?',say:'방금 본 그림을 보고 이름을 골라요.',items:[{pic:PIC.chrome,q:'이 그림은 무엇일까요?',o:['크롬','카메라','계산기'],a:0},{pic:PIC.chrome,q:'크롬을 누르면 무엇을 할 수 있을까요?',o:['인터넷 사이트 보기','사진 찍기','전화 걸기'],a:0},{pic:`<div style="width:min(460px,100%)">${PIC.address}</div>`,q:'빨간 동그라미 안의 긴 칸 이름은?',o:['주소창','버튼','QR 코드'],a:0},{pic:PIC.qr,q:'이 그림은 무엇일까요?',o:['QR 코드','바둑판','앱'],a:0},{pic:`<div style="width:min(240px,100%)">${PIC.camera}</div>`,q:'QR 코드는 어떤 앱으로 읽을까요?',o:['카메라 앱','크롬','시계'],a:0},{pic:`<div style="width:min(160px,100%)">${PIC.spike}</div>`,q:'로봇 자동차에게 명령을 보낼 때 쓰는 앱은?',o:['스파이크 앱','카메라 앱','크롬'],a:0}]},
- {k:'tap',p:1,m:10,title:'터치와 길게 누르기',say:'터치는 손가락으로 톡 누르기, 길게 누르기는 꾹 누르고 기다리기예요.'},
- {k:'drag',p:1,m:10,title:'드래그: 자동차를 주차장에',say:'드래그는 누른 채로 손가락을 떼지 않고 끌어서 옮기는 거예요.',box:'주차장',items:['🚗','🚌','🚓']},
+ {k:'tap',p:1,m:5,title:'터치와 길게 누르기',say:'터치는 손가락으로 톡 누르기, 길게 누르기는 꾹 누르고 기다리기예요.'},
+ {k:'drag',p:2,m:10,title:'드래그: 자동차를 주차장에',say:'드래그는 누른 채로 손가락을 떼지 않고 끌어서 옮기는 거예요.',box:'주차장',items:['🚗','🚌','🚓']},
  {k:'scroll',p:2,m:10,title:'스크롤: 숨은 별 찾기',say:'스크롤은 화면을 손가락으로 위아래로 밀어서 다른 곳을 보는 거예요. 아래로 내려가며 별을 찾아요.'},
- {k:'match',p:2,m:10,title:'말과 동작 짝 찾기',say:'말과 하는 방법을 짝지어요.',pairs:[['터치','손가락으로 톡 누르기'],['길게 누르기','꾹 누르고 기다리기'],['드래그','누른 채로 끌어서 옮기기'],['스크롤','화면을 위아래로 밀기'],['QR 코드','카메라로 찍으면 사이트가 열려요']]},
- {k:'qr',p:2,m:15,title:'QR 코드 읽기',say:'태블릿 카메라로 QR 코드를 찍어 봐요. 하나씩 해 보고 체크해요.',url:'https://oleesudalo.github.io/class/robot_car.html#c1',steps:['카메라 앱을 열어요','QR 코드가 화면 네모 안에 들어오게 비춰요','창이 뜨면 "옵션 보기"를 터치해요','"브라우저에서 열기"를 터치해요','브라우저(크롬)가 열리면 성공!'],hint:'QR은 GitHub에 올린 이 웹앱의 1차시 주소예요. 카메라가 QR을 못 읽는 기기는 "Google 렌즈"나 QR 앱을 쓰세요.'},
- {k:'wrap',p:2,m:5,title:'오늘 수업 어땠나요?',say:'내 마음에 맞는 얼굴을 눌러요.',items:['터치','길게 누르기','드래그','스크롤','QR 코드']}]},
+ {k:'match',p:2,m:5,title:'말과 동작 짝 찾기',say:'말과 하는 방법을 짝지어요.',pairs:[['터치','손가락으로 톡 누르기'],['길게 누르기','꾹 누르고 기다리기'],['드래그','누른 채로 끌어서 옮기기'],['스크롤','화면을 위아래로 밀기'],['QR 코드','카메라로 찍으면 사이트가 열려요']]},
+ {k:'qr',p:2,m:10,title:'QR 코드 읽기',say:'태블릿 카메라로 QR 코드를 찍어 봐요. 하나씩 해 보고 체크해요.',url:'https://oleesudalo.github.io/class/robot_car.html#c1',steps:['카메라 앱을 열어요','QR 코드가 화면 네모 안에 들어오게 비춰요','창이 뜨면 "옵션 보기"를 터치해요','"브라우저에서 열기"를 터치해요','브라우저(크롬)가 열리면 성공!'],hint:'QR은 GitHub에 올린 이 웹앱의 1차시 주소예요. 카메라가 QR을 못 읽는 기기는 "Google 렌즈"나 QR 앱을 쓰세요.'},
+ {k:'wrap',p:2,m:5,title:'오늘 수업 어땠나요?',say:'내 마음에 맞는 얼굴을 눌러요.',items:['태블릿 버튼','터치','길게 누르기','드래그','스크롤','QR 코드']}]},
 {t:'로봇이 감정을 표현해요',s:'감정 표현',goal:'로봇 자동차가 불빛과 소리로 내 기분을 보여 줘요.',memo:'PPT 2~18쪽. 음악 블록은 확장 블록으로 추가해야 해요. 10쪽 음계 중 "미(63)"는 오타로, 미는 64예요.',
  acts:[
  {k:'talk',p:1,m:5,title:'오늘 기분이 어때요?',say:'카드를 누르면 읽어 줘요. 짝과 이야기해 봐요.',items:['기쁠 때 내 얼굴은 어떻게 변해요?','슬플 때는 어떤 소리가 어울릴까요?','로봇도 기분을 보여 줄 수 있을까요?']},
@@ -2913,7 +2981,7 @@ const L=[
  {k:'talk',p:2,m:15,title:'자율주행 자동차의 약속',say:'카드를 눌러 함께 정해 봐요.',items:['길에 친구가 있으면 꼭 멈춰요. 왜 그럴까요?','자율주행 자동차가 실수하면 누가 도와줘야 할까요?','내가 만들고 싶은 미래 자동차는 무엇을 할까요?']},
  {k:'wrap',p:2,m:5,title:'12차시 끝! 어땠나요?',say:'내 마음에 맞는 얼굴을 눌러요.',items:['로봇은 센서로 봐요','로봇도 배울 수 있어요','자율주행 자동차도 약속을 지켜요']}]}
 ];
-const KIND={learn:['그림으로 알아보기','#6ec3ff'],tap:['터치 연습','#ff8a7a'],drag:['드래그 연습','#ff8a7a'],scroll:['스크롤 연습','#ff8a7a'],qr:['QR 코드','#c9a3ff'],talk:['생각 열기','#6ec3ff'],quiz:['퀴즈 활동지','#5fd068'],order:['순서 카드','#5fd068'],match:['짝 찾기','#5fd068'],drive:['로봇 운전사','#ff8a7a'],auto:['자율주행 규칙','#ff8a7a'],turtle:['도형 그리기','#ff8a7a'],line:['선 따라가기','#ff8a7a'],matrix:['빛과 소리','#ff8a7a'],piano:['피아노','#c9a3ff'],sonar:['초음파 놀이','#ff8a7a'],touch:['힘 센서 놀이','#ff8a7a'],rec:['기록표','#c9a3ff'],robot:['진짜 로봇 코딩','#ffc727'],links:['영상·게임','#6ec3ff'],wrap:['마무리','#ffe066']};
+const KIND={tablet:['태블릿 탐험','#6ec3ff'],learn:['그림으로 알아보기','#6ec3ff'],tap:['터치 연습','#ff8a7a'],drag:['드래그 연습','#ff8a7a'],scroll:['스크롤 연습','#ff8a7a'],qr:['QR 코드','#c9a3ff'],talk:['생각 열기','#6ec3ff'],quiz:['퀴즈 활동지','#5fd068'],order:['순서 카드','#5fd068'],match:['짝 찾기','#5fd068'],drive:['로봇 운전사','#ff8a7a'],auto:['자율주행 규칙','#ff8a7a'],turtle:['도형 그리기','#ff8a7a'],line:['선 따라가기','#ff8a7a'],matrix:['빛과 소리','#ff8a7a'],piano:['피아노','#c9a3ff'],sonar:['초음파 놀이','#ff8a7a'],touch:['힘 센서 놀이','#ff8a7a'],rec:['기록표','#c9a3ff'],robot:['진짜 로봇 코딩','#ffc727'],links:['영상·게임','#6ec3ff'],wrap:['마무리','#ffe066']};
 
 /* ---------- 화면 ---------- */
 function heroRoad(n){return `<svg class="road" viewBox="0 0 600 150" aria-hidden="true"><rect width="600" height="150" fill="#5fd068"/><path d="M-10 105 C120 105 160 45 300 45 S480 105 610 105" fill="none" stroke="#ffc727" stroke-width="46" stroke-linecap="round" opacity=".18"/><path d="M-10 105 C120 105 160 45 300 45 S480 105 610 105" fill="none" stroke="#f3f4f6" stroke-width="30"/><path id="hpath" d="M-10 105 C120 105 160 45 300 45 S480 105 610 105" fill="none" stroke="#1d1f24" stroke-width="14"/>${[...Array(13)].map((_,i)=>`<circle cx="${30+i*45}" cy="${132}" r="${i<=n?7:5}" fill="${i<=n?'#ff3b30':'#ffffff'}"/>`).join('')}<g id="hcar"><g transform="rotate(90) scale(.55)">${CAR}</g></g></svg>`}
