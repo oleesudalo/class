@@ -2782,7 +2782,7 @@ const TAPP={chrome:['크롬','#e8f1ff','인터넷 사이트를 보는 앱'],came
 function tabletSVG(id){const hit=(p,x,y,w,h)=>`<rect class="th" data-p="${p}" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>`;
  return `<svg viewBox="0 0 1020 660" style="width:100%;height:auto;display:block;touch-action:manipulation;user-select:none" id="tb-${id}">
  <g class="tv" data-v="power"><rect x="150" y="44" width="70" height="18" rx="6" fill="#ff8a00" stroke="#1d1f24" stroke-width="3"/></g>
- <g class="tv" data-v="volume"><rect x="240" y="44" width="150" height="18" rx="6" fill="#2f7cf6" stroke="#1d1f24" stroke-width="3"/><text x="275" y="59" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">−</text><text x="355" y="59" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">+</text></g>
+ <g class="tv" data-v="volume"><rect x="240" y="44" width="150" height="18" rx="6" fill="#2f7cf6" stroke="#1d1f24" stroke-width="3"/><text x="275" y="59" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">+</text><text x="355" y="59" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">−</text></g>
  <g class="tv" data-v="port"><rect x="944" y="270" width="16" height="80" rx="7" fill="#22a55a" stroke="#1d1f24" stroke-width="3"/></g>
  <rect x="60" y="56" width="890" height="540" rx="48" fill="#eef1f6" stroke="#1d1f24" stroke-width="5"/>
  <g class="tv" data-v="camera"><circle cx="505" cy="80" r="10" fill="#1d1f24"/><circle cx="508" cy="77" r="3" fill="#6ec3ff"/></g>
@@ -2817,7 +2817,7 @@ M.tablet=(el,a,id)=>{const find=a.mode==='find';const keys=Object.keys(TPART);co
  function act(p,e){// 버튼이 하는 일
   if(p==='power'){st.on=!st.on;tone(st.on?660:330,.15)}
   else if(!st.on){return}
-  else if(p==='volume'){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const x=pt.matrixTransform(svg.getScreenCTM().inverse()).x;st.vol=Math.max(0,Math.min(10,st.vol+(x>317?1:-1)));$('#tvol-'+id,el).style.display='';$('#tvl-'+id,el).setAttribute('width',st.vol*20);tone(300+st.vol*60,.12,0,'triangle');clearTimeout(volT);volT=setTimeout(()=>{$('#tvol-'+id,el).style.display='none'},1600)}
+  else if(p==='volume'){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const x=pt.matrixTransform(svg.getScreenCTM().inverse()).x;st.vol=Math.max(0,Math.min(10,st.vol+(x>317?-1:1)));$('#tvol-'+id,el).style.display='';$('#tvl-'+id,el).setAttribute('width',st.vol*20);tone(300+st.vol*60,.12,0,'triangle');clearTimeout(volT);volT=setTimeout(()=>{$('#tvol-'+id,el).style.display='none'},1600)}
   else if(p==='home'){st.scr='home'}
   else if(p==='back'){st.scr='home'}
   else if(p==='recent'){st.scr=st.scr==='recent'?'home':'recent'}
