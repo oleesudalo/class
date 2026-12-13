@@ -137,24 +137,24 @@ main.fit .ahead{margin-bottom:6px}main.fit .foot{margin-top:6px}}
 .pat span{width:84px;height:84px;border-radius:18px;background:var(--bg);border:3px solid var(--line);display:grid;place-items:center;font-size:46px}
 .pat span.qm{border-style:dashed;color:var(--vio)}
 /* tablet mock */
-.tab{position:relative;width:min(100%,640px,calc((100dvh - 442px)*4/3));aspect-ratio:4/3;margin:0 auto;border-radius:30px;background:#1f2230;padding:18px;box-shadow:0 8px 0 #0d0f17}
+.tabfit{position:relative;margin:8px auto 0;width:100%;height:338px}.tab{position:absolute;left:50%;top:0;width:440px;height:330px;transform-origin:top center;margin:0;border-radius:24px;background:#1f2230;padding:13px;box-shadow:0 6px 0 #0d0f17}
 .tab .cam{position:absolute;top:7px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#555}
 .tab .hw{position:absolute;background:#3a3f52;border-radius:4px}
 .scr{container-type:size;position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#7ad3ff,#8f7cff 55%,#ff9bd2);color:#fff;font-family:system-ui,sans-serif;font-size:12px}
-.sb{display:flex;justify-content:space-between;align-items:center;padding:4px 12px;font-size:13px;background:rgba(0,0,0,.15)}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:3px 10px;font-size:11px;background:rgba(0,0,0,.15)}
 .sb span{display:flex;gap:10px;align-items:center}
 .apps{display:grid;grid-template-columns:repeat(5,1fr);gap:3cqh 2cqw;padding:4cqh 6cqw}
 .app{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'Do Hyeon',sans-serif;font-size:max(10px,2.6cqw);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .app i{width:min(60px,10cqw,17cqh);aspect-ratio:1;border-radius:22%;display:grid;place-items:center;font-style:normal;font-size:min(32px,5.5cqw,9cqh);box-shadow:0 2px 4px rgba(0,0,0,.25)}
-.dock{position:absolute;left:12%;right:12%;bottom:6%;height:17%;border-radius:20px;background:rgba(255,255,255,.3);display:flex;justify-content:space-around;align-items:center}
-.homebar{position:absolute;bottom:0;left:30%;width:40%;height:max(26px,9%);display:grid;place-items:center;border-radius:12px;z-index:2}.homebar span{display:block;width:55%;height:7px;border-radius:4px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
-.chr{position:absolute;inset:0;background:#fff;color:#333;display:flex;flex-direction:column}
+.dock{position:absolute;left:12%;right:12%;bottom:40px;height:48px;border-radius:20px;background:rgba(255,255,255,.3);display:flex;justify-content:space-around;align-items:center}
+.nav{position:absolute;left:0;right:0;bottom:0;height:32px;display:flex;justify-content:space-around;align-items:center;z-index:2}.nav b{width:80px;height:32px;display:grid;place-items:center;border-radius:12px}.nav svg{width:19px;height:19px}
+.chr{position:absolute;inset:0;padding-bottom:32px;background:#fff;color:#333;display:flex;flex-direction:column}
 .chr .tabs{display:flex;gap:4px;padding:6px 8px 0;background:#dfe3ea}
-.chr .tabs div{background:#fff;border-radius:8px 8px 0 0;padding:6px 14px;font-size:13px}
+.chr .tabs div{background:#fff;border-radius:8px 8px 0 0;padding:5px 12px;font-size:12px}
 .chr .tabs .plus{background:none;font-size:18px;padding:2px 8px}
 .chr .bar{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #ddd}
-.chr .bar .ib{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#555}
-.chr .addr{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#eef1f5;border-radius:18px;padding:7px 14px;font-size:14px;color:#333;display:flex;gap:6px;align-items:center}
+.chr .bar .ib{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#555}
+.chr .addr{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#eef1f5;border-radius:16px;padding:6px 12px;font-size:13px;color:#333;display:flex;gap:6px;align-items:center}
 .chr .pg{flex:1;padding:14px 14px 30px;font-family:'Do Hyeon',sans-serif;font-size:18px;color:#333;background:#fffaf0}
 .hot{cursor:pointer;border-radius:10px}
 .mark{animation:pulse 1s infinite;box-shadow:0 0 0 4px var(--yel),0 0 0 9px rgba(255,201,40,.45)!important;position:relative;z-index:3}
@@ -262,10 +262,12 @@ const ACTS=[
  {type:'scene',sc:'home',mark:'hw-vol',q:'태블릿 위쪽 왼편의 반짝이는 긴 버튼은? 소리를 크게, 작게 해요.',o:[['🔊','음량 버튼'],['⏻','전원 버튼'],['📷','카메라']],a:0},
  {type:'scene',sc:'home',mark:'hw-pow',q:'태블릿 위쪽 왼편, 화면을 켜고 끄는 반짝이는 버튼은?',o:[['🔊','음량 버튼'],['⏻','전원 버튼'],['🏠','홈 버튼']],a:1},
  {type:'scene',sc:'chrome',mark:'addr',q:'크롬을 열었어요. 반짝이는 긴 칸, 인터넷 주소를 쓰는 곳은?',o:[['🔤','주소창'],['🖼️','바탕화면'],['📑','탭']],a:0},
- {type:'find',sc:'chrome',tgt:'back',q:'앞 화면으로 돌아가는 뒤로 가기 버튼을 눌러 보세요!'},
+ {type:'find',sc:'chrome',tgt:['back','navback'],q:'앞 화면으로 돌아가는 뒤로 가기 버튼을 눌러 보세요!'},
  {type:'find',sc:'chrome',tgt:'reload',q:'화면을 다시 불러오는 새로고침 버튼을 눌러 보세요!'},
  {type:'scene',sc:'chrome',mark:'tab',q:'반짝이는 것은 열린 페이지 하나하나예요. 이름은?',o:[['📑','탭'],['📱','앱'],['🔋','배터리']],a:0},
- {type:'find',sc:'chrome',tgt:'home',q:'다 쓰면 첫 화면으로! 화면 맨 아래 가운데의 긴 줄(홈 버튼)을 눌러 보세요.'},
+ {type:'find',sc:'chrome',tgt:'home',q:'다 쓰면 첫 화면으로! 화면 맨 아래 가운데의 동그란 네모, 홈 버튼을 눌러 보세요.'},
+ {type:'scene',sc:'home',mark:'navback',q:'화면 맨 아래 반짝이는 꺾쇠 모양 버튼은? 앞 화면으로 돌아가요.',o:[['◀️','뒤로 가기 버튼'],['🏠','홈 버튼'],['📶','와이파이']],a:0},
+ {type:'scene',sc:'home',mark:'recent',q:'화면 맨 아래 반짝이는 세 줄 버튼은? 열어 둔 앱들을 볼 수 있어요.',o:[['🗂️','최근 앱 버튼'],['🔋','배터리'],['🏠','홈 버튼']],a:0},
  {type:'gest',g:'tap',q:'톡! 별을 한 번 눌러 보세요. 이것을 "탭"이라고 해요.'},
  {type:'gest',g:'double',q:'톡톡! 별을 빠르게 두 번 눌러 보세요. "두 번 탭"이에요.'},
  {type:'gest',g:'long',q:'꾹~ 별을 손가락으로 길게 눌러 보세요. "길게 누르기"예요.'},
@@ -439,16 +441,19 @@ STEP.think=(st,el,done)=>{el.innerHTML=qh(st.q)+`<div style="display:grid;gap:10
 STEP.cert=(st,el,done)=>{const d=new Date();el.innerHTML=`<div class="cert"><div style="width:70px;margin:0 auto">${BOTF}</div><h3>수료증</h3><p style="font-size:22px">이름: <input id="cn" maxlength="10" aria-label="이름" placeholder="이름 쓰기"></p><p style="font-size:19px;line-height:1.45;margin:6px 0">위 탐험대원은 카미봇 <b style="color:var(--or);font-weight:400">${esc(bn())}</b>와 함께<br>명령, 순서, 반복, 조건, 규칙을 배우고<br>친구와 협력하여 모든 미션을 해결하였기에<br>이 수료증을 드립니다.</p><p>${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</p><p style="font-size:21px">출동! 로봇 코딩 탐험대</p></div><p class="lab" style="text-align:center">화면을 캡처해서 간직해요.</p>`;confetti();SFX.ok();say('모든 탐험을 마쳤어요! 정말 잘했어요!');done()};
 
 /* ---------- 태블릿 화면 ---------- */
-function tabletHTML(sc){const hw=`<div class="tab"><span class="cam"></span><i class="hw" data-t="hw-pow" style="top:-6px;left:7%;height:6px;width:10%"></i><i class="hw" data-t="hw-vol" style="top:-6px;left:20%;height:6px;width:18%"></i><div class="scr" data-t="wall">`;
+const NAV=c=>`<div class="nav" style="background:${c?'#f1f1f3':'rgba(0,0,0,.12)'}"><b class="hot" data-t="recent" aria-label="최근 앱"><svg viewBox="0 0 24 24" fill="none" stroke="${c?'#555':'#fff'}" stroke-width="2" stroke-linecap="round"><path d="M7 6v12M12 6v12M17 6v12"/></svg></b><b class="hot" data-t="home" aria-label="홈"><svg viewBox="0 0 24 24" fill="none" stroke="${c?'#555':'#fff'}" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="5"/></svg></b><b class="hot" data-t="navback" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="${c?'#555':'#fff'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></b></div>`;
+function fitTab(el){const f=$('.tabfit',el);if(!f)return;const t=$('.tab',f);const big=innerWidth>=700&&innerHeight>=520,avail=Math.max(200,innerHeight-(big?($('.opts',el)?470:340):260));const k=Math.min(1.5,f.clientWidth/452,avail/338);t.style.transform=`translateX(-50%) scale(${k})`;f.style.height=(338*k)+'px'}
+addEventListener('resize',()=>{const st=$('#stage');if(st)fitTab(st)});
+function tabletHTML(sc){const hw=`<div class="tabfit"><div class="tab"><span class="cam"></span><i class="hw" data-t="hw-pow" style="top:-6px;left:7%;height:6px;width:10%"></i><i class="hw" data-t="hw-vol" style="top:-6px;left:20%;height:6px;width:18%"></i><div class="scr" data-t="wall">`;
  const sb=`<div class="sb"><span>9:00</span><span><b data-t="st-wifi" class="hot">📶 와이파이</b><b data-t="st-bat" class="hot">🔋 80%</b></span></div>`;
  const apps=[['app-chrome',CHROME,'#fff','크롬'],['app-camera','📷','#37474f','카메라'],['app-kami','🤖','#5847e8','카미봇'],['app-photo','🖼️','#ff9800','사진'],['app-set','⚙️','#78909c','설정'],['app-clock','⏰','#263238','시계'],['app-calc','🧮','#43a047','계산기'],['app-video','▶️','#e53935','동영상'],['app-draw','🎨','#ec407a','그림판'],['app-book','📖','#8d6e63','책']];
- if(sc==='home')return hw+sb+`<div class="apps">${apps.map(a=>`<div class="app hot" data-t="${a[0]}"><i style="background:${a[2]}">${a[1]}</i>${a[3]}</div>`).join('')}</div><div class="dock">${apps.slice(0,3).map(a=>`<div class="app"><i style="background:${a[2]}">${a[1]}</i></div>`).join('')}</div><div class="homebar hot" data-t="home" aria-label="홈"><span></span></div></div></div>`;
- return hw+`<div class="chr">${sb.replace('class="sb"','class="sb" style="color:#333;background:#dfe3ea"')}<div class="tabs"><div class="hot" data-t="tab">🤖 탐험대 놀이터</div><div class="hot" data-t="tab2">📚 동화책</div><div class="plus">＋</div></div><div class="bar"><span class="ib hot" data-t="back">←</span><span class="ib hot" data-t="fwd">→</span><span class="ib hot" data-t="reload">↻</span><span class="addr hot" data-t="addr">🔒 robot-tamheomdae.kr</span><span class="ib">⋮</span></div><div class="pg">로봇 코딩 탐험대에 온 것을 환영해요!<br><br>🤖 🚀 ⭐</div><div class="homebar hot" data-t="home" aria-label="홈"><span style="background:#777"></span></div></div></div></div>`}
-STEP.scene=(st,el,done)=>{el.innerHTML=qh(st.q)+tabletHTML(st.sc)+`<div class="opts" style="margin-top:16px">${st.o.map((o,i)=>opt(o,i)).join('')}</div><p class="msg" aria-live="polite"></p>`;bindSay(el,st.q);
+ if(sc==='home')return hw+sb+`<div class="apps">${apps.map(a=>`<div class="app hot" data-t="${a[0]}"><i style="background:${a[2]}">${a[1]}</i>${a[3]}</div>`).join('')}</div><div class="dock">${apps.slice(0,3).map(a=>`<div class="app"><i style="background:${a[2]}">${a[1]}</i></div>`).join('')}</div>${NAV(0)}</div></div></div>`;
+ return hw+`<div class="chr">${sb.replace('class="sb"','class="sb" style="color:#333;background:#dfe3ea"')}<div class="tabs"><div class="hot" data-t="tab">🤖 탐험대 놀이터</div><div class="hot" data-t="tab2">📚 동화책</div><div class="plus">＋</div></div><div class="bar"><span class="ib hot" data-t="back">←</span><span class="ib hot" data-t="fwd">→</span><span class="ib hot" data-t="reload">↻</span><span class="addr hot" data-t="addr">🔒 robot-tamheomdae.kr</span><span class="ib">⋮</span></div><div class="pg">로봇 코딩 탐험대에 온 것을 환영해요!<br><br>🤖 🚀 ⭐</div>${NAV(1)}</div></div></div></div>`}
+STEP.scene=(st,el,done)=>{el.innerHTML=qh(st.q)+tabletHTML(st.sc)+`<div class="opts" style="margin-top:16px">${st.o.map((o,i)=>opt(o,i)).join('')}</div><p class="msg" aria-live="polite"></p>`;fitTab(el);bindSay(el,st.q);
  const m=$(`[data-t="${st.mark}"]`,el);if(m)m.classList.add('mark');
  $$('.opt',el).forEach(b=>b.onclick=()=>{if(el.dataset.ok)return;const i=+b.dataset.i;if(i===st.a){el.dataset.ok=1;b.classList.add('good');fb(el,1,`맞아요! ${st.o[i][1]}이에요.`);done()}else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),500);fb(el,0,'다시 골라 볼까요?')}})};
-STEP.find=(st,el,done)=>{el.innerHTML=qh(st.q)+tabletHTML(st.sc)+`<p class="msg" aria-live="polite"></p>`;bindSay(el,st.q);
- $('.tab',el).addEventListener('click',e=>{if(el.dataset.ok)return;const t=e.target.closest('[data-t]');if(!t)return;e.stopPropagation();if(t.dataset.t===st.tgt){el.dataset.ok=1;t.classList.add('mark');fb(el,1,'찾았어요! 잘했어요!');done()}else fb(el,0,'여기가 아니에요. 다시 찾아볼까요?')})};
+STEP.find=(st,el,done)=>{el.innerHTML=qh(st.q)+tabletHTML(st.sc)+`<p class="msg" aria-live="polite"></p>`;fitTab(el);bindSay(el,st.q);
+ $('.tab',el).addEventListener('click',e=>{if(el.dataset.ok)return;const t=e.target.closest('[data-t]');if(!t)return;e.stopPropagation();if([].concat(st.tgt).includes(t.dataset.t)){el.dataset.ok=1;t.classList.add('mark');fb(el,1,'찾았어요! 잘했어요!');done()}else fb(el,0,'여기가 아니에요. 다시 찾아볼까요?')})};
 STEP.gest=(st,el,done)=>{let html='';const g=st.g;
  if(g==='tap'||g==='double'||g==='long')html=`<div class="gz"><button class="tg" id="tg" aria-label="별">⭐<span class="ring"></span></button></div>`;
  if(g==='scroll')html=`<div class="gz"><div class="scl" id="sc">${['🍎 사과','🍌 바나나','🐶 강아지','🐱 고양이','🚗 자동차','🌈 무지개','🎈 풍선','🐢 거북이','🌻 해바라기'].map(t=>`<div><span>${t.split(' ')[0]}</span>${t.split(' ')[1]}</div>`).join('')}<div class="hot" id="found" style="background:var(--vio2)"><span>🤖</span>카미봇 찾았다! 눌러요</div></div></div>`;
