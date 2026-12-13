@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메뉴 연구소 · 선생님</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="lib/blackhansans.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { font-size: 18px; }
+  .topwrap { position: sticky; top: 0; z-index: 10; }
+  .top { display: flex; align-items: center; gap: 14px; padding: 12px 20px; background: var(--card); flex-wrap: wrap; }
+  .logo { font-size: 1.6rem; white-space: nowrap; }
+  .logo b { color: var(--accent); }
+  .roomcode { font-family: 'Black Han Sans', sans-serif; font-size: 1.7rem; letter-spacing: .15em; background: var(--mustard); padding: 2px 16px; border-radius: 999px; cursor: pointer; border: 3px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+  .live { font-weight: 800; color: var(--sub); }
+  .live b { color: var(--accent); }
+  .tabs { display: flex; gap: 6px; padding: 14px 20px 0; flex-wrap: wrap; align-items: center; }
+  .tabs .grp { color: #fff; background: var(--accent); padding: 3px 11px; border-radius: 999px; font-size: .85rem; font-weight: 900; margin: 0 4px 0 12px; border: 2px solid var(--line); }
+  .tabs .grp:first-child { margin-left: 0; }
+  .tab { border: 2.5px solid var(--line); background: var(--card); padding: 7px 13px; border-radius: 999px; font-weight: 800; color: var(--text); font-size: .95rem; box-shadow: 0 3px 0 var(--line); position: relative; }
+  .tab.on { background: var(--mustard); }
+  .tab.live-on::after { content: 'LIVE'; position: absolute; top: -10px; right: -6px; background: var(--accent); color: #fff; font-size: .62rem; font-weight: 900; padding: 1px 6px; border-radius: 999px; border: 1.5px solid var(--line); }
+  main { padding: 18px 20px 60px; max-width: 1400px; margin: 0 auto; }
+  h1.title { font-size: 2.4rem; margin: 4px 0 2px; }
+  .lead { color: var(--sub); margin: 0 0 18px; font-size: 1.1rem; }
+  .cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+  .cols > * { min-width: 0; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .qrbox { background: #fff; border-radius: 14px; padding: 14px; display: inline-block; line-height: 0; border: 3px solid var(--line); }
+  .modal { position: fixed; inset: 0; background: rgba(255, 244, 220, .97); display: grid; place-items: center; z-index: 60; }
+  .modal .inner { text-align: center; }
+  .modal .qrbox svg { width: min(60vh, 80vw); height: min(60vh, 80vw); }
+  .stage { position: relative; min-height: 340px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: var(--card); border-radius: 22px; padding: 34px 28px 28px; border: 3px solid var(--line); box-shadow: 0 8px 0 var(--line); }
+  .big { font-size: 5.5rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .mid { font-size: 2.2rem; line-height: 1.2; }
+  .vsrow { display: grid; grid-template-columns: 1fr 90px 1fr; gap: 14px; align-items: stretch; width: 100%; }
+  .vsrow.three { grid-template-columns: 1fr 1fr 1fr; }
+  .vsbox { color: #fff; border: 3px solid var(--line); box-shadow: 0 6px 0 var(--line); border-radius: 22px; padding: 22px 18px; font-size: 2.3rem; font-weight: 900; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; min-height: 250px; position: relative; }
+  .vsbox .em { font-size: 4.6rem; line-height: 1; }
+  .vsbox .pct { font-size: 3.4rem; font-family: 'Black Han Sans', sans-serif; }
+  .vsbox .n { font-size: 1.1rem; opacity: .9; font-weight: 700; }
+  .vsbox.lose { opacity: .35; filter: grayscale(.6); }
+  .vsbox.win { outline: 6px solid var(--mustard); }
+  .vsmark { display: grid; place-items: center; font-size: 2.6rem; font-family: 'Black Han Sans', sans-serif; color: var(--accent); }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 16px; }
+  .optbox { background: var(--bg2); border: 3px solid var(--line); border-radius: 18px; padding: 18px; font-size: 1.5rem; font-weight: 900; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .optbox.right { border-color: var(--good); background: #d3f9d8; }
+  .optbox.dim { opacity: .45; }
+  .optbox .n { font-size: 1.2rem; color: var(--sub); }
+  .bars { width: 100%; }
+  .bar-row { grid-template-columns: minmax(90px, 200px) 1fr 80px; }
+  .bar-track { height: 38px; }
+  .rank { width: 100%; }
+  .rank-row { display: grid; grid-template-columns: 54px 1fr auto; gap: 10px; align-items: center; padding: 10px 8px; border-bottom: 2px dashed #e8d6b8; font-size: 1.3rem; }
+  .rank-row .r { font-family: 'Black Han Sans', sans-serif; font-size: 1.7rem; color: var(--accent); }
+  .rank-row .nm { font-weight: 800; }
+  .rank-row .x { color: var(--sub); font-size: 1rem; }
+  .joinwrap { display: grid; grid-template-columns: 1fr 380px; gap: 22px; align-items: start; }
+  .joinrow { display: flex; gap: 34px; align-items: center; text-align: left; width: 100%; }
+  .joinrow .qrbox svg { width: 300px; height: 300px; }
+  .joinurl { font-size: 2.1rem; font-weight: 900; word-break: break-all; line-height: 1.2; }
+  .joincode { font-family: 'Black Han Sans', sans-serif; font-size: 11rem; line-height: 1; letter-spacing: .12em; color: var(--accent); text-shadow: 5px 5px 0 var(--mustard); }
+  .joincount { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+  .joincount b { font-family: 'Black Han Sans', sans-serif; font-size: 5.5rem; line-height: 1; }
+  .joincount span { font-size: 1.6rem; font-weight: 800; }
+  @media (max-width: 1100px) { .joinwrap { grid-template-columns: 1fr; } .joincode { font-size: 7rem; } .joinrow .qrbox svg { width: 220px; height: 220px; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--card2); border: 2.5px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 800; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  details summary { cursor: pointer; font-weight: 800; color: var(--sub); }
+  .num { width: 90px; text-align: center; font-weight: 900; }
+  .bracket { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: .95rem; }
+  .bracket .col { display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
+  .bm { border: 2.5px solid var(--line); border-radius: 12px; background: #fff; padding: 6px 8px; }
+  .bm.now { background: var(--mustard); }
+  .bm div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+  .bm .w { color: var(--accent); font-weight: 900; }
+  .bm .l { color: #b9a58f; text-decoration: line-through; }
+  .bugcards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; }
+  .bugcard { background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 16px; text-align: center; box-shadow: 0 5px 0 var(--line); min-height: 170px; }
+  .bugcard .e { font-size: 2.8rem; }
+  .bugcard.found { background: #d3f9d8; }
+  .stat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tile { background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 14px; text-align: center; box-shadow: 0 5px 0 var(--line); }
+  .tile .v { font-family: 'Black Han Sans', sans-serif; font-size: 2.4rem; color: var(--accent); }
+  .profile { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+  .profile .f { background: var(--bg2); border: 3px solid var(--line); border-radius: 18px; padding: 12px 22px; min-width: 150px; }
+  .profile .f .v { font-family: 'Black Han Sans', sans-serif; font-size: 3.4rem; line-height: 1; }
+  .formula { background: #fffbe6; border: 2.5px dashed var(--line); border-radius: 14px; padding: 12px 16px; font-size: 1.1rem; }
+  .src { color: var(--sub); font-size: .9rem; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="demo" class="demo-banner hidden"></div>
+<div class="topwrap"><div id="top" class="top"></div><div class="cloth"></div></div>
+<div id="tabs" class="tabs"></div>
+<main id="main"><p class="muted center" style="margin-top:30vh">불러오는 중…</p></main>
+<div id="overlay"></div>
+
+<script src="lib/qrcode.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="acts.js"></script>
+<script>
+(async function () {
+  const { DB, esc, keepInputs, isTyping, joinUrl } = PD;
+  const A = ACTS;
+  const $ = (id) => document.getElementById(id);
+  const top = $('top'), tabsEl = $('tabs'), main = $('main'), overlay = $('overlay');
+  let pending = false;
+  document.addEventListener('focusout', () => setTimeout(() => { if (pending && !isTyping(main)) render(); }, 60));
+  const mode = await DB.init();
+  if (mode === 'demo') {
+    $('demo').classList.remove('hidden');
+    $('demo').textContent = DB.error ? '체험 모드 (Firebase 연결 실패: ' + DB.error + ')' : '체험 모드예요: 이 컴퓨터의 다른 탭에서 학생 화면을 열어 연습할 수 있어요';
+  }
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* */ } },
+  };
+  let room = new URLSearchParams(location.search).get('room') || store.get('mn_t_room', '');
+  let data = null, unsub = null;
+  let tab = store.get('mn_t_tab', 'join');
+  const P = (p) => `rooms/${room}/${p}`;
+  const players = () => (data && data.players) || {};
+  const N = () => Object.keys(players()).length;
+  const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
+  const nameOf = (cid) => (players()[cid] || {}).name || '?';
+
+  /* ---------------- 반 고르기 ---------------- */
+  async function roomPicker(msg) {
+    top.innerHTML = `<div class="logo">🍽️ 오늘 뭐 먹지? <b>메뉴 연구소</b></div><span class="tag">선생님</span>`;
+    tabsEl.innerHTML = '';
+    const all = (await DB.get('rooms')) || {};
+    const mine = Object.entries(all).filter(([, r]) => r && r.meta && r.meta.app === 'menu78')
+      .sort((a, b) => (b[1].meta.created || 0) - (a[1].meta.created || 0));
+    main.innerHTML = `
+      <div class="card" style="display:flex;align-items:center;gap:24px;margin-bottom:22px;flex-wrap:wrap">
+        <div style="font-size:4.5rem">🍜</div>
+        <div class="grow"><div class="muted" style="font-weight:800;letter-spacing:.2em">7·8차시</div>
+        <div class="title" style="font-size:3rem;line-height:1.1">오늘 뭐 먹지?</div>
+        <div class="muted">우리반 입맛 데이터로 메뉴 추천 AI 만들기</div></div>
+        <span class="sticker" style="font-size:1.8rem">메뉴 연구소</span></div>
+      <h1 class="title">반 고르기</h1>
+      <p class="lead">반마다 방을 하나 만들고, 8차시에도 <b>같은 방</b>을 다시 열어요 (7차시에 모은 입맛 데이터와 점수가 이어져요).</p>
+      ${msg ? `<p style="color:var(--bad)">${esc(msg)}</p>` : ''}
+      <div class="card" style="max-width:560px"><b>새 방 만들기</b>
+        <div class="row" style="margin-top:10px"><input id="rn" class="input grow" placeholder="예) 3학년 2반" maxlength="20"><button id="rc" class="btn primary">만들기</button></div></div>
+      <div class="row" style="margin-top:26px;align-items:center"><h2 style="margin:0">만든 방 (${mine.length})</h2><span class="grow"></span>
+        ${mine.length ? '<button id="wipeAll" class="btn sm danger">🗑 모든 학급 초기화</button>' : ''}</div>
+      <div class="rooms">${mine.map(([code, r]) => `<button class="card" data-room="${code}" style="text-align:left"><div style="font-size:1.8rem;font-weight:900;letter-spacing:.12em">${code}</div>
+        <div><b>${esc(r.meta.name || '')}</b></div><div class="muted small">학생 ${Object.keys(r.players || {}).length}명 · 입맛 ${Object.keys(r.taste || {}).length}명</div></button>`).join('') || '<p class="muted">아직 없어요.</p>'}</div>`;
+    $('rc').onclick = async () => {
+      const name = $('rn').value.trim() || '우리반';
+      let code;
+      for (let i = 0; i < 30; i++) { code = String(1000 + Math.floor(Math.random() * 9000)); if (!all[code]) break; }
+      await DB.set(`rooms/${code}/meta`, { name, app: 'menu78', created: Date.now() });
+      await DB.set(`rooms/${code}/phase`, { act: 'join', t: Date.now() });
+      tab = 'join'; store.set('mn_t_tab', 'join');
+      openRoom(code);
+    };
+    main.querySelectorAll('[data-room]').forEach((b) => { b.onclick = () => openRoom(b.dataset.room); });
+    if ($('wipeAll')) $('wipeAll').onclick = () => confirmBox(`7·8차시 메뉴 연구소 방 ${mine.length}개(학생·입맛 데이터·점수 전부)를 모두 지울까요?<br><span class="muted small">3·4차시, 5·6차시 방은 그대로 남아요. 되돌릴 수 없어요.</span>`, async () => {
+      const upd = {};
+      mine.forEach(([code]) => { upd[code] = null; });
+      await DB.update('rooms', upd);
+      store.set('mn_t_room', '');
+      roomPicker('모든 반을 지웠어요.');
+    });
+  }
+  function openRoom(code) {
+    room = code; store.set('mn_t_room', code);
+    history.replaceState(null, '', location.pathname + '?room=' + code);
+    if (unsub) unsub();
+    unsub = DB.on(`rooms/${code}`, (v) => {
+      data = v;
+      if (!v || !v.meta) { room = ''; store.set('mn_t_room', ''); return roomPicker('방이 없어요.'); }
+      if (isTyping(main)) { pending = true; drawTop(); return; }
+      render();
+    });
+  }
+
+  /* ---------------- 위쪽 줄 · 탭 ---------------- */
+  function qrSvg(text, cell) { if (typeof qrcode !== 'function') return '<div style="line-height:1.4;padding:20px;max-width:240px">QR을 못 불러왔어요<br><small>(menu78/lib 폴더가 배포됐는지 확인)</small></div>'; const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: cell || 6, margin: 0 }); }
+  function showQR() {
+    const url = joinUrl(room);
+    overlay.innerHTML = `<div class="modal" id="qm"><div class="inner"><div class="qrbox">${qrSvg(url, 10)}</div>
+      <div style="font-size:4rem;font-weight:900;letter-spacing:.2em;margin-top:14px">${esc(room)}</div>
+      <div class="muted" style="font-size:1.3rem">${esc(url.replace(/^https?:\/\//, ''))}</div>
+      <div class="muted">아무 곳이나 누르면 닫혀요</div></div></div>`;
+    $('qm').onclick = () => { overlay.innerHTML = ''; };
+  }
+  function confirmBox(msg, ok) {
+    overlay.innerHTML = `<div class="modal"><div class="card" style="max-width:540px;text-align:center"><p style="font-size:1.2rem;font-weight:700">${msg}</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="cn">취소</button><button class="btn danger" id="cy">네, 할게요</button></div></div></div>`;
+    $('cn').onclick = () => { overlay.innerHTML = ''; };
+    $('cy').onclick = async () => { overlay.innerHTML = ''; await ok(); };
+  }
+  function resetMenu() {
+    overlay.innerHTML = `<div class="modal"><div class="card" style="max-width:580px">
+      <h2 style="margin-top:0">초기화</h2>
+      <div class="stack">
+        <button class="btn" id="z1">① 활동 기록만 지우기 (닉네임과 입맛 데이터는 남겨요)</button>
+        <button class="btn" id="z4">② 입맛 데이터까지 지우기 (닉네임만 남겨요)</button>
+        <button class="btn" id="z2">③ 학생까지 모두 지우기 (방 번호는 그대로)</button>
+        <button class="btn danger" id="z3">④ 이 방 삭제</button>
+        <button class="btn ghost" id="z0">닫기</button>
+      </div></div></div>`;
+    const keep = (extra) => async () => {
+      const keepKeys = ['meta', 'cfg'].concat(extra);
+      const v = { ...(data || {}) };
+      Object.keys(v).forEach((k) => { if (!keepKeys.includes(k)) v[k] = null; });
+      v.phase = { act: 'join', t: Date.now() };
+      await DB.update(`rooms/${room}`, v);
+    };
+    $('z0').onclick = () => { overlay.innerHTML = ''; };
+    $('z1').onclick = () => confirmBox('투표·퀴즈·점수 기록을 모두 지울까요? (입맛 데이터는 남아요)', keep(['players', 'taste']));
+    $('z4').onclick = () => confirmBox('입맛 데이터와 활동 기록을 지울까요? (닉네임은 남아요)', keep(['players']));
+    $('z2').onclick = () => confirmBox('학생과 모든 기록을 지울까요?', keep([]));
+    $('z3').onclick = () => confirmBox('이 방을 삭제할까요? 되돌릴 수 없어요.', async () => { if (unsub) unsub(); await DB.remove(`rooms/${room}`); room = ''; store.set('mn_t_room', ''); roomPicker(); });
+  }
+  function drawTop() {
+    const act = (data.phase || {}).act || 'wait';
+    const a = A.LIST.find((x) => x.id === act);
+    const nx = nextTab();
+    top.innerHTML = `<div class="logo">🍽️ 메뉴 <b>연구소</b></div>
+      <span class="roomcode" id="rcode" title="눌러서 QR 크게">${esc(room)}</span>
+      <span class="live">${esc(data.meta.name || '')} · 접속 <b>${N()}</b>명 · ${mode === 'demo' ? '<b style="color:var(--bad)" title="이 컴퓨터 안에서만 돌아가요. 학생 노트북과 연결되지 않아요!">🔴 체험 모드</b>' : '🟢 실시간'}</span>
+      <span class="live">학생 화면: <b>${a ? (a.day ? a.day + '차시 ' : '') + esc(a.name) : '대기'}</b></span>
+      <span class="grow"></span>
+      ${nx ? `<button class="btn sm primary" id="bn">다음 ▶ ${esc(nx.name)}</button>` : ''}
+      <button class="btn sm ghost" id="bw">⏸ 대기</button>
+      <a class="btn sm ghost" href="${esc(joinUrl(room))}" target="_blank">학생 ▸</a>
+      <button class="btn sm ghost" id="bx">반 바꾸기</button>
+      <button class="btn sm danger" id="bz">🗑 초기화</button>`;
+    $('rcode').onclick = showQR;
+    $('bw').onclick = () => DB.set(P('phase'), { act: 'wait', t: Date.now() });
+    $('bx').onclick = () => { if (unsub) unsub(); room = ''; store.set('mn_t_room', ''); roomPicker(); };
+    $('bz').onclick = resetMenu;
+    if ($('bn')) $('bn').onclick = () => goTab(nx.id);
+  }
+  function drawTabs() {
+    const act = (data.phase || {}).act;
+    let html = '', day = -1;
+    A.LIST.forEach((t) => {
+      if (t.day !== day) { day = t.day; html += `<span class="grp">${day ? day + '차시' : '시작'}</span>`; }
+      html += `<button class="tab ${t.id === tab ? 'on' : ''} ${t.id === act ? 'live-on' : ''}" data-t="${t.id}">${t.n} ${esc(t.name)}</button>`;
+    });
+    tabsEl.innerHTML = html;
+    tabsEl.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => goTab(b.dataset.t); });
+  }
+  async function goTab(id) {
+    tab = id; store.set('mn_t_tab', tab);
+    const t = A.LIST.find((x) => x.id === tab);
+    if (!t) return render();
+    const cur = data.phase || {};
+    const same = cur.act === tab;
+    const ph = { act: tab, t: Date.now() };
+    if (t.q) ph.q = same && cur.q ? cur.q : t.q[0];
+    if (tab === 'worldcup') ph.m = same ? (cur.m || 0) : firstOpenMatch();
+    if (tab === 'knn') { ph.r = lastRound('knn'); if (ph.r < 0) ph.r = await newKnnRound(true); }
+    if (tab === 'mystery') { ph.r = lastRound('mys'); if (ph.r < 0) ph.r = await newMysRound(true); }
+    await DB.set(P('phase'), ph);
+  }
+  function nextTab() { const i = A.LIST.findIndex((x) => x.id === tab); return A.LIST[i + 1]; }
+  function firstOpenMatch() { for (let m = 0; m < 7; m++) if ((data.wcres || {})[m] == null) return m; return 6; }
+  function lastRound(key) { const ks = Object.keys(data[key] || {}).map(Number); return ks.length ? Math.max(...ks) : -1; }
+
+  /* ---------------- 공용 그리기 ---------------- */
+  function bars(labels, vals, opts = {}) {
+    const max = Math.max(1, ...vals);
+    return `<div class="bars">${labels.map((l, i) => `<div class="bar-row"><div class="bar-label">${esc(l)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${vals[i] / max * 100}%;background:${(opts.colors || [])[i] || (opts.top === i ? 'var(--accent)' : 'var(--mustard)')}"></div></div>
+      <div class="bar-num">${opts.fmt ? opts.fmt(vals[i]) : vals[i]}</div></div>`).join('')}</div>`;
+  }
+  const voted = (obj) => Object.keys(obj || {}).length;
+  const head = (title, lead) => `<h1 class="title">${title}</h1><p class="lead">${lead}</p>`;
+  const rv = (k) => !!((data.reveal || {})[k]);
+  const setRv = (k, v) => DB.set(P('reveal/' + k), v ? true : null);
+  function leaderboard(n) {
+    const sc = A.scores(data).slice(0, n || 10);
+    return `<div class="rank">${sc.map((s, i) => `<div class="rank-row"><span class="r">${i + 1}</span><span class="nm">${esc(s.name)}</span><span><b style="font-size:1.6rem">${s.pts}</b><span class="x">점</span></span></div>`).join('') || '<p class="muted">아직 점수가 없어요</p>'}</div>`;
+  }
+  const menuCounts = (list) => { const ms = A.cfgOf(data).menus; return ms.map((m) => list.filter((e) => e.m === m).length); };
+  const avg = (list, k) => (list.length ? list.reduce((a, e) => a + Number(e[k]), 0) / list.length : null);
+
+  /* ---------------- 엑셀 · CSV 내려받기 (엔트리 데이터 테이블용) ---------------- */
+  function exportRows() { return A.entries(data).map((e) => ({ 매운맛: e.s, 단맛: e.sw, 가격: e.p, 메뉴: e.m })); }
+  function download(kind) {
+    const rows = exportRows();
+    if (!rows.length) return alertBox('아직 모인 입맛 데이터가 없어요.');
+    const fname = `우리반입맛_${(data.meta.name || room).replace(/\s+/g, '')}`;
+    if (kind === 'xlsx' && window.XLSX) {
+      const ws = XLSX.utils.json_to_sheet(rows, { header: ['매운맛', '단맛', '가격', '메뉴'] });
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '우리반입맛');
+      XLSX.writeFile(wb, fname + '.xlsx');
+      return;
+    }
+    const csv = '﻿매운맛,단맛,가격,메뉴\n' + rows.map((r) => [r.매운맛, r.단맛, r.가격, r.메뉴].join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = fname + '.csv'; a.click();
+  }
+  function alertBox(msg) {
+    overlay.innerHTML = `<div class="modal" id="am"><div class="card" style="max-width:480px;text-align:center"><p style="font-size:1.2rem;font-weight:700">${esc(msg)}</p><button class="btn primary">확인</button></div></div>`;
+    $('am').onclick = () => { overlay.innerHTML = ''; };
+  }
+  const exportBtns = () => `<button class="btn green" data-dl="xlsx">⬇ 엑셀로 내려받기 (엔트리용)</button><button class="btn sm ghost" data-dl="csv">CSV</button>`;
+
+  /* ---------------- KNN 라운드 만들기 ---------------- */
+  const rnd = (n) => Math.floor(Math.random() * n);
+  async function newKnnRound(silent) {
+    const r = lastRound('knn') + 1;
+    const half = [1.5, 2, 2.5, 3, 3.5, 4, 4.5];
+    const prev = (data.knn || {})[r - 1];
+    await DB.set(P('knn/' + r), { s: half[rnd(7)], sw: half[rnd(7)], k: prev ? prev.k : 3 });
+    if (!silent) await DB.update(P('phase'), { r });
+    return r;
+  }
+  async function newMysRound(silent) {
+    const r = lastRound('mys') + 1;
+    const prev = (data.mys || {})[r - 1];
+    await DB.set(P('mys/' + r), { s: 1 + rnd(5), sw: 1 + rnd(5), p: 1 + rnd(5), k: prev ? prev.k : 3 });
+    if (!silent) await DB.update(P('phase'), { r });
+    return r;
+  }
+
+  /* ---------------- 탭 화면 ---------------- */
+  const PANELS = {
+    join: () => {
+      const url = joinUrl(room), ps = Object.values(players());
+      return `<div class="joinwrap">
+        <div class="stage" style="padding:26px 30px">
+          <div style="margin:-6px 0 18px"><span class="ticket" style="font-size:1.3rem">🍽️ 메뉴 연구소 입장 · 노트북으로 접속해요</span></div>
+          <div class="joinrow">
+            <div class="qrbox">${qrSvg(url, 7)}</div>
+            <div class="grow">
+              <div class="muted" style="font-size:1.5rem;font-weight:800">노트북 주소창에 입력 👇</div>
+              <div class="joinurl">${esc(url.replace(/^https?:\/\//, '').replace(/\?room=.*$/, ''))}</div>
+              <div class="muted" style="font-size:1.5rem;font-weight:800;margin-top:14px">방 번호</div>
+              <div class="joincode">${esc(room)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="joincount"><b>${ps.length}</b><span>명 접속</span></div>
+          <div class="chips">${ps.map((p) => `<span class="chip">${esc(p.name)}</span>`).join('') || '<span class="muted">아직 아무도 없어요…</span>'}</div>
+          <div class="stack" style="margin-top:18px">
+            <button class="btn primary big" id="jgo7">다 들어왔어요! ▶ 메뉴 월드컵</button>
+            <button class="btn" id="jgo8">8차시 시작 ▶ ① 추천 방식 퀴즈</button>
+          </div>
+          <p class="muted small">닉네임은 진짜 이름 말고 별명으로! 8차시에도 같은 노트북·같은 닉네임이면 그대로 이어져요.</p>
+        </div>
+      </div>`;
+    },
+
+    worldcup: () => {
+      const m = (data.phase || {}).m || 0;
+      const pair = A.wcMatch(data, m);
+      const champ = A.wcChamp(data);
+      const res = (data.wcres || {})[m];
+      const c = A.counts((data.wc || {})[m], 2), tot = c[0] + c[1];
+      const col = ['#e23b2e', '#1c7ed6'];
+      const bm = (k) => {
+        const pr = A.wcMatch(data, k), r = (data.wcres || {})[k];
+        if (!pr) return `<div class="bm ${k === m ? 'now' : ''}"><div class="muted">?</div><div class="muted">?</div></div>`;
+        return `<div class="bm ${k === m ? 'now' : ''}">${pr.map((x, i) => `<div class="${r == null ? '' : r === i ? 'w' : 'l'}">${A.emo(x)} ${esc(x)}</div>`).join('')}</div>`;
+      };
+      let stage;
+      if (champ && m === 6 && res != null) {
+        stage = `<div class="stage"><div class="muted" style="font-size:1.5rem">🏆 우리반 메뉴 월드컵 우승!</div>
+          <div class="big pop" style="font-size:6.5rem">${A.emo(champ)}</div><div class="big pop" style="color:var(--accent)">${esc(champ)}</div>
+          <div class="mid" style="margin-top:18px">왜 골랐어? 맛? 가격? 양? 기분? 날씨?</div>
+          <div class="ctrl"><button class="btn pink big" id="gowhy">▶ ② 고르는 기준 모으기</button></div></div>`;
+      } else if (!pair) {
+        stage = `<div class="stage"><div class="mid">앞 경기 결과가 아직 없어요</div></div>`;
+      } else {
+        stage = `<div class="stage"><div class="ticket" style="font-size:1.4rem;margin-bottom:16px">${A.WC_ROUND(m)}</div><div class="vsrow">
+          ${pair.map((x, i) => `${i ? '<div class="vsmark">VS</div>' : ''}<div class="vsbox ${res == null ? '' : res === i ? 'win' : 'lose'}" style="background:${col[i]}"><span class="em">${A.emo(x)}</span>${esc(x)}
+            ${res != null ? `<span class="pct pop">${pct(c[i], tot)}%</span><span class="n">${c[i]}명</span>` : ''}</div>`).join('')}
+        </div>
+        <div class="ctrl"><span class="live">고른 학생 <b>${tot}</b> / ${N()}</span>
+          ${res == null ? '<button class="btn pink big" id="wrev">🎉 결과 공개</button>' : (m < 6 ? '<button class="btn primary big" id="wnext">다음 경기 ▶</button>' : '')}
+          ${res != null ? '<button class="btn sm ghost" id="wundo">↩ 다시 투표</button>' : ''}</div></div>`;
+      }
+      return `${head('① 우리반 메뉴 월드컵', '두 메뉴 중 하나! 학생들이 노트북에서 고르면 결과 공개로 다음 라운드 진출 메뉴가 정해져요. 8강 → 4강 → 결승.')}
+        <div class="cols">${stage}
+        <div class="card"><h2 style="margin-top:0">대진표</h2>
+          <div class="bracket"><div class="col">${[0, 1, 2, 3].map(bm).join('')}</div><div class="col">${[4, 5].map(bm).join('')}</div><div class="col">${bm(6)}</div></div>
+          <div class="ctrl"><button class="btn sm ghost" id="wreset">처음부터</button></div>
+          <details style="margin-top:10px"><summary>메뉴 8개 바꾸기 (우리 학교 인기 메뉴로)</summary>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">${A.cfgOf(data).worldcup.map((x, i) => `<input class="input" data-keep id="wm${i}" value="${esc(x)}">`).join('')}</div>
+            <button class="btn sm primary" id="wsave" style="margin-top:8px">저장 (대진 처음부터)</button></details>
+        </div></div>`;
+    },
+
+    why: () => {
+      const all = Object.values(data.why || {});
+      const c = A.WHY.map((_, i) => all.filter((w) => (w.list || []).includes(i)).length);
+      const order = c.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+      const topIdx = order[0] && order[0][0] ? order[0][1] : -1;
+      const etc = all.map((w) => (w.etc || '').trim()).filter(Boolean);
+      return `${head('② 메뉴 고를 때, 무엇을 보나요?', '학생마다 3개까지 골라요(직접 쓰기도 가능). 이 기준들이 바로 메뉴의 <b>데이터 요소</b>예요. 이 중 <b>숫자(1~5)로 물어볼 수 있는 것</b>을 골라 설문 항목으로 정해요.')}
+        <div class="cols"><div class="card"><h2 style="margin-top:0">우리반 기준 (${all.length}명 참여)</h2>${bars(A.WHY, c, { top: topIdx, fmt: (v) => v + '명' })}</div>
+        <div class="stack"><div class="card"><h2 style="margin-top:0">✍️ 직접 쓴 기준</h2><div class="chips">${etc.map((t) => `<span class="chip">${esc(t)}</span>`).join('') || '<span class="muted">아직 없어요</span>'}</div></div>
+          <div class="card"><h2 style="margin-top:0">💬 질문해 보기</h2><p style="font-size:1.2rem">"이 중에서 <b>1~5 숫자</b>로 물어볼 수 있는 건?"<br>→ 오늘은 <b>🌶️ 매운맛 · 🍫 단맛 · 💰 가격</b> 3가지로 우리반 입맛을 모아요!</p></div></div></div>`;
+    },
+
+    squiz: () => quizPanel(), rquiz: () => quizPanel(), aiquiz: () => quizPanel(),
+
+    taste: () => {
+      const list = A.entries(data), cfg = A.cfgOf(data);
+      const people = Object.keys(data.taste || {}).filter((cid) => A.myEntry(data, cid)).length;
+      const locked = (data.lock || {}).taste;
+      const mc = menuCounts(list);
+      return `${head('④ 우리반 입맛 데이터 모으기', '학생 노트북에서 매운맛·단맛·가격(1~5)과 최애 메뉴를 입력하면 점이 실시간으로 찍혀요. 가족·친구 입맛도 2개까지 더 넣을 수 있어요(데이터가 많을수록 추천이 정확!).')}
+        <div class="cols"><div class="card">${A.plotSvg(data, { pts: list })}${A.legend(data)}</div>
+        <div class="stack">
+          <div class="stat-tiles"><div class="tile"><div class="muted">입력한 학생</div><div class="v">${people}<span style="font-size:1.2rem"> / ${N()}</span></div></div>
+            <div class="tile"><div class="muted">데이터 줄 수</div><div class="v">${list.length}</div></div>
+            <div class="tile"><div class="muted">평균 매운맛</div><div class="v">${list.length ? A.fmt1(avg(list, 's')) : '-'}</div></div></div>
+          <div class="card"><h2 style="margin-top:0">최애 메뉴</h2>${bars(cfg.menus.map((m) => A.emo(m) + ' ' + m), mc, { colors: A.MENU_COLORS, fmt: (v) => v + '줄' })}</div>
+          <div class="card"><div class="row">${exportBtns()}</div>
+            <p class="muted small">엑셀 파일을 8차시 엔트리 <b>데이터 분석 → 테이블 불러오기</b>에 그대로 넣어요. 다음 ⑤ 버그 헌터에서 넣은 가짜 줄은 들어가지 않아요.</p>
+            <div class="row"><button class="btn sm ${locked ? 'danger' : 'ghost'}" id="tlock">${locked ? '🔒 입력 마감됨 (누르면 다시 열기)' : '🔓 입력 중 (누르면 마감)'}</button></div></div>
+          <details><summary>최애 메뉴 보기 바꾸기 (데이터 모으기 전에!)</summary>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<input class="input" data-keep id="mm${i}" value="${esc(cfg.menus[i] || '')}" placeholder="(비움)">`).join('')}</div>
+            <p class="muted small">3~8개. 너무 많으면 친구 수가 적어 추천이 흔들려요. 6개 이하 추천.</p>
+            <button class="btn sm primary" id="msave">저장</button></details>
+        </div></div>`;
+    },
+
+    bug: () => {
+      const b = data.bug, st = A.bugStats(data), show = rv('bug');
+      if (!b || !b.rows) {
+        return `${head('⑤ 버그 헌터: 이상한 데이터를 찾아라!', '우리반 입맛 표에 이상한 줄 4개를 몰래 섞어요. 학생들이 노트북 표에서 이상한 줄을 찾아 클릭! 먼저 찾으면 +2점, 그다음부터 +1점.')}
+          <div class="stage"><div class="big">🐛</div><div class="mid">지금 우리반 데이터 ${A.entries(data).length}줄</div>
+            <div class="ctrl"><button class="btn pink big" id="bstart">🐛 버그 4개 몰래 넣고 시작!</button></div>
+            <p class="muted">입맛 데이터를 다 모은 뒤에 눌러 주세요. 진짜 데이터는 바뀌지 않아요.</p></div>`;
+      }
+      const hunters = Object.keys(data.bugfind || {}).length;
+      return `${head('⑤ 버그 헌터: 이상한 데이터를 찾아라!', `표 ${st.rows.length}줄 중 이상한 줄 4개! 학생 노트북에서 클릭해서 찾아요. 틀리면 5초 동안 못 눌러요.`)}
+        <div class="bugcards">${A.BUGS.map((bg, i) => { const f = st.byBug[i]; return `<div class="bugcard ${f.length ? 'found pop' : ''}"><div class="e">${f.length ? '✅' : '🐛'}</div>
+          <div class="mid" style="font-size:1.5rem">${f.length ? '찾았다!' : '???'}</div>
+          ${f.length ? `<div>🥇 ${esc(nameOf(f[0].cid))}</div><div class="muted small">찾은 사람 ${f.length}명</div>` : '<div class="muted">아직…</div>'}
+          ${show ? `<div class="formula" style="margin-top:8px;font-size:.95rem">${esc(bg.why)}</div>` : ''}</div>`; }).join('')}</div>
+        <div class="ctrl"><span class="live">참여 ${hunters}명</span><span class="grow"></span>
+          <button class="btn pink big" id="brev">${show ? '🙈 가리기' : '🔍 버그 정답 공개'}</button>
+          <button class="btn sm ghost" id="bagain">🔀 다시 섞기</button></div>
+        ${show ? `<div class="card" style="margin-top:16px"><h2 style="margin-top:0">🧹 데이터 전처리: 이렇게 고쳐요</h2>
+          <p style="font-size:1.15rem">이상값(범위 밖·음수)과 결측치(빈칸), 보기에 없는 값은 <b>지우거나 바르게 고친 뒤</b> 써야 추천이 엉뚱해지지 않아요.<br>
+          엔트리에 넣을 파일은 이 가짜 줄들이 빠진 <b>깨끗한 데이터</b>예요.</p><div class="row">${exportBtns()}</div></div>` : ''}`;
+    },
+
+    twin: () => {
+      const tw = A.twins(data), show = rv('twin');
+      return `${head('⑥ 나와 입맛이 가장 비슷한 친구는?', '매운맛·단맛·가격 숫자의 차이로 "입맛 거리"를 재요. 거리가 가장 가까운 친구가 내 입맛 쌍둥이! (8차시 KNN도 이 거리로 이웃을 찾아요)')}
+        <div class="cols"><div class="stage">
+          ${show ? `<div class="muted" style="font-size:1.4rem">👯 우리반 입맛 쌍둥이 TOP 3</div>
+            ${tw.pairs.slice(0, 3).map((p, i) => `<div class="pop" style="margin:12px 0"><div class="mid">${['🥇', '🥈', '🥉'][i]} ${esc(nameOf(p.a))} ♥ ${esc(nameOf(p.b))}</div><div class="muted" style="font-size:1.2rem">거리 ${A.fmt1(p.d)}${p.d === 0 ? ' · 완전 같은 입맛!' : ''}</div></div>`).join('') || '<div class="mid">입맛 데이터가 2명 이상 필요해요</div>'}
+            ${tw.lone ? `<div class="formula" style="margin-top:10px">🦄 가장 독특한 입맛: <b>${esc(nameOf(tw.lone.cid))}</b> (제일 가까운 친구도 거리 ${A.fmt1(tw.lone.d)})</div>` : ''}`
+          : `<div class="big">👯</div><div class="mid">${tw.n}명의 쌍둥이를 찾는 중…</div>`}
+          <div class="ctrl"><button class="btn pink big" id="twrev">${show ? '🙈 가리기' : '🎉 쌍둥이 공개'}</button></div></div>
+        <div class="stack"><div class="card"><h2 style="margin-top:0">📏 입맛 거리 재는 법</h2>
+          <div class="formula">나: 매운 4 · 단맛 2 · 가격 3<br>친구: 매운 3 · 단맛 2 · 가격 5<br>차이: 1, 0, 2 → 거리 = √(1² + 0² + 2²) ≈ <b>2.2</b></div>
+          <p>차이가 작을수록 = 거리가 가까울수록 = 입맛이 비슷해요.</p></div>
+          <div class="card">${A.plotSvg(data, { pts: A.entries(data).filter((e) => e.i === 0) })}</div></div></div>`;
+    },
+
+    card7: () => {
+      const list = A.entries(data), cfg = A.cfgOf(data), mc = menuCounts(list);
+      const best = list.length ? cfg.menus[mc.indexOf(Math.max(...mc))] : null;
+      return `${head('⑦ 데이터 카드 #7 · 오늘의 MVP', '학생 노트북에 각자의 "입맛 카드"가 떠요. 활동지 카드 #7에 옮겨 적게 해 주세요. 8차시에 이 데이터로 KNN 추천 프로그램을 만들어요!')}
+        <div class="cols"><div class="card"><h2 style="margin-top:0">🏆 메뉴 연구원 점수판</h2>${leaderboard(10)}</div>
+        <div class="stack"><div class="stat-tiles">
+          <div class="tile"><div class="muted">월드컵 우승</div><div class="v" style="font-size:1.7rem">${A.wcChamp(data) ? A.emo(A.wcChamp(data)) + ' ' + esc(A.wcChamp(data)) : '-'}</div></div>
+          <div class="tile"><div class="muted">최애 1위</div><div class="v" style="font-size:1.7rem">${best ? A.emo(best) + ' ' + esc(best) : '-'}</div></div>
+          <div class="tile"><div class="muted">데이터</div><div class="v">${list.length}줄</div></div></div>
+          <div class="stat-tiles"><div class="tile"><div class="muted">평균 매운맛</div><div class="v">${list.length ? A.fmt1(avg(list, 's')) : '-'}</div></div>
+          <div class="tile"><div class="muted">평균 단맛</div><div class="v">${list.length ? A.fmt1(avg(list, 'sw')) : '-'}</div></div>
+          <div class="tile"><div class="muted">평균 가격 중요도</div><div class="v">${list.length ? A.fmt1(avg(list, 'p')) : '-'}</div></div></div>
+          <div class="card"><b>점수 규칙</b><p style="margin:6px 0 0">퀴즈 정답 +1 · 버그 처음 찾기 +2, 그다음 +1<br>8차시: KNN 베팅 +1 · 미스터리 전학생 +2 · 3파전 예측 +1</p>
+          <div class="row" style="margin-top:10px">${exportBtns()}</div></div></div></div>`;
+    },
+
+    knn: () => {
+      const r = (data.phase || {}).r ?? lastRound('knn');
+      const pt = (data.knn || {})[r];
+      if (!pt) return `${head('③ KNN 예측 베팅', '')}<div class="stage"><button class="btn pink big" id="knew">⭐ 전학생 등장!</button></div>`;
+      const list = A.entries(data), cfg = A.cfgOf(data), show = !!(data.knnrev || {})[r];
+      const res = A.knn(list, pt, pt.k, 2);
+      const v = (data.knnv || {})[r] || {};
+      const vc = cfg.menus.map((m) => Object.values(v).filter((x) => x === m).length);
+      const right = Object.values(v).filter((x) => res.ties.includes(x)).length;
+      return `${head(`③ KNN 예측 베팅 · ${r + 1}번째 전학생`, '⭐ 전학생(매운맛·단맛)과 가장 가까운 K명이 좋아한 메뉴 중 가장 많은 것을 추천해요. 학생들이 먼저 베팅하고 공개! 맞히면 +1점. (이 게임은 매운맛·단맛 2가지만 써요)')}
+        <div class="ctrl">${[1, 3, 5, 7].map((k) => `<button class="btn ${pt.k === k ? 'primary' : ''}" data-k="${k}" ${show ? 'disabled' : ''}>K = ${k}</button>`).join('')}
+          <span class="grow"></span><span class="live">베팅 <b>${voted(v)}</b> / ${N()}</span>
+          <button class="btn pink big" id="krev">${show ? '🙈 가리기' : '🎉 KNN 결과 공개'}</button>
+          <button class="btn primary" id="knew">⭐ 새 전학생</button></div>
+        <div class="cols" style="margin-top:14px"><div class="card">${A.plotSvg(data, { pts: list, star: pt, near: show ? res.near.map((n) => n.idx) : null, radius: show && res.near.length ? res.near[res.near.length - 1].d : 0 })}${A.legend(data)}</div>
+        <div class="stack">
+          <div class="stage" style="min-height:220px">${show ? `<div class="muted" style="font-size:1.3rem">K=${pt.k} · 가까운 ${res.near.length}명의 다수결</div>
+            <div class="big pop" style="color:var(--accent)">${A.emo(res.result)} ${esc(res.result || '-')}</div>
+            ${res.ties.length > 1 ? `<div class="muted">동점: ${res.ties.map(esc).join(', ')} (모두 정답 처리)</div>` : ''}
+            <div class="mid" style="font-size:1.5rem;margin-top:8px">맞힌 학생 ${right}명</div>`
+            : `<div class="muted" style="font-size:1.3rem">전학생 입맛</div><div class="mid">🌶️ 매운맛 ${pt.s} · 🍫 단맛 ${pt.sw}</div><div class="big">K = ${pt.k}</div>`}</div>
+          <div class="card"><h2 style="margin-top:0">${show ? '📊 이웃 투표 결과' : '🗳 우리반 베팅'}</h2>
+            ${show ? bars(res.tally.map((t) => A.emo(t.m) + ' ' + t.m), res.tally.map((t) => t.c), { colors: res.tally.map((t) => A.colorOf(data, t.m)), fmt: (x) => x + '표' })
+              : bars(cfg.menus.map((m) => A.emo(m) + ' ' + m), vc, { colors: A.MENU_COLORS, fmt: (x) => x + '명' })}</div>
+          <p class="muted">💬 공개 뒤: "K를 1로 바꾸면? 7로 바꾸면?" → K 버튼은 새 전학생에서 바꿀 수 있어요.</p></div></div>
+        <details style="margin-top:12px"><summary>전학생 위치 직접 정하기</summary>
+          <div class="row" style="margin-top:8px">매운맛 <input class="input num" data-keep id="kx" value="${pt.s}"> 단맛 <input class="input num" data-keep id="ky" value="${pt.sw}"><button class="btn sm primary" id="kset">이 위치로 새 전학생</button></div></details>`;
+    },
+
+    mystery: () => {
+      const r = (data.phase || {}).r ?? lastRound('mys');
+      const pt = (data.mys || {})[r];
+      if (!pt) return `${head('④ 미스터리 전학생', '')}<div class="stage"><button class="btn pink big" id="mnew">🕶️ 미스터리 전학생 등장!</button></div>`;
+      const list = A.entries(data), cfg = A.cfgOf(data), show = !!(data.mysrev || {})[r];
+      const res = A.knn(list, pt, pt.k, 3);
+      const v = (data.mysv || {})[r] || {};
+      const vc = cfg.menus.map((m) => Object.values(v).filter((x) => x === m).length);
+      const right = Object.entries(v).filter(([, x]) => res.ties.includes(x));
+      return `${head(`④ 미스터리 전학생 대회 · ${r + 1}라운드`, '내가 만든 엔트리 추천 프로그램에 전학생의 입맛 숫자를 넣고, 나온 메뉴를 노트북으로 제출! 정답(우리반 데이터 KNN)과 같으면 +2점.')}
+        <div class="stage"><div class="ticket" style="font-size:1.3rem">🕶️ 미스터리 전학생의 입맛</div>
+          <div class="profile">${A.FEATS.map((f) => `<div class="f"><div class="muted" style="font-weight:800">${esc(f.name)}</div><div class="v">${pt[f.k]}</div></div>`).join('')}
+            <div class="f" style="background:var(--mustard)"><div style="font-weight:800">이웃 수</div><div class="v">K=${pt.k}</div></div></div>
+          ${show ? `<div class="mid pop">엔트리 정답: <span style="color:var(--accent)">${A.emo(res.result)} ${esc(res.result || '-')}</span></div>
+            ${res.ties.length > 1 ? `<div class="muted">동점: ${res.ties.map(esc).join(', ')} (모두 정답)</div>` : ''}
+            <div class="muted" style="font-size:1.2rem">맞힌 연구원 ${right.length}명: ${right.map(([cid]) => esc(nameOf(cid))).join(', ')}</div>` : `<div class="mid">제출 ${voted(v)} / ${N()}</div>`}
+          <div class="ctrl">${show ? '' : [1, 3, 5, 7].map((k) => `<button class="btn sm ${pt.k === k ? 'primary' : ''}" data-mk="${k}">K=${k}</button>`).join('')}
+            <button class="btn pink big" id="mrev">${show ? '🙈 가리기' : '🎉 정답 공개'}</button><button class="btn primary" id="mnew">🕶️ 다음 전학생</button></div></div>
+        ${show ? `<div class="cols" style="margin-top:16px"><div class="card"><h2 style="margin-top:0">🗳 우리반 제출</h2>${bars(cfg.menus.map((m) => A.emo(m) + ' ' + m), vc, { colors: A.MENU_COLORS, fmt: (x) => x + '명' })}</div>
+          <div class="card"><h2 style="margin-top:0">👥 가장 가까운 ${res.near.length}명</h2>
+            <table class="data"><tr><th>#</th><th>매운맛</th><th>단맛</th><th>가격</th><th>메뉴</th><th>거리</th></tr>
+            ${res.near.map((n, i) => `<tr><td>${i + 1}</td><td>${n.e.s}</td><td>${n.e.sw}</td><td>${n.e.p}</td><td>${A.emo(n.e.m)} ${esc(n.e.m)}</td><td>${A.fmt1(n.d)}</td></tr>`).join('')}</table>
+            <p class="muted small">엔트리 결과가 다르게 나왔다면? 데이터 파일이 최신인지, K 값이 같은지, '모델 다시 학습하기'를 했는지 확인해요. 거리가 똑같은 친구가 여럿이면 결과가 달라질 수도 있어요.</p></div></div>` : ''}`;
+    },
+
+    vs: () => {
+      const x = data.vsx || {}, v = data.vsv || {}, labels = ['🤖 우리반 KNN', '✨ 생성형 AI', '🙋 친구 추천'];
+      const menus = [x.a, x.b, x.c];
+      const c = A.counts(v, 3), tot = c[0] + c[1] + c[2];
+      const picked = x.pick !== undefined && x.pick !== null;
+      const heroE = x.hero ? A.myEntry(data, x.hero) : null;
+      const prompt = heroE ? `중학생 점심 메뉴를 하나만 추천해 줘. 매운맛 선호 ${heroE.s}/5, 단맛 선호 ${heroE.sw}/5, 가격 중요도 ${heroE.p}/5야. 메뉴 이름만 답해 줘.` : '';
+      const cand = Object.keys(data.taste || {}).filter((cid) => A.myEntry(data, cid) && players()[cid]);
+      return `${head('⑤ 3파전: 우리반 KNN vs 생성형 AI vs 친구', '주인공 한 명을 정하고 세 가지 추천을 받아요. 반 친구들은 "주인공이 어떤 추천을 고를까?"를 예측! 맞히면 +1점.')}
+        <div class="stage"><div class="ticket" style="font-size:1.3rem">주인공: ${x.hero ? esc(nameOf(x.hero)) : '(아래에서 정해요)'}${heroE ? ` · 매운 ${heroE.s} · 단맛 ${heroE.sw} · 가격 ${heroE.p}` : ''}</div>
+          <div class="vsrow three" style="margin-top:18px">${labels.map((l, i) => `<div class="vsbox ${picked ? (x.pick === i ? 'win' : 'lose') : ''}" style="background:${['#2f9e44', '#7048e8', '#ff8a00'][i]}"><span style="font-size:1.2rem">${l}</span>
+            <span class="em">${menus[i] ? A.emo(menus[i]) : '❔'}</span>${esc(menus[i] || '?')}<span class="n">예측 ${c[i]}명</span></div>`).join('')}</div>
+          <div class="ctrl"><span class="live">예측 <b>${tot}</b> / ${N()}</span><span class="grow"></span>
+            ${[0, 1, 2].map((i) => `<button class="btn ${x.pick === i ? 'pink' : ''}" data-pick="${i}">주인공의 선택: ${labels[i].slice(2)}</button>`).join('')}
+            ${picked ? '<button class="btn sm ghost" id="vsun">선택 취소</button>' : ''}</div>
+          ${picked ? `<div class="mid pop" style="margin-top:12px">예측 성공 ${c[x.pick]}명!</div>` : ''}
+          <div class="formula" style="margin-top:16px;text-align:left">🤔 생각해 보기: 추천만 계속 따라가면? 늘 먹던 것만 만나게 되는 <b>필터버블</b>!</div></div>
+        <div class="card" style="margin-top:16px"><h2 style="margin-top:0">준비 (주인공 정하고 추천 3개 넣기)</h2>
+          <div class="row"><select class="input" data-keep id="vhero" style="max-width:260px"><option value="">주인공 고르기</option>${cand.map((cid) => `<option value="${cid}" ${x.hero === cid ? 'selected' : ''}>${esc(nameOf(cid))}</option>`).join('')}</select>
+            <button class="btn sm primary" id="vauto">주인공 정하고 KNN 추천 자동 넣기 (K=3)</button></div>
+          ${prompt ? `<p style="margin-bottom:4px"><b>생성형 AI에게 이렇게 물어보세요</b> (선생님 화면에서 시연):</p><div class="formula" id="vprompt">${esc(prompt)}</div><button class="btn sm ghost" id="vcopy" style="margin-top:6px">📋 질문 복사</button>` : ''}
+          <div class="row" style="margin-top:10px">${labels.map((l, i) => `<label style="flex:1;min-width:180px"><b>${l}</b><input class="input" data-keep id="vm${i}" value="${esc(menus[i] || '')}" placeholder="메뉴"></label>`).join('')}</div>
+          <button class="btn primary" id="vsave" style="margin-top:10px">추천 3개 저장 (예측 처음부터)</button></div>`;
+    },
+
+    card8: () => {
+      const list = A.entries(data), tw = A.twins(data);
+      const sc = A.scores(data);
+      const p = tw.pairs[0];
+      return `${head('⑥ 데이터 카드 #8 · 최종 MVP', '학생 노트북에 "내 KNN 추천 메뉴"와 나의 하루 Wrapped 카드 #7·#8 내용이 떠요. 최종 메뉴 연구원 MVP를 발표해요!')}
+        <div class="cols"><div class="card"><h2 style="margin-top:0">🏆 최종 점수</h2>${leaderboard(10)}</div>
+        <div class="stack">${sc[0] && sc[0].pts ? `<div class="stage" style="min-height:200px"><div class="muted" style="font-size:1.3rem">👑 메뉴 연구소 MVP</div><div class="big pop" style="color:var(--accent);font-size:4.5rem">${esc(sc[0].name)}</div><div class="mid">${sc[0].pts}점</div></div>` : ''}
+          <div class="stat-tiles"><div class="tile"><div class="muted">우리반 데이터</div><div class="v">${list.length}줄</div></div>
+            <div class="tile"><div class="muted">월드컵 우승</div><div class="v" style="font-size:1.6rem">${A.wcChamp(data) ? esc(A.wcChamp(data)) : '-'}</div></div>
+            <div class="tile"><div class="muted">입맛 쌍둥이</div><div class="v" style="font-size:1.3rem">${p ? esc(nameOf(p.a)) + ' ♥ ' + esc(nameOf(p.b)) : '-'}</div></div></div>
+          <div class="card"><p style="font-size:1.2rem;margin:0">💬 "데이터로 나를 읽으니 무엇이 보였나요?" 한 문장 소감!</p></div></div></div>`;
+    },
+  };
+
+  function quizPanel() {
+    const t = A.LIST.find((x) => x.id === tab);
+    const qid = ((data.phase || {}).act === tab && (data.phase || {}).q) || t.q[0];
+    const q = A.QUIZ[qid], v = (data.vote || {})[qid], c = A.counts(v, q.options.length), tot = voted(v), show = rv(qid);
+    const leads = { squiz: '설문 질문을 만들기 전에! 어떤 질문이 좋은 데이터를 만들까요? 맞히면 +1점.', rquiz: '이 추천은 "내가 본 것과 비슷한 것(아이템 기반)"일까, "나랑 비슷한 사람이 본 것(이용자 기반)"일까? 맞히면 +1점.', aiquiz: '인공지능이 배우는 방법 퀴즈! 맞히면 +1점.' };
+    return `${head(t.n + ' ' + esc(t.name), leads[tab] || '')}
+      <div class="ctrl">${t.q.map((k, i) => `<button class="btn ${k === qid ? 'primary' : ''}" data-q="${k}">문제 ${i + 1}${rv(k) ? ' ✔' : ''}</button>`).join('')}
+        <span class="grow"></span><span class="live">고른 학생 <b>${tot}</b> / ${N()}</span>
+        <button class="btn pink big" id="qrev">${show ? '🙈 가리기' : '🎉 정답 공개'}</button></div>
+      <div class="stage" style="margin-top:14px"><div class="mid">${esc(q.title)}</div>
+        <div class="opts" ${q.options.length === 2 ? '' : ''}>${q.options.map((o, i) => `<div class="optbox ${show ? (i === q.answer ? 'right pop' : 'dim') : ''}">${'①②③④'[i]} ${esc(o)}<span class="n">${show ? c[i] + '명' : ''}</span></div>`).join('')}</div>
+        ${show ? `<div class="mid pop" style="font-size:1.6rem;margin-top:16px">${esc(q.explain)}</div><div class="muted">맞힌 학생 ${c[q.answer]}명 (${pct(c[q.answer], tot)}%)</div>` : ''}
+      </div>`;
+  }
+
+  const BIND = {
+    join: () => { $('jgo7').onclick = () => goTab('worldcup'); $('jgo8').onclick = () => goTab('rquiz'); },
+    worldcup: () => {
+      const m = (data.phase || {}).m || 0;
+      if ($('wrev')) $('wrev').onclick = () => { const c = A.counts((data.wc || {})[m], 2); DB.set(P('wcres/' + m), c[1] > c[0] ? 1 : c[0] > c[1] ? 0 : Math.round(Math.random())); };
+      if ($('wnext')) $('wnext').onclick = () => DB.update(P('phase'), { m: m + 1 });
+      if ($('wundo')) $('wundo').onclick = () => DB.set(P('wcres/' + m), null);
+      if ($('gowhy')) $('gowhy').onclick = () => goTab('why');
+      $('wreset').onclick = () => confirmBox('월드컵을 처음부터 다시 할까요?', async () => { await DB.update(`rooms/${room}`, { wc: null, wcres: null }); await DB.update(P('phase'), { m: 0 }); });
+      $('wsave').onclick = async () => {
+        const arr = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => $('wm' + i).value.trim() || A.WORLDCUP[i]);
+        await DB.update(`rooms/${room}`, { 'cfg/worldcup': arr, wc: null, wcres: null }); await DB.update(P('phase'), { m: 0 });
+      };
+    },
+    taste: () => {
+      $('tlock').onclick = () => DB.set(P('lock/taste'), (data.lock || {}).taste ? null : true);
+      $('msave').onclick = () => {
+        const arr = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => $('mm' + i).value.trim()).filter(Boolean);
+        if (arr.length < 3) return alertBox('메뉴를 3개 이상 넣어 주세요.');
+        DB.set(P('cfg/menus'), arr);
+      };
+    },
+    bug: () => {
+      const start = () => DB.update(`rooms/${room}`, { bug: { rows: A.makeBugTable(data), at: Date.now() }, bugfind: null, 'reveal/bug': null });
+      if ($('bstart')) $('bstart').onclick = start;
+      if ($('bagain')) $('bagain').onclick = () => confirmBox('표를 다시 섞을까요? 지금까지 찾은 기록과 버그 점수가 지워져요.', start);
+      if ($('brev')) $('brev').onclick = () => setRv('bug', !rv('bug'));
+    },
+    twin: () => { $('twrev').onclick = () => setRv('twin', !rv('twin')); },
+    knn: () => {
+      const r = (data.phase || {}).r ?? lastRound('knn');
+      if ($('knew')) $('knew').onclick = () => newKnnRound(false);
+      if ($('krev')) $('krev').onclick = () => DB.set(P('knnrev/' + r), (data.knnrev || {})[r] ? null : true);
+      main.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => DB.set(P(`knn/${r}/k`), Number(b.dataset.k)); });
+      if ($('kset')) $('kset').onclick = async () => {
+        const s = Math.min(5, Math.max(1, Number($('kx').value) || 3)), sw = Math.min(5, Math.max(1, Number($('ky').value) || 3));
+        const nr = lastRound('knn') + 1; await DB.set(P('knn/' + nr), { s, sw, k: ((data.knn || {})[r] || {}).k || 3 }); await DB.update(P('phase'), { r: nr });
+      };
+    },
+    mystery: () => {
+      const r = (data.phase || {}).r ?? lastRound('mys');
+      if ($('mnew')) $('mnew').onclick = () => newMysRound(false);
+      if ($('mrev')) $('mrev').onclick = () => DB.set(P('mysrev/' + r), (data.mysrev || {})[r] ? null : true);
+      main.querySelectorAll('[data-mk]').forEach((b) => { b.onclick = () => DB.set(P(`mys/${r}/k`), Number(b.dataset.mk)); });
+    },
+    vs: () => {
+      main.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => DB.set(P('vsx/pick'), Number(b.dataset.pick)); });
+      if ($('vsun')) $('vsun').onclick = () => DB.set(P('vsx/pick'), null);
+      $('vauto').onclick = async () => {
+        const hero = $('vhero').value; if (!hero) return alertBox('주인공을 먼저 골라 주세요.');
+        const me = A.myEntry(data, hero);
+        const others = A.entries(data).filter((e) => e.cid !== hero);
+        const res = A.knn(others, me, 3, 3);
+        await DB.update(P('vsx'), { hero, a: res.result || '', pick: null });
+        await DB.set(P('vsv'), null);
+      };
+      if ($('vcopy')) $('vcopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('vprompt').textContent); $('vcopy').textContent = '✔ 복사됨'; };
+      $('vsave').onclick = async () => {
+        await DB.update(P('vsx'), { a: $('vm0').value.trim(), b: $('vm1').value.trim(), c: $('vm2').value.trim(), pick: null, hero: $('vhero').value || (data.vsx || {}).hero || null });
+        await DB.set(P('vsv'), null);
+      };
+    },
+  };
+  function bindQuiz() {
+    main.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => DB.update(P('phase'), { q: b.dataset.q }); });
+    if ($('qrev')) $('qrev').onclick = () => {
+      const t = A.LIST.find((x) => x.id === tab);
+      const qid = ((data.phase || {}).act === tab && (data.phase || {}).q) || t.q[0];
+      setRv(qid, !rv(qid));
+    };
+  }
+
+  function render() {
+    pending = false;
+    if (!data) return;
+    drawTop(); drawTabs();
+    const f = PANELS[tab] || PANELS.join;
+    try {
+      keepInputs(main, () => { main.innerHTML = f(); });
+      if (A.LIST.find((x) => x.id === tab && x.q)) bindQuiz();
+      main.querySelectorAll('[data-dl]').forEach((b) => { b.onclick = () => download(b.dataset.dl); });
+      (BIND[tab] || (() => {}))();
+    } catch (e) {
+      console.error(e);
+      main.innerHTML = `<div class="card" style="border-color:var(--bad)"><h2 style="margin-top:0">⚠️ 화면을 그리다 오류가 났어요</h2><p>${esc(e.message || String(e))}</p><p class="muted">Ctrl+F5로 새로고침해 보고, 계속되면 이 문구를 알려 주세요.</p></div>`;
+    }
+  }
+
+  if (room) openRoom(room); else roomPicker();
+})();
+</script>
+</body>
+</html>

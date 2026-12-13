@@ -1,0 +1,119 @@
+/* 오늘 뭐 먹지? 메뉴 연구소 — '분식집 메뉴판' 디자인 (크림색 종이 + 빨간 체크 식탁보 + 케첩·머스터드) */
+:root {
+  --bg: #fff4dc;
+  --bg2: #fffaf0;
+  --card: #ffffff;
+  --card2: #ffe9b8;
+  --line: #3b2314;        /* 진한 간장색 테두리 */
+  --text: #2b1a10;
+  --sub: #7a5a44;
+  --accent: #e23b2e;      /* 케첩 빨강 */
+  --mustard: #ffc21a;     /* 머스터드 노랑 */
+  --green: #2f9e44;       /* 채소 초록 */
+  --blue: #1c7ed6;
+  --pink: #e23b2e;
+  --warn: #d9480f;
+  --bad: #c92a2a;
+  --good: #2b8a3e;
+  --radius: 18px;
+  --shadow: 0 6px 0 var(--line);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(226, 59, 46, .10) 1.6px, transparent 1.8px);
+  background-size: 22px 22px;
+  color: var(--text);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  line-height: 1.45;
+  min-height: 100vh;
+}
+h1, h2, .hero, .logo, .title, .mid, .big, .stat, .sticker, .menu-title {
+  font-family: 'Black Han Sans', 'Pretendard', 'Malgun Gothic', sans-serif; font-weight: 400; letter-spacing: 0;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--blue); }
+.hidden { display: none !important; }
+.muted { color: var(--sub); }
+.small { font-size: .85em; }
+.center { text-align: center; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; }
+.stack > * + * { margin-top: 12px; }
+
+/* 빨간 체크 식탁보 띠 */
+.cloth {
+  height: 26px; border-bottom: 3px solid var(--line);
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, rgba(226, 59, 46, .55) 50%, transparent 50%),
+    linear-gradient(rgba(226, 59, 46, .55) 50%, transparent 50%);
+  background-size: 26px 26px;
+}
+.ticket {
+  background: var(--mustard); border: 3px solid var(--line); border-radius: 999px; display: inline-block;
+  padding: 4px 18px; font-family: 'Black Han Sans', sans-serif; letter-spacing: .06em;
+}
+
+.btn {
+  border: 3px solid var(--line); border-radius: 999px; padding: 11px 20px; font-weight: 800;
+  background: var(--card); color: var(--text); box-shadow: 0 4px 0 var(--line); transition: transform .08s, box-shadow .08s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--line); }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--line); }
+.btn.primary { background: var(--mustard); }
+.btn.pink { background: var(--accent); color: #fff; }
+.btn.green { background: var(--green); color: #fff; }
+.btn.ghost { background: var(--bg2); }
+.btn.danger { background: #fff; color: var(--bad); border-color: var(--bad); box-shadow: 0 4px 0 var(--bad); }
+.btn.big { font-size: 1.25rem; padding: 15px 26px; }
+.btn.sm { padding: 6px 13px; font-size: .9rem; box-shadow: 0 3px 0 var(--line); border-width: 2.5px; }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+
+.card { background: var(--card); border: 3px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.input, select.input, textarea.input {
+  width: 100%; background: var(--bg2); border: 2.5px solid var(--line); border-radius: 12px; padding: 12px 14px; outline: none;
+}
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(226, 59, 46, .2); }
+label.lbl { display: block; font-weight: 800; margin: 14px 0 6px; }
+
+.tag { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: .85rem; font-weight: 800; background: var(--card2); border: 2px solid var(--line); }
+.demo-banner { background: var(--line); color: var(--mustard); text-align: center; padding: 8px 12px; font-size: .9rem; font-weight: 700; }
+.db-error { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--accent); color: #fff; padding: 12px 18px; border-radius: 14px; z-index: 99; max-width: 92vw; border: 3px solid var(--line); font-weight: 700; }
+
+/* 스티커 */
+.sticker {
+  display: inline-block; background: var(--accent); color: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 4px 16px;
+  transform: rotate(-6deg); font-size: 1.3rem; box-shadow: 0 4px 0 var(--line);
+}
+@keyframes stickIn { 0% { transform: rotate(-6deg) scale(2.2); opacity: 0; } 60% { transform: rotate(-6deg) scale(.92); opacity: 1; } 100% { transform: rotate(-6deg) scale(1); } }
+.sticker.in { animation: stickIn .45s ease-out both; }
+
+/* 막대 */
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: minmax(80px, 180px) 1fr 70px; gap: 10px; align-items: center; }
+.bar-label { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { background: var(--bg2); border: 2.5px solid var(--line); border-radius: 999px; height: 30px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); transition: width .5s cubic-bezier(.2, .8, .2, 1); min-width: 2px; border-right: 2.5px solid var(--line); border-radius: 999px; }
+.bar-num { font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* 산점도 */
+.plot { width: 100%; height: auto; display: block; background: #fff; border: 3px solid var(--line); border-radius: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-weight: 800; }
+.legend i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); vertical-align: -2px; margin-right: 4px; }
+
+/* 데이터 표 */
+table.data { border-collapse: separate; border-spacing: 0; width: 100%; background: #fff; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; font-variant-numeric: tabular-nums; }
+table.data th { background: var(--mustard); border-bottom: 3px solid var(--line); padding: 8px 10px; text-align: center; }
+table.data td { border-bottom: 1px solid #e8d6b8; padding: 7px 10px; text-align: center; font-weight: 700; }
+table.data tr:last-child td { border-bottom: 0; }
+table.data td.empty::after { content: '(빈칸)'; color: #bbb; font-weight: 500; }
+
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.pop { animation: pop .45s ease-out both; }
+@keyframes floatIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.float-in { animation: floatIn .35s ease-out both; }
