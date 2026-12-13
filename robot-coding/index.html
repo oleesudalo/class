@@ -197,6 +197,7 @@ main.fit .ahead{margin-bottom:6px}main.fit .foot{margin-top:6px}}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .conf i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 1.6s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.qrm{position:fixed;inset:0;z-index:60;background:rgba(20,16,50,.6);display:grid;place-items:center;padding:16px}.qrm[hidden]{display:none}.qrbox{position:relative;background:#fff;color:#231c44;border-radius:28px;padding:20px 24px;text-align:center;max-width:94vw}.qrbox h2{margin:0 0 10px;font-size:clamp(22px,3vw,30px);font-weight:400}.qrbox img{display:block;width:min(62vh,78vw,520px);height:auto;margin:0 auto;image-rendering:pixelated}.qrbox p{margin:10px 0 0;font-size:18px}.qrx{position:absolute;right:10px;top:10px;width:52px;height:52px;border-radius:50%;background:#e53935;color:#fff;font-size:26px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){body{font-size:16px}.stage{padding:12px;border-radius:18px}.cmd{width:70px;height:78px;font-size:13px}.cmd svg{width:36px;height:36px}.prog .empty{width:70px;height:78px}.mcols{gap:10px}.prow{grid-template-columns:48px 76px minmax(0,1fr)}}
 </style>
@@ -206,10 +207,12 @@ main.fit .ahead{margin-bottom:6px}main.fit .foot{margin-top:6px}}
   <button class="tb" id="home" aria-label="처음 화면">🏠 처음</button>
   <h1 id="ttl">출동! 로봇 코딩 탐험대</h1>
   <button class="tb" id="voice" aria-pressed="true">🔊 읽어주기</button>
+  <button class="tb" id="qrb" aria-haspopup="dialog">▣ QR</button>
   <button class="tb" id="fs">⛶ 전체화면</button>
 </header>
 <main id="app"><p>불러오는 중…</p></main>
 <div class="conf" id="conf"></div>
+<div class="qrm" id="qrm" role="dialog" aria-modal="true" aria-label="놀이터 QR코드" hidden><div class="qrbox"><button class="qrx" id="qrx" aria-label="닫기">✕</button><h2>📷 카메라로 찍어 보세요!</h2><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAlgAAAJYAQAAAACWHaVxAAAEBklEQVR42u3dTXLiSBCG4S8NEXgn3wBuAnMy6JtMn6ThCHMDfAPY0TFY3yyqkEpC+Ie27Fm8tcIl9NghRaQzUqmqsD5tPAgLCwsL6zMt2fv+1Ny2N5rZtl1LyzTRjqVP/ZNmNtceCwsL6xus/QfifbgdtTT3OUfw8otr287/DOxTnshjQ7zHwsLCGs/aRUREPKWfJvZGvyOkyra3aSKPl4hV+nRMJ0259lhYWFijWNPh5Lr5FcfIcfluq5ak2UlXgrmPWFhYWN9tTWz7GFEWVTapkPIcU64XFhYW1tdayxSID8opeGzSp7lfIladiXNzcpVOOr/1d2259lhYWFh3jcF+k3NuKclBe5HmZ+n54/nefpODwv67UyfnPmJhYWHdbW0+dopfG5K6dZNXB9ceCwsLa9ScvHJdHlxfDk5yUcXea2JvU35epQbxc+4PvON/R939cc99xMLCwrodox9vxNVZ6tVue0bah5BLn6WVZvbFauvkTeW77QFfdpJ0FTWYoAccCwsLa/x4X1a+r97LLEf3JZ6gboKFhYU1aox283Zkzr3L13LmzUQZr8uIfrNu8ig1j0ElSYfO4aGucuomWFhYWOWYSsenV2Ln8Hs6q+LzcwzWYNaXkD5pWr6vxrzz+PLybXJyLCwsrLFy8rY0Utn5ceWmif/9d+dFbRsLCwvra2P0VW27HNvrKouLJJs8GgsLC2tEq/60eL8vfqqKeH7qT7jbgNLk5O/rL+Q+YmFhYf1xjK6bVy+daijKjyubbwe1bSwsLKxvsY7xUPaI/IhF93ikibyKbES7rOxjtjql8LLksrm8BHTr3fnI395yH7GwsLA+YO37E9v3WJXriIiZ/Vc8SvY/MbF/RkRsLmul/Bvxq7P6laS1T1x7LCwsrFHqJm3XiJp3KZdFbXubwnBbSNHl3XlT28bCwsIaP0ZfZdnr/rKC67QI4b5f62iDdm9R7+rgB0mTs6SZe73lpzeSf+4jFhYW1oAV0gcaUNyL9wOjl5O72NO4fNB5KBx6wLGwsLDGsJ6jNxZFHn6Q814NeYGqXdpP53e0OfYkdxDesebgzYPcRywsLCzd3qthfb1XQ1smKTdyaHsCp5IURT6f6iZOdRPpoKi1W6W0+1Sm4OqfyX3EwsLC+lPrMBDv2zp52QNelrInTZmk3D+t7QnkWSYWFhbWV1q7qJrtGOY+Sz/iqZuC204bYE7saHrA3xoLrj0WFhbWe8f0jePHkLQrekWer9dzfQlJr8Xo5VCrylDFRiknP3AfsbCwsMayBjpIJPXXAXd3r4Y2YefaY2FhYY1g3XyWmfdt2HdT5bxobI7XVTeA3/F31dxHLCwsrPutp+Lz8AaYi2YizPXCwsLC+r9a/wFJVpH8vhZVEQAAAABJRU5ErkJggg==" alt="활동 놀이터 주소 QR코드"><p>태블릿 카메라를 QR코드에 비추면 이 놀이터가 열려요.</p></div></div>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -574,6 +577,8 @@ function route(){try{speechSynthesis.cancel()}catch(e){}const h=location.hash.sl
 $('#home').onclick=()=>{location.hash='';home()};
 const vb=$('#voice');const vset=()=>{vb.setAttribute('aria-pressed',S.voice);vb.textContent=S.voice?'🔊 읽어주기':'🔇 읽어주기 끔'};vset();vb.onclick=()=>{S.voice=!S.voice;save();vset();if(!S.voice)try{speechSynthesis.cancel()}catch(e){}};
 window.addEventListener('hashchange',route);
+const qrm=$('#qrm'),qrOpen=()=>{qrm.hidden=false;$('#qrx').focus()},qrClose=()=>{qrm.hidden=true;$('#qrb').focus()};
+$('#qrb').onclick=qrOpen;$('#qrx').onclick=qrClose;qrm.onclick=e=>{if(e.target===qrm)qrClose()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!qrm.hidden)qrClose()});
 const fsb=$('#fs'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const fsTxt=()=>{fsb.textContent=fsEl()?'⛶ 전체화면 끄기':'⛶ 전체화면'};
 fsb.onclick=async()=>{try{if(fsEl()){await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const d=document.documentElement;await(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}}catch(e){fsb.textContent='전체화면이 막혀 있어요';setTimeout(fsTxt,2500)}};
