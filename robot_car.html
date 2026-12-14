@@ -2858,15 +2858,16 @@ async function hDecode(c){if('BarcodeDetector' in window){try{const r=await new 
 function huntPrint(){const H=huntHints();const w=window.open('','_blank');if(!w)return false;
  const cards=H.map((h,i)=>{const q=qrcode(0,'M');q.addData('TAMHEOM-'+(i+1));q.make();return `<div class="c"><b>${HSTAMP[i]} 보물 ${i+1}</b>${q.createSvgTag({cellSize:8,margin:2,scalable:true})}<p>출동! 로봇 코딩 탐험대</p><small>숨길 곳: ${h.replace(/</g,'&lt;')}</small></div>`}).join('');
  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>QR 보물찾기 카드</title><style>body{font-family:"Noto Sans KR",sans-serif;margin:10mm}.g{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.c{border:3px dashed #1e7bff;border-radius:6mm;padding:5mm;text-align:center;break-inside:avoid}.c b{font-size:22pt;display:block}.c svg{width:60mm;height:60mm}.c p{font-weight:900;margin:2mm 0}.c small{color:#888}</style></head><body><div class="g">${cards}</div><script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close();return true}
-M.hunt=(el,a,id)=>{
- const draw=()=>{hStop();const f=store.get('hunt',[]),k=f.length,H=huntHints();
+M.hunt=(el,a,id)=>{let pin='';
+ const lockUI=(err)=>{const b=$('[data-lockbox]',el);if(!b)return;b.innerHTML=`<div style="background:#fff;border:3px solid #1d1f24;border-radius:18px;padding:10px;max-width:360px"><div style="font-weight:900;font-size:18px">선생님 비밀번호</div><div style="font-size:30px;letter-spacing:10px;font-weight:900;margin:4px 0">${'●'.repeat(pin.length)}${'○'.repeat(4-pin.length)}</div>${err?`<div style="color:var(--red);font-weight:900">${err}</div>`:''}<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${'1234567890'.split('').map(n=>`<button data-pk="${n}" style="min-height:48px;font-size:22px">${n}</button>`).join('')}<button data-pk="c" class="ghost" style="grid-column:span 2;min-height:44px;font-size:16px">지우기</button><button data-pk="x" class="ghost" style="grid-column:span 3;min-height:44px;font-size:16px">닫기</button></div></div>`};
+ const draw=()=>{pin='';hStop();const f=store.get('hunt',[]),k=f.length,H=huntHints();
   el.innerHTML=`<div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div>
    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">${HSTAMP.map((e,i)=>`<div style="aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:clamp(22px,3vw,34px);border:4px ${i<k?'solid #1d1f24':'dashed #9db8e8'};background:${i<k?'var(--sun)':'#fff'};color:#9db8e8">${i<k?e:i+1}</div>`).join('')}</div>
    ${k<HUNT_N?`<div style="margin-top:12px;background:#fff6b8;border:3px solid #1d1f24;border-radius:18px;padding:12px 16px"><div style="font-weight:900;color:var(--red);font-size:18px">${k+1}번 보물 힌트</div><div style="font-weight:900;font-size:24px;line-height:1.35">${H[k].replace(/</g,'&lt;')}</div></div>
    <div class="row"><button class="go big" data-scan>📷 QR 찍기</button><label class="ghost" style="display:inline-flex;align-items:center;min-height:56px;padding:8px 16px;border-radius:16px;font-weight:900;cursor:pointer">🖼️ 사진 찍어 읽기<input type="file" accept="image/*" capture="environment" data-pic hidden></label></div>`
    :`<div style="margin-top:14px;font-weight:900;font-size:30px;color:var(--ok)">보물 6개를 모두 찾았어요! 🏆</div>`}
    <p class="msg" aria-live="polite"></p>
-   <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:900;color:#555b66">선생님: 힌트 고치기 · 카드 인쇄 · 처음부터</summary>
+   <div data-lockbox style="margin-top:6px"></div><details data-tdet style="margin-top:6px"><summary data-tsum style="cursor:pointer;font-weight:900;color:#555b66">🔒 선생님: 힌트 고치기 · 카드 인쇄 · 처음부터</summary>
     <div style="display:grid;gap:6px;margin-top:8px">${H.map((h,i)=>`<label style="display:flex;gap:8px;align-items:center"><b style="width:44px">${i+1}번</b><input data-h="${i}" value="${h.replace(/"/g,'&quot;')}"></label>`).join('')}</div>
     <div class="row"><button class="ghost" data-hsave>힌트 저장</button><button class="ghost" data-hprint>🖨️ QR 카드 인쇄</button><button class="ghost" data-hreset>보물 처음부터</button></div></details>
   </div>
@@ -2882,6 +2883,9 @@ M.hunt=(el,a,id)=>{
     w.style.border='0';w.style.padding='0';w.innerHTML='<div style="position:relative;width:100%;border-radius:20px;overflow:hidden;background:#000"><video playsinline muted autoplay style="width:100%;display:block;max-height:46vh;object-fit:cover"></video><i style="position:absolute;inset:18%;border:6px solid var(--sun);border-radius:16px"></i></div><button class="ghost" data-camx style="margin-top:8px">카메라 끄기</button>';
     const v=$('video',w);v.srcObject=HCAM;say('노란 네모 안에 QR 코드를 비춰요');const c=document.createElement('canvas');let busy=false;
     HCAMT=setInterval(async()=>{if(busy||!v.videoWidth)return;busy=true;const sc=Math.min(1,800/v.videoWidth);c.width=v.videoWidth*sc;c.height=v.videoHeight*sc;c.getContext('2d').drawImage(v,0,0,c.width,c.height);let r=null;try{r=await hDecode(c)}catch(er){}busy=false;if(r&&HCAM){hStop();got(r)}},300);return}
+   if(t.closest('[data-tsum]')){const d=$('[data-tdet]',el);if(!d.open){e.preventDefault();pin='';lockUI()}return}
+   const kb=t.closest('[data-pk]');if(kb){const v=kb.dataset.pk;if(v==='x'){$('[data-lockbox]',el).innerHTML='';return}if(v==='c'){pin='';lockUI();return}pin=(pin+v).slice(0,4);lockUI();
+    if(pin.length===4){if(pin==='1004'){$('[data-lockbox]',el).innerHTML='';$('[data-tdet]',el).open=true}else{pin='';lockUI('비밀번호가 달라요')}}return}
    if(t.closest('[data-camx]')){draw();return}
    if(t.closest('[data-hsave]')){store.set('huntHints',$$('[data-h]',el).map(x=>x.value.trim()));draw();fb(1,'힌트를 저장했어요.');return}
    if(t.closest('[data-hprint]')){if(!huntPrint())fb(0,'팝업이 막혀 있어요. 팝업을 허용해 주세요.');return}
