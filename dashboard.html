@@ -65,7 +65,8 @@ nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1p
 .tp small{opacity:.65;margin-left:4px;font-size:13px}
 .tp[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
 .tp.add{border-style:dashed;color:var(--blue);background:transparent}
-.trow,.tadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding-left:96px}
+.tadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding-left:96px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding-left:96px}
 .trow .in,.tadd .in{height:40px;font-size:15px}
 .sch.none{border-bottom-style:dashed;border-bottom-color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
@@ -102,10 +103,11 @@ textarea.in{height:auto;min-height:72px;padding:10px 14px;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row .sp{flex:1}
 .list{display:grid;gap:8px;max-height:52vh;overflow:auto;padding-right:2px}
-.crow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center}
+.crow{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.mv{display:flex}.mv .ib[disabled]{opacity:.3;cursor:default;background:none}
 .sw{width:44px;height:44px;border-radius:12px;border:0;cursor:pointer}
 .cblk{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
-.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding-left:52px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding-left:52px}
 .srow .in{height:44px}
 .sadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-left:52px}
 .sadd .in{height:44px}
@@ -186,7 +188,7 @@ textarea.in{height:auto;min-height:72px;padding:10px 14px;resize:vertical}
 <dialog id="dOrg">
   <div class="dlg">
     <h2>회사·학교 관리</h2>
-    <p class="hint">회사마다 학교를 넣을 수 있어요. 이름은 고친 뒤 칸을 벗어나면 저장되고, 색 버튼을 누르면 탭 색이 바뀌어요. 학교마다 주제(예: 주제1~7)를 넣으면 학교 이름 옆에 주제 버튼이 생겨요. 회사·학교·주제를 지우면 그 안의 앱은 '미지정'으로 옮겨져요.</p>
+    <p class="hint">회사마다 학교를 넣을 수 있어요. 이름은 고친 뒤 칸을 벗어나면 저장되고, 색 버튼을 누르면 탭 색이 바뀌고, 화살표로 순서를 바꿀 수 있어요. 학교마다 주제(예: 주제1~7)를 넣으면 학교 이름 옆에 주제 버튼이 생겨요. 회사·학교·주제를 지우면 그 안의 앱은 '미지정'으로 옮겨져요.</p>
     <div class="list" id="orgList"></div>
     <form class="row" id="fCoAdd" novalidate>
       <input class="in" id="newCo" placeholder="새 회사 이름" maxlength="30" style="flex:1 1 200px" aria-label="새 회사 이름">
@@ -199,7 +201,7 @@ textarea.in{height:auto;min-height:72px;padding:10px 14px;resize:vertical}
 <dialog id="dCat">
   <div class="dlg">
     <h2>카테고리 관리</h2>
-    <p class="hint">색 버튼을 누르면 색이 바뀌고, 이름은 고친 뒤 칸을 벗어나면 저장돼요. 카테고리를 지우면 그 안의 앱은 '미분류'로 옮겨져요.</p>
+    <p class="hint">색 버튼을 누르면 색이 바뀌고, 화살표로 순서를 바꿀 수 있어요. 이름은 고친 뒤 칸을 벗어나면 저장돼요. 카테고리를 지우면 그 안의 앱은 '미분류'로 옮겨져요.</p>
     <div class="list" id="catList"></div>
     <form class="row" id="fCatAdd" novalidate>
       <input class="in" id="newCat" placeholder="새 카테고리 이름" maxlength="30" style="flex:1 1 200px" aria-label="새 카테고리 이름">
@@ -233,7 +235,7 @@ const appCo=a=>coOf(a.company)?a.company:'';
 const appSch=a=>{const s=schOf(a.school);return s&&s.company===appCo(a)?a.school:''};
 const schoolsOf=co=>schs.filter(s=>s.company===co).sort(byOrder);
 const topOf=id=>tops.find(t=>t.id===id);
-const topicsOf=sc=>tops.filter(t=>t.school===sc).sort((a,b)=>nat(a.name,b.name));
+const topicsOf=sc=>tops.filter(t=>t.school===sc).sort((a,b)=>((a.pos??1e9)-(b.pos??1e9))||nat(a.name,b.name));
 const appTop=a=>{const t=topOf(a.topic);return t&&t.school===appSch(a)&&t.school?a.topic:''};
 const nat=(x,y)=>String(x||'').localeCompare(String(y||''),'ko',{numeric:true});
 const rank=a=>{const t=appTop(a);return t?topicsOf(appSch(a)).findIndex(x=>x.id===t):1e9};
@@ -323,6 +325,10 @@ function render(){
 }
 
 /* ---------- management lists (patched in place so a focused field is never rebuilt) ---------- */
+const UP='<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DN='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const mv=(it,i,n)=>`<span class="mv"><button class="ib" data-act="up" aria-label="${esc(it.name)} 위로"${i===0?' disabled':''}>${UP}</button><button class="ib" data-act="down" aria-label="${esc(it.name)} 아래로"${i===n-1?' disabled':''}>${DN}</button></span>`;
+let refocus=null;
 function syncInputs(box,items){
   for(const it of items){
     const r=box.querySelector(`[data-id="${CSS.escape(it.id)}"]`);if(!r)continue;
@@ -333,12 +339,12 @@ function syncInputs(box,items){
 function renderCats(){
   const box=$('catList');
   if(!cats.length){box.dataset.ids='';box.innerHTML='<p class="hint">아직 카테고리가 없어요. 아래에서 추가하세요.</p>';return}
-  const ids=cats.map(c=>c.id).join(',');
+  cats.sort(byOrder);const ids=cats.map(c=>c.id).join(',');
   if(box.dataset.ids!==ids){box.dataset.ids=ids;
-    box.innerHTML=cats.map(c=>`<div class="crow" data-kind="cat" data-id="${esc(c.id)}">
+    box.innerHTML=cats.map((c,i)=>`<div class="crow" data-kind="cat" data-id="${esc(c.id)}">
       <button class="sw" data-act="color" aria-label="색 바꾸기"></button>
       <input class="in" data-act="name" maxlength="30" aria-label="카테고리 이름">
-      <button class="btn r s" data-act="del">삭제</button></div>`).join('')}
+      ${mv(c,i,cats.length)}<button class="btn r s" data-act="del">삭제</button></div>`).join('')}
   syncInputs(box,cats);
 }
 function renderOrg(){
@@ -347,17 +353,17 @@ function renderOrg(){
   const co=[...cos].sort(byOrder);
   const ids=co.map(c=>c.id+':'+schoolsOf(c.id).map(s=>s.id+'('+topicsOf(s.id).map(t=>t.id).join('.')+')').join('.')).join(',');
   if(box.dataset.ids!==ids){box.dataset.ids=ids;
-    box.innerHTML=co.map(c=>`<div class="cblk">
+    box.innerHTML=co.map((c,ci)=>`<div class="cblk">
       <div class="crow" data-kind="co" data-id="${esc(c.id)}">
         <button class="sw" data-act="color" aria-label="탭 색 바꾸기"></button>
         <input class="in" data-act="name" maxlength="30" aria-label="회사 이름" style="font-weight:700">
-        <button class="btn r s" data-act="del">삭제</button></div>
-      ${schoolsOf(c.id).map(s=>`<div class="srow" data-kind="sch" data-id="${esc(s.id)}">
+        ${mv(c,ci,co.length)}<button class="btn r s" data-act="del">삭제</button></div>
+      ${schoolsOf(c.id).map((s,si)=>`<div class="srow" data-kind="sch" data-id="${esc(s.id)}">
         <input class="in" data-act="name" maxlength="30" aria-label="학교 이름">
-        <button class="btn r s" data-act="del">삭제</button></div>
-        ${topicsOf(s.id).map(t=>`<div class="trow" data-kind="top" data-id="${esc(t.id)}">
+        ${mv(s,si,schoolsOf(c.id).length)}<button class="btn r s" data-act="del">삭제</button></div>
+        ${topicsOf(s.id).map((t,ti)=>`<div class="trow" data-kind="top" data-id="${esc(t.id)}">
           <input class="in" data-act="name" maxlength="30" aria-label="주제 이름">
-          <button class="btn r s" data-act="del">삭제</button></div>`).join('')}
+          ${mv(t,ti,topicsOf(s.id).length)}<button class="btn r s" data-act="del">삭제</button></div>`).join('')}
         <form class="tadd" data-sch="${esc(s.id)}" novalidate>
           <input class="in" placeholder="${esc(s.name)} 주제 이름 (예: 주제1)" maxlength="30" aria-label="${esc(s.name)}에 주제 추가">
           <button class="btn g s" type="submit">주제 추가</button></form>`).join('')}
@@ -367,7 +373,15 @@ function renderOrg(){
     </div>`).join('')}
   syncInputs(box,cos);syncInputs(box,schs);syncInputs(box,tops);
 }
-function refresh(){render();if($('dCat').open)renderCats();if($('dOrg').open)renderOrg()}
+function refresh(){render();if($('dCat').open)renderCats();if($('dOrg').open)renderOrg();
+  if(refocus){const[id,dir]=refocus,b=document.querySelector(`dialog[open] [data-id="${CSS.escape(id)}"] > .mv [data-act=${dir}]`);if(b&&!b.disabled){b.focus();refocus=null}}}
+async function move(kind,id,d){
+  const l=kind==='cat'?[...cats].sort(byOrder):kind==='co'?[...cos].sort(byOrder):kind==='sch'?schoolsOf(schOf(id)?.company):topicsOf(topOf(id)?.school);
+  const i=l.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=l.length)return;
+  [l[i],l[j]]=[l[j],l[i]];refocus=[id,d<0?'up':'down'];
+  const col={cat:'cats',co:'companies',sch:'schools',top:'topics'}[kind],f=kind==='top'?'pos':'order';
+  for(let k=0;k<l.length;k++)if(l[k][f]!==k+1)await db.doc(col+'/'+l[k].id).update({[f]:k+1});
+}
 
 const SEED={"v": 2, "cats": {"robot": {"name": "로봇 코딩", "color": "#ffd23f", "order": 1}, "game": {"name": "게임 개발", "color": "#ff5c9a", "order": 2}, "ai": {"name": "AI 수업", "color": "#5d7bff", "order": 3}, "act": {"name": "수업 활동", "color": "#2bb0ff", "order": 4}, "study": {"name": "시험 대비", "color": "#ff6a3d", "order": 5}, "class": {"name": "학급 관리", "color": "#18b6a0", "order": 6}, "etc": {"name": "기타", "color": "#8a5cf5", "order": 7}}, "apps": {"robot-explorer": {"title": "출동! 로봇 코딩 탐험대", "url": "https://oleesudalo.github.io/class/robot_car.html", "cat": "robot", "desc": "", "fav": false, "created": 1797220800000}, "robot-playground": {"title": "로봇 코딩 탐험대 활동 놀이터", "url": "https://oleesudalo.github.io/class/robot-coding/", "cat": "robot", "desc": "", "fav": false, "created": 1797217200000}, "menu78": {"title": "오늘 뭐 먹지? 메뉴 연구소", "url": "https://oleesudalo.github.io/class/menu78/", "cat": "act", "desc": "", "fav": false, "created": 1797134400000}, "menu78-teacher": {"title": "메뉴 연구소 · 선생님", "url": "https://oleesudalo.github.io/class/menu78/teacher.html", "cat": "act", "desc": "", "fav": false, "created": 1797130800000}, "dream": {"title": "드림 메이킹 · 학생", "url": "https://oleesudalo.github.io/class/dream/", "cat": "act", "desc": "", "fav": false, "created": 1796961600000}, "dream-teacher": {"title": "드림 메이킹 · 선생님", "url": "https://oleesudalo.github.io/class/dream/teacher.html", "cat": "act", "desc": "", "fav": false, "created": 1796958000000}, "portfolio": {"title": "Portfolio", "url": "https://oleesudalo.github.io/class/portfolio.html", "cat": "etc", "desc": "", "fav": false, "created": 1796180400000}, "neobot": {"title": "환경 지킴이 네오봇 기획서", "url": "https://oleesudalo.github.io/class/neobot.html", "cat": "robot", "desc": "", "fav": false, "created": 1794970800000}, "hams-ent": {"title": "햄스터봇 x 엔트리 가이드", "url": "https://oleesudalo.github.io/class/hams_ent.html", "cat": "robot", "desc": "", "fav": false, "created": 1794193200000}, "fll": {"title": "FLL READY · BIOGLOW 지역예선", "url": "https://oleesudalo.github.io/class/fll.html", "cat": "robot", "desc": "", "fav": false, "created": 1794106800000}, "escape-lab": {"title": "ESCAPE LAB 방탈출 게임 제작하기", "url": "https://oleesudalo.github.io/class/escape_lab_maker_fixed.html", "cat": "game", "desc": "", "fav": false, "created": 1793502000000}, "set-game": {"title": "SET 게임 훈련소", "url": "https://oleesudalo.github.io/class/set_game.html", "cat": "game", "desc": "", "fav": false, "created": 1793070000000}, "crt-promp": {"title": "청소년 금융 도우미 챗봇 빌더", "url": "https://oleesudalo.github.io/class/crt_promp.html", "cat": "ai", "desc": "", "fav": false, "created": 1792897200000}, "unity-grav": {"title": "유니티 x 안티그래비티 연동 마스터 가이드", "url": "https://oleesudalo.github.io/class/unity_grav.html", "cat": "game", "desc": "", "fav": false, "created": 1792551600000}, "gifted-game": {"title": "Unity 게임 개발반 학생별 구현 가이드", "url": "https://oleesudalo.github.io/class/gifted_game.html", "cat": "game", "desc": "", "fav": false, "created": 1791342000000}, "roulette": {"title": "모던 순서 추첨기", "url": "https://oleesudalo.github.io/class/roulette.html", "cat": "class", "desc": "", "fav": false, "created": 1790046000000}, "sdgs": {"title": "학교 문제 해결 활동지", "url": "https://oleesudalo.github.io/class/sdgs.html", "cat": "act", "desc": "", "fav": false, "created": 1789614000000}, "ox": {"title": "OX 실시간 투표 보드", "url": "https://oleesudalo.github.io/class/ox.html", "cat": "class", "desc": "", "fav": false, "created": 1789272000000}, "m-h-vibe": {"title": "나만의 게임 기획서", "url": "https://oleesudalo.github.io/class/m-h-vibe.html", "cat": "game", "desc": "", "fav": false, "created": 1789268400000}, "final-practice": {"title": "기말고사 연습문제", "url": "", "cat": "study", "desc": "", "fav": false, "created": 1797094854000}, "company-value": {"title": "기업가치 현황판", "url": "", "cat": "etc", "desc": "", "fav": false, "created": 1796968696000}, "survey-code": {"title": "설문 코드 확인", "url": "", "cat": "class", "desc": "", "fav": false, "created": 1796914704000}, "class-accounts": {"title": "학급 계정 조회", "url": "", "cat": "class", "desc": "", "fav": false, "created": 1796907269000}, "ai-cards": {"title": "인공지능일까? 카드 넘기기", "url": "", "cat": "ai", "desc": "", "fav": false, "created": 1796103927000}, "ai-cards-extra": {"title": "인공지능 카드 추가 세트", "url": "", "cat": "ai", "desc": "", "fav": false, "created": 1796098585000}, "ocean-ai": {"title": "바다 지킴이 AI 교안", "url": "", "cat": "ai", "desc": "", "fav": false, "created": 1795492746000}}};
 // data the earlier GitHub version kept in this browser, offered once as an import
@@ -538,6 +552,7 @@ async function manageClick(e){
   const b=e.target.closest('[data-act]');if(!b)return;
   const r=b.closest('[data-kind]');if(!r)return;
   const kind=r.dataset.kind,id=r.dataset.id;
+  if(b.dataset.act==='up'||b.dataset.act==='down'){try{await move(kind,id,b.dataset.act==='up'?-1:1)}catch(x){fail(x)}return}
   if(b.dataset.act==='color'){
     const col=kind==='cat'?'cats':'companies',it=(kind==='cat'?cats:cos).find(x=>x.id===id);if(!it)return;
     try{await db.doc(col+'/'+id).update({color:COLORS[(COLORS.indexOf(it.color)+1)%COLORS.length]})}catch(x){fail(x)}
