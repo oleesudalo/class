@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 웹앱 모음</title>
-<meta name="claude:search" content="직접 만든 웹앱 링크를 한곳에 모아 두는 개인 런처 페이지입니다. 위쪽 탭으로 회사를 고르면 그 회사의 앱이 학교별로 묶여 보이고, 앱·회사·학교·카테고리를 추가하고 고치고 지울 수 있습니다. 파란 상단 띠와 탭 아래에 앱 카드가 격자로 놓입니다. 북마크 모음, 앱 런처와 비슷합니다.">
+<meta name="claude:search" content="직접 만든 웹앱 링크를 한곳에 모아 두는 개인 런처 페이지입니다. 위쪽 탭으로 회사를 고르면 그 회사의 앱이 학교별로 묶여 보이고, 앱·회사·학교·카테고리를 추가하고 고치고 지울 수 있습니다. 파란 상단 띠와 탭 아래에 앱 카드가 격자로 놓이고, 구글 로그인으로 기기 사이에 목록을 맞출 수 있습니다. 북마크 모음, 앱 런처와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -13,6 +13,7 @@
 --line:light-dark(#dfe2f0,#2a3366);--blue:#2b4bf2;--blue2:light-dark(#2b4bf2,#1b2fa8);--sun:#ffd23f;--hot:#e5482a;--soft:light-dark(#eef1ff,#1f2958)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
@@ -52,6 +53,7 @@ nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1p
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--tc,var(--blue))}
 .tab.plus{color:var(--blue);font-weight:500;font-size:15px}
 .status{margin:0 0 12px;color:var(--mute)}
+.authbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px;color:var(--mute)}.authbar[hidden]{display:none}
 .co{display:flex;align-items:center;gap:12px;margin:8px 0 4px}
 .co i{width:18px;height:18px;border-radius:6px;display:inline-block}
 .grp+.grp{margin-top:48px}
@@ -143,7 +145,7 @@ textarea.in{height:auto;min-height:72px;padding:10px 14px;resize:vertical}
 <main class="band">
   <div class="wrap">
     <p class="status" id="status">불러오는 중…</p>
-    <p class="status" id="local" hidden>이 페이지는 지금 이 브라우저에 저장하고 있어요. 다른 기기나 브라우저에서는 따로 관리돼요.</p>
+    <div class="authbar" id="auth" hidden><span id="authT"></span><button class="btn b s" id="login" hidden>구글로 로그인</button><button class="btn g s" id="logout" hidden>로그아웃</button></div>
     <div id="view"></div>
   </div>
 </main>
@@ -275,7 +277,7 @@ function render(){
     .sort((a,b)=>(!!b.fav-!!a.fav)||((b.created||0)-(a.created||0)));
   const plain=!ql&&cat==='all';
   const V=$('view');
-  if(!apps.length){V.innerHTML=`<div class="empty"><p>아직 등록한 앱이 없어요. 깃허브 페이지 같은 링크를 넣어 시작해 보세요.</p><button class="btn b" data-act="add">+ 첫 앱 추가</button></div>`;return}
+  if(!apps.length){V.innerHTML=`<div class="empty"><p>아직 등록한 앱이 없어요. 깃허브 페이지 같은 링크를 넣어 시작해 보세요.</p><div class="row" style="justify-content:center"><button class="btn b" data-act="add">+ 첫 앱 추가</button>${mode==='fb'?(localData()?'<button class="btn g" data-act="import">이 브라우저에 있던 목록 가져오기</button>':'')+'<button class="btn g" data-act="seed">기본 목록 넣기</button>':''}</div></div>`;return}
   let h='';
   if(tab==='all'){
     if(!cos.length){
@@ -341,54 +343,75 @@ function renderOrg(){
 function refresh(){render();if($('dCat').open)renderCats();if($('dOrg').open)renderOrg()}
 
 const SEED={"v": 2, "cats": {"robot": {"name": "로봇 코딩", "color": "#ffd23f", "order": 1}, "game": {"name": "게임 개발", "color": "#ff5c9a", "order": 2}, "ai": {"name": "AI 수업", "color": "#5d7bff", "order": 3}, "act": {"name": "수업 활동", "color": "#2bb0ff", "order": 4}, "study": {"name": "시험 대비", "color": "#ff6a3d", "order": 5}, "class": {"name": "학급 관리", "color": "#18b6a0", "order": 6}, "etc": {"name": "기타", "color": "#8a5cf5", "order": 7}}, "apps": {"robot-explorer": {"title": "출동! 로봇 코딩 탐험대", "url": "https://oleesudalo.github.io/class/robot_car.html", "cat": "robot", "desc": "", "fav": false, "created": 1797220800000}, "robot-playground": {"title": "로봇 코딩 탐험대 활동 놀이터", "url": "https://oleesudalo.github.io/class/robot-coding/", "cat": "robot", "desc": "", "fav": false, "created": 1797217200000}, "menu78": {"title": "오늘 뭐 먹지? 메뉴 연구소", "url": "https://oleesudalo.github.io/class/menu78/", "cat": "act", "desc": "", "fav": false, "created": 1797134400000}, "menu78-teacher": {"title": "메뉴 연구소 · 선생님", "url": "https://oleesudalo.github.io/class/menu78/teacher.html", "cat": "act", "desc": "", "fav": false, "created": 1797130800000}, "dream": {"title": "드림 메이킹 · 학생", "url": "https://oleesudalo.github.io/class/dream/", "cat": "act", "desc": "", "fav": false, "created": 1796961600000}, "dream-teacher": {"title": "드림 메이킹 · 선생님", "url": "https://oleesudalo.github.io/class/dream/teacher.html", "cat": "act", "desc": "", "fav": false, "created": 1796958000000}, "portfolio": {"title": "Portfolio", "url": "https://oleesudalo.github.io/class/portfolio.html", "cat": "etc", "desc": "", "fav": false, "created": 1796180400000}, "neobot": {"title": "환경 지킴이 네오봇 기획서", "url": "https://oleesudalo.github.io/class/neobot.html", "cat": "robot", "desc": "", "fav": false, "created": 1794970800000}, "hams-ent": {"title": "햄스터봇 x 엔트리 가이드", "url": "https://oleesudalo.github.io/class/hams_ent.html", "cat": "robot", "desc": "", "fav": false, "created": 1794193200000}, "fll": {"title": "FLL READY · BIOGLOW 지역예선", "url": "https://oleesudalo.github.io/class/fll.html", "cat": "robot", "desc": "", "fav": false, "created": 1794106800000}, "escape-lab": {"title": "ESCAPE LAB 방탈출 게임 제작하기", "url": "https://oleesudalo.github.io/class/escape_lab_maker_fixed.html", "cat": "game", "desc": "", "fav": false, "created": 1793502000000}, "set-game": {"title": "SET 게임 훈련소", "url": "https://oleesudalo.github.io/class/set_game.html", "cat": "game", "desc": "", "fav": false, "created": 1793070000000}, "crt-promp": {"title": "청소년 금융 도우미 챗봇 빌더", "url": "https://oleesudalo.github.io/class/crt_promp.html", "cat": "ai", "desc": "", "fav": false, "created": 1792897200000}, "unity-grav": {"title": "유니티 x 안티그래비티 연동 마스터 가이드", "url": "https://oleesudalo.github.io/class/unity_grav.html", "cat": "game", "desc": "", "fav": false, "created": 1792551600000}, "gifted-game": {"title": "Unity 게임 개발반 학생별 구현 가이드", "url": "https://oleesudalo.github.io/class/gifted_game.html", "cat": "game", "desc": "", "fav": false, "created": 1791342000000}, "roulette": {"title": "모던 순서 추첨기", "url": "https://oleesudalo.github.io/class/roulette.html", "cat": "class", "desc": "", "fav": false, "created": 1790046000000}, "sdgs": {"title": "학교 문제 해결 활동지", "url": "https://oleesudalo.github.io/class/sdgs.html", "cat": "act", "desc": "", "fav": false, "created": 1789614000000}, "ox": {"title": "OX 실시간 투표 보드", "url": "https://oleesudalo.github.io/class/ox.html", "cat": "class", "desc": "", "fav": false, "created": 1789272000000}, "m-h-vibe": {"title": "나만의 게임 기획서", "url": "https://oleesudalo.github.io/class/m-h-vibe.html", "cat": "game", "desc": "", "fav": false, "created": 1789268400000}, "final-practice": {"title": "기말고사 연습문제", "url": "", "cat": "study", "desc": "", "fav": false, "created": 1797094854000}, "company-value": {"title": "기업가치 현황판", "url": "", "cat": "etc", "desc": "", "fav": false, "created": 1796968696000}, "survey-code": {"title": "설문 코드 확인", "url": "", "cat": "class", "desc": "", "fav": false, "created": 1796914704000}, "class-accounts": {"title": "학급 계정 조회", "url": "", "cat": "class", "desc": "", "fav": false, "created": 1796907269000}, "ai-cards": {"title": "인공지능일까? 카드 넘기기", "url": "", "cat": "ai", "desc": "", "fav": false, "created": 1796103927000}, "ai-cards-extra": {"title": "인공지능 카드 추가 세트", "url": "", "cat": "ai", "desc": "", "fav": false, "created": 1796098585000}, "ocean-ai": {"title": "바다 지킴이 AI 교안", "url": "", "cat": "ai", "desc": "", "fav": false, "created": 1795492746000}}};
-function localDb(){
-  const K='launcher-data-v2';
-  let st=null;try{st=JSON.parse(localStorage.getItem(K)||localStorage.getItem('launcher-data-v1')||'null')}catch(e){}
-  if(!st||!st.cats||!st.apps)st=JSON.parse(JSON.stringify(SEED));
-  else if((st.v||1)<2){
-    for(const k of ['a1','a2'])if(st.apps[k]&&!st.apps[k].url)delete st.apps[k];
-    const have=new Set(Object.values(st.apps).map(a=>a.title));
-    for(const[k,v]of Object.entries(SEED.cats))if(!st.cats[k])st.cats[k]={...v};
-    for(const[k,v]of Object.entries(SEED.apps))if(!st.apps[k]&&!have.has(v.title))st.apps[k]={...v};
-  }
-  st.v=Math.max(st.v||1,SEED.v);st.companies??={};st.schools??={};
-  const subs={};
-  const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
-  const snap=c=>({docs:Object.entries(st[c]??={}).map(([id,d])=>({id,exists:true,data:()=>d})),metadata:{fromCache:false}});
-  const emit=c=>{save();for(const f of subs[c]||[])f(snap(c))};
-  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  const ref=(c,id)=>({id,
-    set:async d=>{(st[c]??={})[id]={...d};emit(c)},
-    update:async d=>{if(!st[c]?.[id])throw{code:'invalid_argument'};st[c][id]={...st[c][id],...d};emit(c)},
-    delete:async()=>{if(st[c])delete st[c][id];emit(c)}});
-  return{collection:c=>({doc:id=>ref(c,id||nid()),onSnapshot:f=>{(subs[c]??=[]).push(f);setTimeout(()=>f(snap(c)));return()=>{}}}),
-    doc:p=>{const[c,id]=p.split('/');return ref(c,id)}};
+// data the earlier GitHub version kept in this browser, offered once as an import
+function localData(){
+  let st=null;try{st=JSON.parse(localStorage.getItem('launcher-data-v2')||localStorage.getItem('launcher-data-v1')||'null')}catch(e){}
+  return st&&st.apps&&Object.keys(st.apps).length?st:null;
 }
+const FB={apiKey:'AIzaSyASSj6SGr1o2IuPzAzXjufXBOMlVTW_JQA',authDomain:'oleesudalo-launcher.firebaseapp.com',projectId:'oleesudalo-launcher',storageBucket:'oleesudalo-launcher.firebasestorage.app',messagingSenderId:'645963951302',appId:'1:645963951302:web:eef3c226e787be20b3bbc7'};
+const FBV='12.19.0';
+let fbAuth=null,mode='';
+async function firebaseDb(){
+  const G=`https://www.gstatic.com/firebasejs/${FBV}/`;
+  const [A,U,F]=await Promise.all(['firebase-app','firebase-auth','firebase-firestore'].map(m=>import(G+m+'.js')));
+  const app=A.initializeApp(FB),fs=F.getFirestore(app),auth=U.getAuth(app);
+  fbAuth={auth,U};
+  const wrap=s=>({docs:s.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()})),metadata:{fromCache:s.metadata.fromCache}});
+  const ref=r=>({id:r.id,set:d=>F.setDoc(r,d),update:d=>F.updateDoc(r,d),delete:()=>F.deleteDoc(r)});
+  return{
+    collection:c=>({doc:id=>ref(id?F.doc(fs,c,id):F.doc(F.collection(fs,c))),onSnapshot:(f,e)=>F.onSnapshot(F.collection(fs,c),s=>f(wrap(s)),e)}),
+    doc:p=>{const[c,id]=p.split('/');return ref(F.doc(fs,c,id))},
+    batchSet:async items=>{const b=F.writeBatch(fs);for(const[c,id,d]of items)b.set(F.doc(fs,c,id),d);await b.commit()}
+  };
+}
+const setEnabled=on=>{for(const b of ['add','morg','mcat'])$(b).disabled=!on};
 
 /* ---------- data ---------- */
-(async()=>{
-  const timer=setTimeout(()=>status('저장소에 연결하는 데 시간이 걸리고 있어요…'),10000);
-  const offClaude=location.protocol!=='https:'||/github\.io$/.test(location.hostname);
-  if(offClaude&&!window.claude){db=localDb();clearTimeout(timer);$('local').hidden=false}
-  else{
-    const t0=Date.now();
-    while(!window.claude?.use&&Date.now()-t0<60000)await new Promise(r=>setTimeout(r,200));
-    try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
-  }
-  if(!db){clearTimeout(timer);
-    status(window.claude?'저장 기능에 연결하지 못했어요. 페이지를 새로고침해 주세요.':'저장 기능은 claude.ai의 아티팩트 페이지에서만 동작해요. 아티팩트 링크로 열어 주세요.');
-    for(const b of ['add','morg','mcat'])$(b).disabled=true;return}
+function start(denied){
   const sub=(name,put)=>db.collection(name).onSnapshot(s=>{
     put(s.docs.map(d=>({id:d.id,...d.data()})));
     if(!s.metadata.fromCache||s.docs.length)got[name]=1;
-    if(got.apps&&got.cats&&got.companies&&got.schools){clearTimeout(timer);status('')}
+    if(got.apps&&got.cats&&got.companies&&got.schools)status('');
     refresh();
-  },e=>{clearTimeout(timer);status('목록을 불러오지 못했어요. 페이지를 새로고침해 주세요.')});
-  sub('cats',l=>cats=l.sort(byOrder));
-  sub('apps',l=>apps=l);
-  sub('companies',l=>cos=l.sort(byOrder));
-  sub('schools',l=>schs=l);
+  },e=>{status(e&&/permission/.test(e.code||'')&&denied?denied:'목록을 불러오지 못했어요. 페이지를 새로고침해 주세요.')});
+  return[sub('cats',l=>cats=l.sort(byOrder)),sub('apps',l=>apps=l),sub('companies',l=>cos=l.sort(byOrder)),sub('schools',l=>schs=l)];
+}
+(async()=>{
+  const offClaude=location.protocol!=='https:'||/github\.io$/.test(location.hostname);
+  if(offClaude&&!window.claude){
+    mode='fb';
+    try{db=await firebaseDb()}catch(e){status('Firebase를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');setEnabled(false);return}
+    const{auth,U}=fbAuth;let unsubs=[];
+    $('login').addEventListener('click',async()=>{
+      try{await U.signInWithPopup(auth,new U.GoogleAuthProvider())}
+      catch(e){if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')status('로그인하지 못했어요. ('+(e.code||'알 수 없는 오류')+')')}
+    });
+    $('logout').addEventListener('click',()=>U.signOut(auth));
+    U.onAuthStateChanged(auth,u=>{
+      for(const f of unsubs)f();unsubs=[];got={};apps=[];cats=[];cos=[];schs=[];
+      $('auth').hidden=false;$('login').hidden=!!u;$('logout').hidden=!u;
+      $('authT').textContent=u?(u.email||'구글 계정')+'(으)로 로그인됨':'내 구글 계정으로 로그인하면 어느 기기에서나 같은 목록을 보고 고칠 수 있어요.';
+      setEnabled(!!u);$('view').innerHTML='';
+      if(!u){status('');render();return}
+      status('불러오는 중…');render();
+      unsubs=start('이 구글 계정으로는 이 목록을 볼 수 없어요. 로그아웃하고 다른 계정으로 로그인해 주세요.');
+    });
+    return;
+  }
+  const timer=setTimeout(()=>status('저장소에 연결하는 데 시간이 걸리고 있어요…'),10000);
+  const t0=Date.now();
+  while(!window.claude?.use&&Date.now()-t0<60000)await new Promise(r=>setTimeout(r,200));
+  try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
+  clearTimeout(timer);
+  if(!db){status('저장 기능에 연결하지 못했어요. 페이지를 새로고침해 주세요.');setEnabled(false);return}
+  start();
 })();
+
+async function importData(st){
+  const items=[];
+  for(const c of ['cats','apps','companies','schools'])for(const[id,d]of Object.entries(st[c]||{}))items.push([c,id,d]);
+  await db.batchSet(items);
+}
 
 async function mk(col,data){const ref=db.collection(col).doc();await ref.set(data);return ref.id}
 const newCat=name=>mk('cats',{name,color:COLORS[cats.length%COLORS.length],order:nextOrder(cats)});
@@ -526,6 +549,10 @@ $('view').addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   if(b.dataset.act==='add')return openApp(null,{co:b.dataset.co,sch:b.dataset.sch});
   if(b.dataset.act==='org')return openOrg();
+  if(b.dataset.act==='seed'||b.dataset.act==='import'){
+    for(const x of $('view').querySelectorAll('button'))x.disabled=true;
+    try{await importData(b.dataset.act==='seed'?SEED:localData());toast('목록을 넣었어요')}catch(x){fail(x);render()}
+    return}
   const a=apps.find(x=>x.id===b.dataset.id);if(!a)return;
   if(b.dataset.act==='edit')openApp(a.id);
   if(b.dataset.act==='fav')try{await db.doc('apps/'+a.id).update({fav:!a.fav})}catch(x){fail(x)}
