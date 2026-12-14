@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 웹앱 모음</title>
-<meta name="claude:search" content="직접 만든 웹앱 링크를 한곳에 모아 두는 개인 런처 페이지입니다. 위쪽 탭으로 회사를 고르면 그 회사의 앱이 학교별로 묶여 보이고, 앱·회사·학교·카테고리를 추가하고 고치고 지울 수 있습니다. 파란 상단 띠와 탭 아래에 앱 카드가 격자로 놓이고, 구글 로그인으로 기기 사이에 목록을 맞출 수 있습니다. 북마크 모음, 앱 런처와 비슷합니다.">
+<meta name="claude:search" content="직접 만든 웹앱 링크를 한곳에 모아 두는 개인 런처 페이지입니다. 위쪽 탭으로 회사를 고르면 그 회사의 앱이 학교별로 묶여 보이고 학교 옆 주제 버튼으로 다시 나눠 보며, 앱·회사·학교·주제·카테고리를 추가하고 고치고 지울 수 있습니다. 파란 상단 띠와 탭 아래에 앱 카드가 격자로 놓이고, 구글 로그인으로 기기 사이에 목록을 맞출 수 있습니다. 북마크 모음, 앱 런처와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -60,6 +60,13 @@ nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1p
 .sch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:28px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
 .sch h3{margin:0;font-size:21px;font-weight:700}
 .sch span{color:var(--mute);font-size:15px}
+.tps{display:flex;flex-wrap:wrap;gap:6px;align-self:center;margin-left:4px}
+.tp{height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.tp small{opacity:.65;margin-left:4px;font-size:13px}
+.tp[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.tp.add{border-style:dashed;color:var(--blue);background:transparent}
+.trow,.tadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding-left:96px}
+.trow .in,.tadd .in{height:40px;font-size:15px}
 .sch.none{border-bottom-style:dashed;border-bottom-color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
 .app{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .15s,box-shadow .15s}
@@ -107,7 +114,7 @@ textarea.in{height:auto;min-height:72px;padding:10px 14px;resize:vertical}
 .toast[hidden]{display:none}
 .toast button{height:40px;border:0;border-radius:10px;background:var(--sun);color:#121633;font-weight:700;padding:0 14px;cursor:pointer}
 @media(max-width:1200px){header svg.deco{display:none}}
-@media(max-width:520px){.srow,.sadd{padding-left:0}}
+@media(max-width:520px){.srow,.sadd{padding-left:0}.trow,.tadd{padding-left:20px}}
 @media(prefers-reduced-motion:reduce){.app{transition:none}.app:hover{transform:none}}
 </style>
 </head>
@@ -161,6 +168,8 @@ textarea.in{height:auto;min-height:72px;padding:10px 14px;resize:vertical}
     </div>
     <label id="fNewCoL" hidden>새 회사 이름<input class="in" id="fNewCo" maxlength="30"></label>
     <label id="fNewSchL" hidden>새 학교 이름<input class="in" id="fNewSch" maxlength="30"></label>
+    <label>주제<select class="in" id="fTop"></select></label>
+    <label id="fNewTopL" hidden>새 주제 이름<input class="in" id="fNewTop" maxlength="30" placeholder="예: 주제1"></label>
     <label>카테고리<select class="in" id="fCat"></select></label>
     <label id="fNewL" hidden>새 카테고리 이름<input class="in" id="fNew" maxlength="30"></label>
     <label>메모 (선택)<textarea class="in" id="fDesc" maxlength="200" rows="2"></textarea></label>
@@ -177,7 +186,7 @@ textarea.in{height:auto;min-height:72px;padding:10px 14px;resize:vertical}
 <dialog id="dOrg">
   <div class="dlg">
     <h2>회사·학교 관리</h2>
-    <p class="hint">회사마다 학교를 넣을 수 있어요. 이름은 고친 뒤 칸을 벗어나면 저장되고, 색 버튼을 누르면 탭 색이 바뀌어요. 회사나 학교를 지우면 그 안의 앱은 '미지정'으로 옮겨져요.</p>
+    <p class="hint">회사마다 학교를 넣을 수 있어요. 이름은 고친 뒤 칸을 벗어나면 저장되고, 색 버튼을 누르면 탭 색이 바뀌어요. 학교마다 주제(예: 주제1~7)를 넣으면 학교 이름 옆에 주제 버튼이 생겨요. 회사·학교·주제를 지우면 그 안의 앱은 '미지정'으로 옮겨져요.</p>
     <div class="list" id="orgList"></div>
     <form class="row" id="fCoAdd" novalidate>
       <input class="in" id="newCo" placeholder="새 회사 이름" maxlength="30" style="flex:1 1 200px" aria-label="새 회사 이름">
@@ -215,14 +224,19 @@ const nextOrder=l=>l.reduce((m,x)=>Math.max(m,x.order||0),0)+1;
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
-let db=null,cats=[],apps=[],cos=[],schs=[],got={},cat='all',q='',editing=null,undo=null;
-let tab='all';try{tab=localStorage.getItem('launcher-tab')||'all'}catch(e){}
+let db=null,cats=[],apps=[],cos=[],schs=[],tops=[],got={},cat='all',q='',editing=null,undo=null;
+let tab='all',selTop={};try{tab=localStorage.getItem('launcher-tab')||'all';selTop=JSON.parse(localStorage.getItem('launcher-topic')||'{}')||{}}catch(e){}
 const catOf=id=>cats.find(c=>c.id===id);
 const coOf=id=>cos.find(c=>c.id===id);
 const schOf=id=>schs.find(s=>s.id===id);
 const appCo=a=>coOf(a.company)?a.company:'';
 const appSch=a=>{const s=schOf(a.school);return s&&s.company===appCo(a)?a.school:''};
 const schoolsOf=co=>schs.filter(s=>s.company===co).sort(byOrder);
+const topOf=id=>tops.find(t=>t.id===id);
+const topicsOf=sc=>tops.filter(t=>t.school===sc).sort((a,b)=>nat(a.name,b.name));
+const appTop=a=>{const t=topOf(a.topic);return t&&t.school===appSch(a)&&t.school?a.topic:''};
+const nat=(x,y)=>String(x||'').localeCompare(String(y||''),'ko',{numeric:true});
+const rank=a=>{const t=appTop(a);return t?topicsOf(appSch(a)).findIndex(x=>x.id===t):1e9};
 
 function status(t){const s=$('status');s.textContent=t||'';s.hidden=!t}
 let tt;function toast(t,u){$('toastT').textContent=t;undo=u||null;$('toastB').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;undo=null},6000)}
@@ -242,14 +256,21 @@ function card(a){
     </span></div>`;
 }
 const grid=l=>`<div class="grid">${l.map(card).join('')}</div>`;
-// one company's apps, split by school; empty schools shown only when nothing is filtered
+// one company's apps, split by school; inside a school, topic buttons pick which apps show
 function bySchool(list,co,showEmpty){
   let h='';
   for(const s of schoolsOf(co)){
     const l=list.filter(a=>appSch(a)===s.id);
     if(!l.length&&!showEmpty)continue;
-    h+=`<div class="sch"><h3>${esc(s.name)}</h3><span>${l.length}개</span></div>`+
-      (l.length?grid(l):`<div class="empty"><p>이 학교에는 아직 앱이 없어요.</p><button class="btn b s" data-act="add" data-co="${esc(co)}" data-sch="${esc(s.id)}">+ 이 학교에 앱 추가</button></div>`);
+    const T=topicsOf(s.id),none=l.filter(a=>!appTop(a)).length;
+    let sel=selTop[s.id]||'all';
+    if(sel!=='all'&&!(sel==='none'&&none)&&!T.some(t=>t.id===sel))sel='all';
+    const shown=sel==='all'?l:l.filter(a=>sel==='none'?!appTop(a):appTop(a)===sel);
+    const pill=(k,n,c)=>`<button class="tp" data-act="topic" data-sch="${esc(s.id)}" data-t="${esc(k)}" aria-pressed="${k===sel}">${esc(n)}<small>${c}</small></button>`;
+    const pills=T.length?[pill('all','전체',l.length),...T.map(t=>pill(t.id,t.name,l.filter(a=>appTop(a)===t.id).length)),...(none?[pill('none','주제 미지정',none)]:[])].join(''):'';
+    const addTop=sel!=='all'&&sel!=='none'?sel:'';
+    h+=`<div class="sch"><h3>${esc(s.name)}</h3><span>${l.length}개</span><div class="tps">${pills}<button class="tp add" data-act="add" data-co="${esc(co)}" data-sch="${esc(s.id)}" data-top="${esc(addTop)}">+ 앱</button></div></div>`+
+      (shown.length?grid(shown):l.length?`<div class="empty"><p>이 주제에는 아직 앱이 없어요.</p></div>`:`<div class="empty"><p>이 학교에는 아직 앱이 없어요.</p><button class="btn b s" data-act="add" data-co="${esc(co)}" data-sch="${esc(s.id)}">+ 이 학교에 앱 추가</button></div>`);
   }
   const rest=list.filter(a=>!appSch(a));
   if(rest.length)h+=(schoolsOf(co).length?`<div class="sch none"><h3>학교 미지정</h3><span>${rest.length}개</span></div>`:'<div style="height:16px"></div>')+grid(rest);
@@ -270,14 +291,14 @@ function render(){
   if(noco&&cos.length)tabs.push(['none','회사 미지정','#7a8199',noco]);
   $('tabs').innerHTML=tabs.map(([k,n,c,cnt])=>`<button class="tab" role="tab" data-t="${esc(k)}" aria-selected="${k===tab}"${c?` style="--tc:${esc(c)}"`:''}>${c?`<i style="background:${esc(c)}"></i>`:''}${esc(n)} <small>${cnt}</small></button>`).join('')+
     `<button class="tab plus" data-act="org">+ 회사</button>`;
-  if(!(got.apps&&got.cats&&got.companies&&got.schools))return;
+  if(!(got.apps&&got.cats&&got.companies&&got.schools&&got.topics))return;
 
   const filtered=apps.filter(a=>(cat==='all'||(cat==='fav'?a.fav:cat==='none'?!catOf(a.cat):a.cat===cat))
     &&(!ql||(a.title+' '+(a.desc||'')).toLowerCase().includes(ql)))
-    .sort((a,b)=>(!!b.fav-!!a.fav)||((b.created||0)-(a.created||0)));
+    .sort((a,b)=>(rank(a)-rank(b))||nat(a.title,b.title));
   const plain=!ql&&cat==='all';
   const V=$('view');
-  if(!apps.length){V.innerHTML=`<div class="empty"><p>아직 등록한 앱이 없어요. 깃허브 페이지 같은 링크를 넣어 시작해 보세요.</p><div class="row" style="justify-content:center"><button class="btn b" data-act="add">+ 첫 앱 추가</button>${mode==='fb'?(localData()?'<button class="btn g" data-act="import">이 브라우저에 있던 목록 가져오기</button>':'')+'<button class="btn g" data-act="seed">기본 목록 넣기</button>':''}</div></div>`;return}
+  if(!apps.length&&!cos.length){V.innerHTML=`<div class="empty"><p>아직 등록한 앱이 없어요. 깃허브 페이지 같은 링크를 넣어 시작해 보세요.</p><div class="row" style="justify-content:center"><button class="btn b" data-act="add">+ 첫 앱 추가</button>${mode==='fb'?(localData()?'<button class="btn g" data-act="import">이 브라우저에 있던 목록 가져오기</button>':'')+'<button class="btn g" data-act="seed">기본 목록 넣기</button>':''}</div></div>`;return}
   let h='';
   if(tab==='all'){
     if(!cos.length){
@@ -324,7 +345,7 @@ function renderOrg(){
   const box=$('orgList');
   if(!cos.length){box.dataset.ids='';box.innerHTML='<p class="hint">아직 회사가 없어요. 아래에서 추가하세요.</p>';return}
   const co=[...cos].sort(byOrder);
-  const ids=co.map(c=>c.id+':'+schoolsOf(c.id).map(s=>s.id).join('.')).join(',');
+  const ids=co.map(c=>c.id+':'+schoolsOf(c.id).map(s=>s.id+'('+topicsOf(s.id).map(t=>t.id).join('.')+')').join('.')).join(',');
   if(box.dataset.ids!==ids){box.dataset.ids=ids;
     box.innerHTML=co.map(c=>`<div class="cblk">
       <div class="crow" data-kind="co" data-id="${esc(c.id)}">
@@ -333,12 +354,18 @@ function renderOrg(){
         <button class="btn r s" data-act="del">삭제</button></div>
       ${schoolsOf(c.id).map(s=>`<div class="srow" data-kind="sch" data-id="${esc(s.id)}">
         <input class="in" data-act="name" maxlength="30" aria-label="학교 이름">
-        <button class="btn r s" data-act="del">삭제</button></div>`).join('')}
+        <button class="btn r s" data-act="del">삭제</button></div>
+        ${topicsOf(s.id).map(t=>`<div class="trow" data-kind="top" data-id="${esc(t.id)}">
+          <input class="in" data-act="name" maxlength="30" aria-label="주제 이름">
+          <button class="btn r s" data-act="del">삭제</button></div>`).join('')}
+        <form class="tadd" data-sch="${esc(s.id)}" novalidate>
+          <input class="in" placeholder="${esc(s.name)} 주제 이름 (예: 주제1)" maxlength="30" aria-label="${esc(s.name)}에 주제 추가">
+          <button class="btn g s" type="submit">주제 추가</button></form>`).join('')}
       <form class="sadd" data-co="${esc(c.id)}" novalidate>
         <input class="in" placeholder="학교 이름" maxlength="30" aria-label="${esc(c.name)}에 학교 추가">
         <button class="btn g s" type="submit">학교 추가</button></form>
     </div>`).join('')}
-  syncInputs(box,cos);syncInputs(box,schs);
+  syncInputs(box,cos);syncInputs(box,schs);syncInputs(box,tops);
 }
 function refresh(){render();if($('dCat').open)renderCats();if($('dOrg').open)renderOrg()}
 
@@ -371,10 +398,10 @@ function start(denied){
   const sub=(name,put)=>db.collection(name).onSnapshot(s=>{
     put(s.docs.map(d=>({id:d.id,...d.data()})));
     if(!s.metadata.fromCache||s.docs.length)got[name]=1;
-    if(got.apps&&got.cats&&got.companies&&got.schools)status('');
+    if(got.apps&&got.cats&&got.companies&&got.schools&&got.topics)status('');
     refresh();
   },e=>{status(e&&/permission/.test(e.code||'')&&denied?denied:'목록을 불러오지 못했어요. 페이지를 새로고침해 주세요.')});
-  return[sub('cats',l=>cats=l.sort(byOrder)),sub('apps',l=>apps=l),sub('companies',l=>cos=l.sort(byOrder)),sub('schools',l=>schs=l)];
+  return[sub('cats',l=>cats=l.sort(byOrder)),sub('apps',l=>apps=l),sub('companies',l=>cos=l.sort(byOrder)),sub('schools',l=>schs=l),sub('topics',l=>tops=l)];
 }
 (async()=>{
   const offClaude=location.protocol!=='https:'||/github\.io$/.test(location.hostname);
@@ -388,7 +415,7 @@ function start(denied){
     });
     $('logout').addEventListener('click',()=>U.signOut(auth));
     U.onAuthStateChanged(auth,u=>{
-      for(const f of unsubs)f();unsubs=[];got={};apps=[];cats=[];cos=[];schs=[];
+      for(const f of unsubs)f();unsubs=[];got={};apps=[];cats=[];cos=[];schs=[];tops=[];
       $('auth').hidden=false;$('login').hidden=!!u;$('logout').hidden=!u;
       $('authT').textContent=u?(u.email||'구글 계정')+'(으)로 로그인됨':'내 구글 계정으로 로그인하면 어느 기기에서나 같은 목록을 보고 고칠 수 있어요.';
       setEnabled(!!u);$('view').innerHTML='';
@@ -409,7 +436,7 @@ function start(denied){
 
 async function importData(st){
   const items=[];
-  for(const c of ['cats','apps','companies','schools'])for(const[id,d]of Object.entries(st[c]||{}))items.push([c,id,d]);
+  for(const c of ['cats','apps','companies','schools','topics'])for(const[id,d]of Object.entries(st[c]||{}))items.push([c,id,d]);
   await db.batchSet(items);
 }
 
@@ -417,6 +444,7 @@ async function mk(col,data){const ref=db.collection(col).doc();await ref.set(dat
 const newCat=name=>mk('cats',{name,color:COLORS[cats.length%COLORS.length],order:nextOrder(cats)});
 const newCo=name=>mk('companies',{name,color:COLORS[(cos.length+1)%COLORS.length],order:nextOrder(cos)});
 const newSch=(name,company)=>mk('schools',{name,company,order:nextOrder(schoolsOf(company))});
+const newTop=(name,school)=>mk('topics',{name,school,order:nextOrder(topicsOf(school))});
 
 /* ---------- app dialog ---------- */
 function fillSch(sel){
@@ -424,26 +452,34 @@ function fillSch(sel){
   $('fSch').innerHTML='<option value="">미지정</option>'+(ok?schoolsOf(co).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(''):'')+(co?'<option value="__new">+ 새 학교…</option>':'');
   $('fSch').disabled=!co;
   $('fSch').value=sel&&schoolsOf(co).some(s=>s.id===sel)?sel:'';
-  $('fNewSchL').hidden=true;
+  $('fNewSchL').hidden=true;fillTop('');
+}
+function fillTop(sel){
+  const sc=$('fSch').value,ok=!!schOf(sc);
+  $('fTop').innerHTML='<option value="">미지정</option>'+(ok?topicsOf(sc).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join(''):'')+(sc?'<option value="__new">+ 새 주제…</option>':'');
+  $('fTop').disabled=!sc;
+  $('fTop').value=sel&&ok&&topicsOf(sc).some(t=>t.id===sel)?sel:'';
+  $('fNewTopL').hidden=true;
 }
 function openApp(id,pre={}){
   if(!db)return;
   editing=id?apps.find(a=>a.id===id):null;
-  const a=editing||{title:'',url:'',desc:'',cat:catOf(cat)?cat:'',company:pre.co||(coOf(tab)?tab:''),school:pre.sch||''};
+  const a=editing||{title:'',url:'',desc:'',cat:catOf(cat)?cat:'',company:pre.co||(coOf(tab)?tab:''),school:pre.sch||'',topic:pre.top||''};
   $('dAppT').textContent=editing?'앱 편집':'앱 추가';
   $('fTitle').value=a.title||'';$('fUrl').value=a.url||'';$('fDesc').value=a.desc||'';
   $('fCo').innerHTML='<option value="">미지정</option>'+[...cos].sort(byOrder).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+'<option value="__new">+ 새 회사…</option>';
   $('fCo').value=editing?appCo(a):(coOf(a.company)?a.company:'');
-  fillSch(editing?appSch(a):a.school);
+  fillSch(editing?appSch(a):a.school);fillTop(editing?appTop(a):a.topic);
   $('fCat').innerHTML='<option value="">미분류</option>'+cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+'<option value="__new">+ 새 카테고리…</option>';
   $('fCat').value=catOf(a.cat)?a.cat:'';
-  for(const k of ['fNewL','fNewCoL','fNewSchL'])$(k).hidden=true;
-  for(const k of ['fNew','fNewCo','fNewSch'])$(k).value='';
+  for(const k of ['fNewL','fNewCoL','fNewSchL','fNewTopL'])$(k).hidden=true;
+  for(const k of ['fNew','fNewCo','fNewSch','fNewTop'])$(k).value='';
   $('fErr').hidden=true;$('fDel').hidden=!editing;$('fDel').classList.remove('sure');$('fDel').textContent='삭제';
   $('dApp').showModal();$('fTitle').focus();
 }
 $('fCo').addEventListener('change',()=>{const n=$('fCo').value==='__new';$('fNewCoL').hidden=!n;fillSch('');if(n)$('fNewCo').focus()});
-$('fSch').addEventListener('change',()=>{const n=$('fSch').value==='__new';$('fNewSchL').hidden=!n;if(n)$('fNewSch').focus()});
+$('fSch').addEventListener('change',()=>{const n=$('fSch').value==='__new';$('fNewSchL').hidden=!n;fillTop('');if(n)$('fNewSch').focus()});
+$('fTop').addEventListener('change',()=>{const n=$('fTop').value==='__new';$('fNewTopL').hidden=!n;if(n)$('fNewTop').focus()});
 $('fCat').addEventListener('change',()=>{$('fNewL').hidden=$('fCat').value!=='__new';if(!$('fNewL').hidden)$('fNew').focus()});
 $('fCancel').addEventListener('click',()=>$('dApp').close());
 $('fApp').addEventListener('submit',async e=>{
@@ -453,16 +489,18 @@ $('fApp').addEventListener('submit',async e=>{
   if(!title)return err('이름을 적어 주세요.');
   if(url&&!/^[a-z]+:\/\//i.test(url))url='https://'+url;
   if(url&&!okUrl(url))return err('https:// 로 시작하는 주소만 넣을 수 있어요.');
-  let c=$('fCat').value,co=$('fCo').value,sc=$('fSch').value;
+  let c=$('fCat').value,co=$('fCo').value,sc=$('fSch').value,tp=$('fTop').value;
   if(c==='__new'&&!$('fNew').value.trim())return err('새 카테고리 이름을 적어 주세요.');
   if(co==='__new'&&!$('fNewCo').value.trim())return err('새 회사 이름을 적어 주세요.');
   if(sc==='__new'&&!$('fNewSch').value.trim())return err('새 학교 이름을 적어 주세요.');
+  if(tp==='__new'&&!$('fNewTop').value.trim())return err('새 주제 이름을 적어 주세요.');
   $('fSave').disabled=true;
   try{
     if(c==='__new')c=await newCat($('fNew').value.trim());
     if(co==='__new')co=await newCo($('fNewCo').value.trim());
     if(sc==='__new')sc=await newSch($('fNewSch').value.trim(),co);
-    const data={title,url,cat:c,desc,company:co,school:co?sc:''};
+    if(tp==='__new')tp=await newTop($('fNewTop').value.trim(),sc);
+    const data={title,url,cat:c,desc,company:co,school:co?sc:'',topic:co&&sc?tp:''};
     if(editing){
       if(Object.keys(data).some(k=>(editing[k]||'')!==data[k]))await db.doc('apps/'+editing.id).update(data);
     }else await db.collection('apps').doc().set({...data,fav:false,created:Date.now()});
@@ -486,12 +524,12 @@ $('fCoAdd').addEventListener('submit',async e=>{
   try{const id=await newCo(n);$('newCo').value='';setTab(id)}catch(x){fail(x)}
 });
 $('orgList').addEventListener('submit',async e=>{
-  const f=e.target.closest('.sadd');if(!f)return;e.preventDefault();
+  const f=e.target.closest('.sadd,.tadd');if(!f)return;e.preventDefault();
   const i=f.querySelector('input'),n=i.value.trim();if(!n)return;
-  try{await newSch(n,f.dataset.co);i.value=''}catch(x){fail(x)}
+  try{if(f.classList.contains('tadd'))await newTop(n,f.dataset.sch);else await newSch(n,f.dataset.co);i.value=''}catch(x){fail(x)}
 });
 async function rename(kind,id,input){
-  const col={cat:'cats',co:'companies',sch:'schools'}[kind],it=(kind==='cat'?cats:kind==='co'?cos:schs).find(x=>x.id===id);
+  const col={cat:'cats',co:'companies',sch:'schools',top:'topics'}[kind],it={cat:cats,co:cos,sch:schs,top:tops}[kind].find(x=>x.id===id);
   if(!it)return;const n=input.value.trim();
   if(!n){input.value=it.name;return}
   if(n!==it.name)try{await db.doc(col+'/'+id).update({name:n})}catch(x){fail(x)}
@@ -512,13 +550,18 @@ async function manageClick(e){
         await db.doc('cats/'+id).delete();toast(`'${c?.name}' 카테고리를 지웠어요`);
       }else if(kind==='co'){
         const c=coOf(id);
-        for(const a of apps.filter(a=>a.company===id))await db.doc('apps/'+a.id).update({company:'',school:''});
-        for(const s of schoolsOf(id))await db.doc('schools/'+s.id).delete();
+        for(const a of apps.filter(a=>a.company===id))await db.doc('apps/'+a.id).update({company:'',school:'',topic:''});
+        for(const s of schoolsOf(id)){for(const t of topicsOf(s.id))await db.doc('topics/'+t.id).delete();await db.doc('schools/'+s.id).delete()}
         await db.doc('companies/'+id).delete();toast(`'${c?.name}' 회사를 지웠어요`);
-      }else{
+      }else if(kind==='sch'){
         const s=schOf(id);
-        for(const a of apps.filter(a=>a.school===id))await db.doc('apps/'+a.id).update({school:''});
+        for(const a of apps.filter(a=>a.school===id))await db.doc('apps/'+a.id).update({school:'',topic:''});
+        for(const t of topicsOf(id))await db.doc('topics/'+t.id).delete();
         await db.doc('schools/'+id).delete();toast(`'${s?.name}' 학교를 지웠어요`);
+      }else{
+        const t=topOf(id);
+        for(const a of apps.filter(a=>a.topic===id))await db.doc('apps/'+a.id).update({topic:''});
+        await db.doc('topics/'+id).delete();toast(`'${t?.name}' 주제를 지웠어요`);
       }
     }catch(x){fail(x)}
   }
@@ -547,7 +590,8 @@ $('tabs').addEventListener('click',e=>{
 });
 $('view').addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
-  if(b.dataset.act==='add')return openApp(null,{co:b.dataset.co,sch:b.dataset.sch});
+  if(b.dataset.act==='add')return openApp(null,{co:b.dataset.co,sch:b.dataset.sch,top:b.dataset.top});
+  if(b.dataset.act==='topic'){selTop[b.dataset.sch]=b.dataset.t;try{localStorage.setItem('launcher-topic',JSON.stringify(selTop))}catch(x){}return render()}
   if(b.dataset.act==='org')return openOrg();
   if(b.dataset.act==='seed'||b.dataset.act==='import'){
     for(const x of $('view').querySelectorAll('button'))x.disabled=true;
