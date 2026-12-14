@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="출동! 로봇 코딩 탐험대">
-<title>출동! 로봇 코딩 탐험대</title>
+<meta name="apple-mobile-web-app-title" content="미션클리어 : 날고 달리고 상상으로 코딩하라!">
+<title>미션클리어 : 날고 달리고 상상으로 코딩하라!</title>
 <meta name="claude:search" content="초등 1·2학년 로봇 자동차(자율주행) 수업을 위한 0~12차시 활동 웹앱입니다. 첫 시간에는 터치, 드래그, 스크롤, QR 코드 같은 태블릿 기본 조작을 연습하고, 차시마다 2시간 수업 흐름표와 퀴즈, 순서 카드, 짝 찾기, 격자 위 로봇 운전 놀이, 색깔 규칙 자율주행 시뮬레이터, 선 따라가기 게임, 피아노, 기록표가 들어 있습니다. 파랑·빨강·노랑 원색과 검정 테이프 도로 그림으로 꾸민 밝고 큰 글씨 화면이며, 읽어 주기 버튼과 별 스티커 보상이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
@@ -182,7 +182,7 @@ th{font-family:"Noto Sans KR";font-weight:900;font-weight:400}
 <body>
 <header class="top band">
   <div class="brand">
-    <h1>출동! 로봇 코딩 탐험대</h1>
+    <h1>미션클리어 : 날고 달리고 상상으로 코딩하라!</h1>
     <div class="tools"><button class="fs" id="fs" type="button"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>전체화면</span></button><div class="stars" title="우리 반이 모은 별"><svg viewBox="0 0 24 24"><path fill="#ffc727" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg><span id="stars">0</span></div></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="차시"></nav>
@@ -2856,7 +2856,7 @@ window.addEventListener('hashchange',hStop);
 async function hDecode(c){if('BarcodeDetector' in window){try{const r=await new BarcodeDetector({formats:['qr_code']}).detect(c);if(r[0])return r[0].rawValue}catch(e){}}
  if(!window.jsQR)return null;const x=c.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,c.width,c.height),r=window.jsQR(d.data,c.width,c.height);return r?r.data:null}
 function huntPrint(){const H=huntHints();const w=window.open('','_blank');if(!w)return false;
- const cards=H.map((h,i)=>{const q=qrcode(0,'M');q.addData('TAMHEOM-'+(i+1));q.make();return `<div class="c"><b>${HSTAMP[i]} 보물 ${i+1}</b>${q.createSvgTag({cellSize:8,margin:2,scalable:true})}<p>출동! 로봇 코딩 탐험대</p><small>숨길 곳: ${h.replace(/</g,'&lt;')}</small></div>`}).join('');
+ const cards=H.map((h,i)=>{const q=qrcode(0,'M');q.addData('TAMHEOM-'+(i+1));q.make();return `<div class="c"><b>${HSTAMP[i]} 보물 ${i+1}</b>${q.createSvgTag({cellSize:8,margin:2,scalable:true})}<p>미션클리어 : 날고 달리고 상상으로 코딩하라!</p><small>숨길 곳: ${h.replace(/</g,'&lt;')}</small></div>`}).join('');
  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>QR 보물찾기 카드</title><style>body{font-family:"Noto Sans KR",sans-serif;margin:10mm}.g{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.c{border:3px dashed #1e7bff;border-radius:6mm;padding:5mm;text-align:center;break-inside:avoid}.c b{font-size:22pt;display:block}.c svg{width:60mm;height:60mm}.c p{font-weight:900;margin:2mm 0}.c small{color:#888}</style></head><body><div class="g">${cards}</div><script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close();return true}
 M.hunt=(el,a,id)=>{let pin='';
  const lockUI=(err)=>{const b=$('[data-lockbox]',el);if(!b)return;b.innerHTML=`<div style="background:#fff;border:3px solid #1d1f24;border-radius:18px;padding:10px;max-width:360px"><div style="font-weight:900;font-size:18px">선생님 비밀번호</div><div style="font-size:30px;letter-spacing:10px;font-weight:900;margin:4px 0">${'●'.repeat(pin.length)}${'○'.repeat(4-pin.length)}</div>${err?`<div style="color:var(--red);font-weight:900">${err}</div>`:''}<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${'1234567890'.split('').map(n=>`<button data-pk="${n}" style="min-height:48px;font-size:22px">${n}</button>`).join('')}<button data-pk="c" class="ghost" style="grid-column:span 2;min-height:44px;font-size:16px">지우기</button><button data-pk="x" class="ghost" style="grid-column:span 3;min-height:44px;font-size:16px">닫기</button></div></div>`};
