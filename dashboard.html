@@ -54,7 +54,7 @@ button,input,select,textarea{font:inherit}
 .lnk::after{content:"";position:absolute;inset:0;border-radius:18px}
 .lnk:focus-visible{outline:none}
 .desc{margin:0;color:var(--mute);font-size:15px}
-.meta{display:flex;flex-wrap:wrap;gap:4px 8px;color:var(--mute);font-size:14px;margin-top:auto}
+.meta span{overflow-wrap:anywhere}.meta{display:flex;flex-wrap:wrap;gap:4px 8px;color:var(--mute);font-size:14px;margin-top:auto}
 .nolink{color:var(--hot);font-weight:500}
 .acts{position:absolute;top:10px;right:10px;display:flex;z-index:1}
 .ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;cursor:pointer;display:grid;place-items:center;color:var(--mute)}
@@ -81,6 +81,7 @@ textarea.in{height:auto;min-height:72px;padding:10px 14px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#121633;color:#fff;border-radius:14px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:10;max-width:calc(100vw - 24px)}
 .toast[hidden]{display:none}
 .toast button{height:40px;border:0;border-radius:10px;background:var(--sun);color:#121633;font-weight:700;padding:0 14px;cursor:pointer}
+@media(max-width:900px){header svg.deco{display:none}}
 @media(prefers-reduced-motion:reduce){.app{transition:none}.app:hover{transform:none}}
 </style>
 </head>
@@ -160,7 +161,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const COLORS=['#ffd23f','#5d7bff','#ff6a3d','#18b6a0','#8a5cf5','#ff5c9a','#2bb0ff','#7a8199'];
 const fg=c=>c==='#ffd23f'?'#121633':'#fff';
 const okUrl=u=>/^https:\/\/[^\s]+\.[^\s]+/i.test(u);
-const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+const host=u=>{try{const x=new URL(u);return (x.hostname.replace(/^www\./,'')+decodeURI(x.pathname)).replace(/\/$/,'')}catch(e){return ''}};
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
@@ -222,13 +223,18 @@ function renderCats(){
   }
 }
 
+const SEED={"v": 2, "cats": {"robot": {"name": "로봇 코딩", "color": "#ffd23f", "order": 1}, "game": {"name": "게임 개발", "color": "#ff5c9a", "order": 2}, "ai": {"name": "AI 수업", "color": "#5d7bff", "order": 3}, "act": {"name": "수업 활동", "color": "#2bb0ff", "order": 4}, "study": {"name": "시험 대비", "color": "#ff6a3d", "order": 5}, "class": {"name": "학급 관리", "color": "#18b6a0", "order": 6}, "etc": {"name": "기타", "color": "#8a5cf5", "order": 7}}, "apps": {"robot-explorer": {"title": "출동! 로봇 코딩 탐험대", "url": "https://oleesudalo.github.io/class/robot_car.html", "cat": "robot", "desc": "", "fav": false, "created": 1797220800000}, "robot-playground": {"title": "로봇 코딩 탐험대 활동 놀이터", "url": "https://oleesudalo.github.io/class/robot-coding/", "cat": "robot", "desc": "", "fav": false, "created": 1797217200000}, "menu78": {"title": "오늘 뭐 먹지? 메뉴 연구소", "url": "https://oleesudalo.github.io/class/menu78/", "cat": "act", "desc": "", "fav": false, "created": 1797134400000}, "menu78-teacher": {"title": "메뉴 연구소 · 선생님", "url": "https://oleesudalo.github.io/class/menu78/teacher.html", "cat": "act", "desc": "", "fav": false, "created": 1797130800000}, "dream": {"title": "드림 메이킹 · 학생", "url": "https://oleesudalo.github.io/class/dream/", "cat": "act", "desc": "", "fav": false, "created": 1796961600000}, "dream-teacher": {"title": "드림 메이킹 · 선생님", "url": "https://oleesudalo.github.io/class/dream/teacher.html", "cat": "act", "desc": "", "fav": false, "created": 1796958000000}, "portfolio": {"title": "Portfolio", "url": "https://oleesudalo.github.io/class/portfolio.html", "cat": "etc", "desc": "", "fav": false, "created": 1796180400000}, "neobot": {"title": "환경 지킴이 네오봇 기획서", "url": "https://oleesudalo.github.io/class/neobot.html", "cat": "robot", "desc": "", "fav": false, "created": 1794970800000}, "hams-ent": {"title": "햄스터봇 x 엔트리 가이드", "url": "https://oleesudalo.github.io/class/hams_ent.html", "cat": "robot", "desc": "", "fav": false, "created": 1794193200000}, "fll": {"title": "FLL READY · BIOGLOW 지역예선", "url": "https://oleesudalo.github.io/class/fll.html", "cat": "robot", "desc": "", "fav": false, "created": 1794106800000}, "escape-lab": {"title": "ESCAPE LAB 방탈출 게임 제작하기", "url": "https://oleesudalo.github.io/class/escape_lab_maker_fixed.html", "cat": "game", "desc": "", "fav": false, "created": 1793502000000}, "set-game": {"title": "SET 게임 훈련소", "url": "https://oleesudalo.github.io/class/set_game.html", "cat": "game", "desc": "", "fav": false, "created": 1793070000000}, "crt-promp": {"title": "청소년 금융 도우미 챗봇 빌더", "url": "https://oleesudalo.github.io/class/crt_promp.html", "cat": "ai", "desc": "", "fav": false, "created": 1792897200000}, "unity-grav": {"title": "유니티 x 안티그래비티 연동 마스터 가이드", "url": "https://oleesudalo.github.io/class/unity_grav.html", "cat": "game", "desc": "", "fav": false, "created": 1792551600000}, "gifted-game": {"title": "Unity 게임 개발반 학생별 구현 가이드", "url": "https://oleesudalo.github.io/class/gifted_game.html", "cat": "game", "desc": "", "fav": false, "created": 1791342000000}, "roulette": {"title": "모던 순서 추첨기", "url": "https://oleesudalo.github.io/class/roulette.html", "cat": "class", "desc": "", "fav": false, "created": 1790046000000}, "sdgs": {"title": "학교 문제 해결 활동지", "url": "https://oleesudalo.github.io/class/sdgs.html", "cat": "act", "desc": "", "fav": false, "created": 1789614000000}, "ox": {"title": "OX 실시간 투표 보드", "url": "https://oleesudalo.github.io/class/ox.html", "cat": "class", "desc": "", "fav": false, "created": 1789272000000}, "m-h-vibe": {"title": "나만의 게임 기획서", "url": "https://oleesudalo.github.io/class/m-h-vibe.html", "cat": "game", "desc": "", "fav": false, "created": 1789268400000}, "final-practice": {"title": "기말고사 연습문제", "url": "", "cat": "study", "desc": "", "fav": false, "created": 1797094854000}, "company-value": {"title": "기업가치 현황판", "url": "", "cat": "etc", "desc": "", "fav": false, "created": 1796968696000}, "survey-code": {"title": "설문 코드 확인", "url": "", "cat": "class", "desc": "", "fav": false, "created": 1796914704000}, "class-accounts": {"title": "학급 계정 조회", "url": "", "cat": "class", "desc": "", "fav": false, "created": 1796907269000}, "ai-cards": {"title": "인공지능일까? 카드 넘기기", "url": "", "cat": "ai", "desc": "", "fav": false, "created": 1796103927000}, "ai-cards-extra": {"title": "인공지능 카드 추가 세트", "url": "", "cat": "ai", "desc": "", "fav": false, "created": 1796098585000}, "ocean-ai": {"title": "바다 지킴이 AI 교안", "url": "", "cat": "ai", "desc": "", "fav": false, "created": 1795492746000}}};
 function localDb(){
-  const K='launcher-data-v1';
-  let st=null;try{st=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
-  if(!st||!st.cats||!st.apps){
-    const A=(title,cat,created)=>({title,url:'',cat,desc:'',fav:false,created});
-    st={cats:{robot:{name:'로봇 코딩',color:'#ffd23f',order:1},ai:{name:'AI 수업',color:'#5d7bff',order:2},study:{name:'시험 대비',color:'#ff6a3d',order:3},class:{name:'학급 관리',color:'#18b6a0',order:4},etc:{name:'기타',color:'#8a5cf5',order:5}},
-      apps:{a1:A('출동! 로봇 코딩 탐험대','robot',9),a2:A('로봇 코딩 탐험대 활동 놀이터','robot',8),a3:A('기말고사 연습문제','study',7),a4:A('기업가치 현황판','etc',6),a5:A('설문 코드 확인','class',5),a6:A('학급 계정 조회','class',4),a7:A('인공지능일까? 카드 넘기기','ai',3),a8:A('인공지능 카드 추가 세트','ai',2),a9:A('바다 지킴이 AI 교안','ai',1)}};
+  const K='launcher-data-v2';
+  let st=null;try{st=JSON.parse(localStorage.getItem(K)||localStorage.getItem('launcher-data-v1')||'null')}catch(e){}
+  if(!st||!st.cats||!st.apps)st=JSON.parse(JSON.stringify(SEED));
+  else if((st.v||1)<SEED.v){
+    // earlier starter list: drop the two link-less robot entries now covered by repo links, add new items
+    for(const k of ['a1','a2'])if(st.apps[k]&&!st.apps[k].url)delete st.apps[k];
+    const have=new Set(Object.values(st.apps).map(a=>a.title));
+    for(const[k,v]of Object.entries(SEED.cats))if(!st.cats[k])st.cats[k]={...v};
+    for(const[k,v]of Object.entries(SEED.apps))if(!st.apps[k]&&!have.has(v.title))st.apps[k]={...v};
+    st.v=SEED.v;
   }
   const subs={cats:[],apps:[]};
   const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
