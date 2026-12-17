@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      ".read": true,
+      "$room": {
+        ".write": true
+      }
+    }
+  }
+}

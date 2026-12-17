@@ -101,7 +101,7 @@
   }
   async function connect(code) {
     const meta = await DB.get(`rooms/${code}/meta`);
-    if (meta && meta.app !== 'menu78') { store.set('mn_room', ''); location.href = (meta.app === 'phone56' ? '../phone56/index.html' : '../index.html') + '?room=' + code; return; } // 다른 차시 방이면 그쪽으로
+    if (meta && meta.app !== 'menu78') { store.set('mn_room', ''); location.href = (meta.app === 'phone56' ? '../phone56/index.html' : meta.app === 'quiz18' ? '../quiz/index.html' : '../index.html') + '?room=' + code; return; } // 다른 차시 방이면 그쪽으로
     if (!meta) { room = ''; store.set('mn_room', ''); return joinScreen('그 번호의 반이 없어요. 다시 확인해 주세요.'); }
     room = code; store.set('mn_room', code);
     history.replaceState(null, '', location.pathname + '?room=' + code);

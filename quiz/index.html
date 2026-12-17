@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터 퀴즈 배틀</title>
+<link rel="stylesheet" href="lib/blackhansans.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 20px 40px; min-height: 100vh; display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .bar .me { margin-left: auto; font-weight: 800; background: rgba(255,255,255,.15); padding: 6px 14px; border-radius: 999px; }
+  .box { background: #fff; color: #1e1b3a; border-radius: 20px; padding: 26px; box-shadow: 0 8px 0 rgba(0,0,0,.25); }
+  .box input { width: 100%; font-size: 1.6rem; padding: 14px; border-radius: 12px; border: 2px solid #c8c2ef; margin: 6px 0 16px; }
+  .box input.code { font-family: 'Black Han Sans', sans-serif; letter-spacing: .3em; text-align: center; font-size: 2.4rem; }
+  .err { color: #e5484d; font-weight: 700; min-height: 1.4em; }
+  .q { font-size: clamp(1.4rem, 2.6vw, 2.1rem); background: #fff; color: #1e1b3a; border-radius: 16px; padding: 16px 20px; text-align: center; line-height: 1.35; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; flex: 1; }
+  .grid .tile { font-size: clamp(1.15rem, 2vw, 1.6rem); min-height: 120px; }
+  .grid .tile:hover { filter: brightness(1.08); }
+  .grid .tile .shape { font-size: 1.6em; }
+  .tbar { height: 12px; background: rgba(255,255,255,.18); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .tbar i { display: block; height: 100%; background: #ffd43b; width: 100%; transition: width .2s linear; }
+  .big { text-align: center; margin: auto 0; }
+  .big .emo { font-size: 6rem; line-height: 1.1; }
+  .big h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 6px 0; }
+  .res-ok { background: #18a565; border-radius: 24px; padding: 34px 20px; }
+  .res-no { background: #e5484d; border-radius: 24px; padding: 34px 20px; }
+  .res-none { background: rgba(255,255,255,.12); border-radius: 24px; padding: 34px 20px; }
+  .pts { font-family: 'Black Han Sans', sans-serif; font-size: 3rem; background: rgba(0,0,0,.2); display: inline-block; padding: 4px 22px; border-radius: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted center" style="margin-top:40vh">불러오는 중…</p></div>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { DB, esc, clientId } = window.PD;
+  const app = document.getElementById('app');
+  const $ = (id) => document.getElementById(id);
+  const SHAPES = ['▲', '◆', '●', '■'];
+  const store = { get: (k) => { try { return (DB.mode === 'demo' ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { (DB.mode === 'demo' ? sessionStorage : localStorage).setItem(k, v); } catch (e) { /* */ } } };
+  let cid = '';
+  let room = '';
+  let data = null;
+  let unsub = null;
+  let lastSig = '';
+  let picked = {}; // 문제 번호 → 고른 보기 (화면 바로 반영용)
+
+  function joinScreen(msg, keepName) {
+    if (unsub) { unsub(); unsub = null; }
+    const qs = new URLSearchParams(location.search).get('room') || '';
+    app.innerHTML = `<div class="bar"><span class="title-font" style="font-size:1.4rem">⚡ 데이터 퀴즈 배틀</span></div>
+      <div class="box" style="max-width:520px;margin:6vh auto 0;width:100%">
+        <h2 class="title-font" style="margin:0 0 12px;font-size:2rem">입장하기</h2>
+        <label>방 번호 (TV의 큰 숫자 4자리)</label>
+        <input id="code" class="code" inputmode="numeric" maxlength="4" value="${esc(qs || store.get('quiz18_room') || '')}" autocomplete="off">
+        <label>닉네임 (진짜 이름 말고 별명!)</label>
+        <input id="nick" maxlength="10" value="${esc(keepName || store.get('quiz18_nick') || '')}" autocomplete="off">
+        <div class="err" id="err">${esc(msg || '')}</div>
+        <button class="btn go big" id="go" style="width:100%">입장 ▶</button>
+      </div>`;
+    const go = () => join($('code').value.trim(), $('nick').value.trim());
+    $('go').onclick = go;
+    app.querySelectorAll('input').forEach((el) => { el.onkeydown = (e) => { if (e.key === 'Enter') go(); }; });
+    ($('code').value ? $('nick') : $('code')).focus();
+  }
+
+  async function join(code, nick) {
+    const err = (m) => { $('err').textContent = m; };
+    if (!/^\d{4}$/.test(code)) return err('방 번호 4자리를 넣어 주세요.');
+    if (!nick) return err('닉네임을 적어 주세요.');
+    if (nick.length > 10) return err('닉네임은 10글자까지예요.');
+    const meta = await DB.get(`rooms/${code}/meta`);
+    if (!meta) return err('그 번호의 방이 없어요. TV 숫자를 다시 확인해 주세요.');
+    if (meta.app !== 'quiz18') { location.href = (meta.app === 'menu78' || meta.app === 'phone56' ? '../' + meta.app + '/index.html' : '../index.html') + '?room=' + code; return; } // 다른 수업 웹앱의 방이면 그쪽으로
+    const players = (await DB.get(`rooms/${code}/players`)) || {};
+    const taken = Object.entries(players).some(([id, p]) => id !== cid && p && String(p.name).trim() === nick);
+    if (taken) return err('이미 있는 닉네임이에요. 다른 별명으로!');
+    await DB.set(`rooms/${code}/players/${cid}`, { name: nick, t: Date.now() });
+    store.set('quiz18_room', code); store.set('quiz18_nick', nick);
+    enter(code);
+  }
+
+  function enter(code) {
+    room = code; lastSig = '';
+    if (unsub) unsub();
+    let seen = false;
+    unsub = DB.on(`rooms/${code}`, (v) => {
+      if (!v || !v.meta) { store.set('quiz18_room', ''); return joinScreen('방이 사라졌어요. 선생님께 번호를 다시 받아 주세요.'); }
+      const me = (v.players || {})[cid];
+      if (!me) {
+        if (seen) { store.set('quiz18_room', ''); return joinScreen('선생님이 닉네임을 다시 정해 달래요.'); }
+        return; // 방금 들어온 직후 잠깐 없을 수 있어요
+      }
+      seen = true; data = v; render();
+    });
+  }
+
+  function myTotal(upto) {
+    let t = 0; const res = data.res || {};
+    for (let i = 0; i <= upto; i++) t += Number((res[i] || {})[cid]) || 0;
+    return t;
+  }
+  function myRank(upto) {
+    const res = data.res || {}; const tot = {};
+    Object.keys(data.players || {}).forEach((id) => { tot[id] = 0; });
+    for (let i = 0; i <= upto; i++) for (const [id, p] of Object.entries(res[i] || {})) if (id in tot) tot[id] += Number(p) || 0;
+    const mine = tot[cid] || 0;
+    return { rank: 1 + Object.values(tot).filter((x) => x > mine).length, of: Object.keys(tot).length, total: mine };
+  }
+  function streak(upto) {
+    let s = 0; const res = data.res || {};
+    for (let i = upto; i >= 0; i--) { if (res[i] && Number(res[i][cid]) > 0) s++; else break; }
+    return s;
+  }
+
+  function header() {
+    const st = data.st || {}; const me = (data.players || {})[cid] || {};
+    const prog = st.phase && st.phase !== 'lobby' && st.phase !== 'end' ? `<span class="modebadge">${(st.qi || 0) + 1} / ${st.n || '?'}</span>` : '';
+    return `<div class="bar"><span class="title-font" style="font-size:1.3rem">⚡ 데이터 퀴즈 배틀</span>${prog}<span class="me">${esc(me.name)} · ${myTotal(st.phase === 'question' || st.phase === 'ready' ? (st.qi || 0) - 1 : (st.qi ?? -1)).toLocaleString()}점</span></div>`;
+  }
+
+  function render() {
+    const st = data.st || { phase: 'lobby' };
+    if (st.phase === 'ready' || st.phase === 'lobby') { if (st.phase === 'lobby') picked = {}; else delete picked[st.qi]; }
+    const myAns = ((data.ans || {})[st.qi] || {})[cid];
+    const sig = JSON.stringify([st, data.pub, myAns, picked[st.qi], (data.players || {})[cid], st.phase === 'reveal' || st.phase === 'board' || st.phase === 'end' ? data.res : 0]);
+    if (sig === lastSig) return;
+    lastSig = sig;
+    const v = { lobby: vLobby, ready: vReady, question: vQuestion, reveal: vResult, board: vBoard, end: vEnd }[st.phase] || vLobby;
+    app.innerHTML = header() + v(st, myAns);
+    bind(st, myAns);
+  }
+
+  function vLobby() {
+    return `<div class="big"><div class="emo">🙌</div><h1 class="title-font">입장 완료!</h1>
+      <p style="font-size:1.4rem">TV에 내 닉네임이 보이나요?<br>선생님이 시작하면 문제가 나와요.</p>
+      <p class="muted">빨리 맞힐수록 점수가 높아요 · ⚡ 표시 문제는 점수 2배!</p></div>`;
+  }
+  function vReady(st) {
+    const q = data.pub || {};
+    return `<div class="big"><div style="font-size:1.4rem">${(st.qi || 0) + 1}번 문제 ${q.double ? '<span class="badge2x">⚡ 점수 2배!</span>' : ''}</div>
+      <div class="q title-font pop" style="margin:18px 0">${esc(q.text || '')}</div>
+      <h1 class="title-font">준비…</h1><p class="muted">⏱ ${q.time || ''}초 · 곧 보기가 나와요</p></div>`;
+  }
+  function vQuestion(st, myAns) {
+    const q = data.pub || {};
+    const mine = myAns ? myAns.c : picked[st.qi];
+    if (mine != null) {
+      return `<div class="big"><div class="tile opt${mine} pop" style="display:inline-flex;font-size:1.6rem;justify-content:center;min-width:280px">
+        <span class="shape">${SHAPES[mine]}</span>${esc((q.options || [])[mine] || '')}</div>
+        <h1 class="title-font" style="margin-top:22px">제출 완료!</h1><p style="font-size:1.3rem">정답은 TV에서 곧 공개돼요 🤞</p></div>`;
+    }
+    return `${q.double ? '<div class="center" style="margin-bottom:8px"><span class="badge2x">⚡ 점수 2배!</span></div>' : ''}<div class="q title-font">${esc(q.text || '')}</div>
+      <div class="tbar"><i id="tb"></i></div>
+      <div class="grid">${(q.options || []).map((o, i) => `<button class="tile opt${i}" data-c="${i}"><span class="shape">${SHAPES[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+      <p class="muted center" style="margin-top:12px">키보드 1·2·3·4로도 고를 수 있어요</p>`;
+  }
+  function vResult(st, myAns) {
+    const q = data.pub || {};
+    const pts = Number(((data.res || {})[st.qi] || {})[cid]) || 0;
+    const r = myRank(st.qi);
+    const s = streak(st.qi);
+    const right = `<div style="margin-top:14px;font-size:1.15rem">정답: <b>${SHAPES[st.correct] || ''} ${esc((q.options || [])[st.correct] || '')}</b></div>`;
+    if (!myAns) return `<div class="big res-none pop"><div class="emo">⏰</div><h1 class="title-font">시간 초과!</h1>${right}<p>지금 ${r.rank}등 / ${r.of}명</p></div>`;
+    if (pts > 0) return `<div class="big res-ok pop"><div class="emo">🎉</div><h1 class="title-font">정답!</h1>
+      <div class="pts">+${pts.toLocaleString()}${q.double ? ' <small style="font-size:1.4rem">(2배!)</small>' : ''}</div>
+      ${s >= 2 ? `<p style="font-size:1.3rem;margin:12px 0 0">🔥 ${s}연속 정답!</p>` : ''}
+      <p style="font-size:1.3rem">지금 <b>${r.rank}등</b> / ${r.of}명 · 총 ${r.total.toLocaleString()}점</p></div>`;
+    return `<div class="big res-no pop"><div class="emo">😵</div><h1 class="title-font">아쉬워요!</h1>${right}
+      <p style="font-size:1.3rem">지금 <b>${r.rank}등</b> / ${r.of}명 · 다음 문제에서 역전!</p></div>`;
+  }
+  function vBoard(st) {
+    const r = myRank(st.qi);
+    return `<div class="big"><div class="emo">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : '📊'}</div>
+      <h1 class="title-font">지금 ${r.rank}등!</h1><p style="font-size:1.4rem">총 ${r.total.toLocaleString()}점 · TV에서 순위를 확인해요</p></div>`;
+  }
+  function vEnd(st) {
+    const upto = st.qi ?? -1; const r = myRank(upto);
+    let ok = 0; for (let i = 0; i <= upto; i++) if (Number(((data.res || {})[i] || {})[cid]) > 0) ok++;
+    return `<div class="big"><div class="emo">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : '🏁'}</div>
+      <h1 class="title-font">최종 ${r.rank}등!</h1>
+      <p style="font-size:1.5rem">${r.total.toLocaleString()}점 · ${upto + 1}문제 중 ${ok}개 정답</p>
+      <p class="muted">수고했어요! 데이터와 조금 더 가까워졌나요? 😊</p></div>`;
+  }
+
+  async function answer(c) {
+    const st = data.st || {}; if (st.phase !== 'question' || picked[st.qi] != null) return;
+    const ms = Math.max(0, DB.now() - (st.startAt || DB.now()));
+    picked[st.qi] = c;
+    render();
+    const path = `rooms/${room}/ans/${st.qi}/${cid}`;
+    if (await DB.get(path)) return; // 이미 냈어요
+    await DB.set(path, { c, ms });
+  }
+  function bind(st) {
+    app.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => answer(Number(b.dataset.c)); });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (!data || !data.st || data.st.phase !== 'question') return;
+    const k = Number(e.key); if (k >= 1 && k <= ((data.pub || {}).options || []).length) answer(k - 1);
+  });
+  // 남은 시간 막대
+  setInterval(() => {
+    const tb = $('tb'); const st = data && data.st; if (!tb || !st || !st.startAt) return;
+    const T = ((data.pub || {}).time || 20) * 1000;
+    tb.style.width = Math.max(0, 100 * (1 - (DB.now() - st.startAt) / T)) + '%';
+  }, 200);
+
+  DB.init().then(() => {
+    cid = clientId();
+    const qs = new URLSearchParams(location.search).get('room');
+    const saved = store.get('quiz18_room');
+    if (saved && (!qs || qs === saved)) {
+      DB.get(`rooms/${saved}/players/${cid}`).then((p) => (p ? enter(saved) : joinScreen()));
+    } else joinScreen();
+  });
+})();
+</script>
+</body>
+</html>

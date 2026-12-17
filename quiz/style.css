@@ -1,0 +1,48 @@
+/* 데이터 퀴즈 배틀 - 공통 스타일 */
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  color: #fff;
+  background-color: #1b1446;
+  background-image: radial-gradient(1200px 700px at 15% -10%, #3b2bb0 0%, transparent 60%),
+                    radial-gradient(900px 600px at 110% 110%, #0e7490 0%, transparent 55%);
+  background-attachment: fixed;
+}
+button { font: inherit; cursor: pointer; }
+input, select, textarea { font: inherit; }
+.title-font { font-family: 'Black Han Sans', 'Malgun Gothic', sans-serif; font-weight: 400; letter-spacing: .01em; }
+.muted { color: #c9c3f2; }
+.center { text-align: center; }
+.btn { border: 0; border-radius: 14px; padding: 12px 22px; font-weight: 800; font-size: 1.05rem; background: #fff; color: #23185e;
+  box-shadow: 0 5px 0 rgba(0,0,0,.28); transition: transform .06s; }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.28); }
+.btn.big { font-size: 1.4rem; padding: 16px 34px; }
+.btn.go { background: #22c55e; color: #fff; }
+.btn.ghost { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
+.btn.warn { background: #ef4444; color: #fff; }
+.btn:disabled { opacity: .45; cursor: default; }
+.card { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 18px; padding: 18px; }
+.panel { background: #fff; color: #1e1b3a; border-radius: 18px; padding: 18px; }
+
+/* 보기 색 (4가지) */
+.opt0 { --c: #e5484d; --d: #b4272c; }
+.opt1 { --c: #1d8fe1; --d: #1268a8; }
+.opt2 { --c: #e8a317; --d: #b07a08; }
+.opt3 { --c: #18a565; --d: #0f7a49; }
+.shape { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; font-size: 1.1em; flex: none; }
+
+.tile { background: var(--c); color: #fff; border-radius: 16px; box-shadow: 0 6px 0 var(--d); display: flex; align-items: center; gap: 14px;
+  padding: 18px 20px; font-weight: 800; text-align: left; border: 0; min-height: 86px; }
+.tile.dim { opacity: .28; }
+.tile.right { outline: 6px solid #fff; }
+
+.badge2x { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 1rem; display: inline-block; background: linear-gradient(135deg, #ffd43b, #ff922b); color: #3b1d00; font-weight: 900; border-radius: 999px;
+  padding: 4px 14px; box-shadow: 0 3px 0 #b35c00; animation: pulse 1s infinite alternate; }
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes pop { 0% { transform: scale(.85); } 70% { transform: scale(1.05); } 100% { transform: scale(1); } }
+.pop { animation: pop .35s ease-out; }
+
+.db-error { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #ef4444; color: #fff; padding: 12px 18px;
+  border-radius: 12px; font-weight: 700; z-index: 99; max-width: 92vw; cursor: pointer; }
+.modebadge { font-size: .85rem; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.15); }

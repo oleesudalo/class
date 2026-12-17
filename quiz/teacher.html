@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터 퀴즈 배틀 · 선생님</title>
+<link rel="stylesheet" href="lib/blackhansans.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overflow-x: hidden; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: rgba(0,0,0,.25); flex-wrap: wrap; }
+  .top .logo { font-size: 1.35rem; margin-right: auto; }
+  .roomcode { font-family: 'Black Han Sans', sans-serif; font-size: 1.5rem; letter-spacing: .14em; background: #fff; color: #23185e; border-radius: 10px; padding: 2px 12px; cursor: pointer; }
+  .main { padding: 22px 28px 40px; max-width: 1500px; margin: 0 auto; }
+  .stage { min-height: calc(100vh - 70px); display: flex; flex-direction: column; }
+  .stage.rv .qtext { font-size: clamp(1.4rem, 2.4vw, 2.2rem); padding: 14px 24px; margin-bottom: 4px; }
+  .qtext { font-size: clamp(1.8rem, 3.3vw, 3.1rem); line-height: 1.3; text-align: center; background: #fff; color: #1e1b3a; border-radius: 18px; padding: 22px 28px; margin: 6px 0 22px; box-shadow: 0 8px 0 rgba(0,0,0,.25); }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid4 .tile { font-size: clamp(1.25rem, 2.1vw, 2rem); min-height: 120px; }
+  .grid4 .tile .shape { font-size: 1.5em; }
+  .grid4 .tile .cnt { margin-left: auto; font-size: 1.1em; background: rgba(0,0,0,.22); border-radius: 12px; padding: 2px 14px; }
+  .midrow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 18px; }
+  .timer { width: 130px; height: 130px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3.4rem; background: #fff; color: #23185e; font-family: 'Black Han Sans'; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .timer.hurry { background: #ef4444; color: #fff; animation: pulse .5s infinite alternate; }
+  .bigstat { text-align: center; font-size: 1.2rem; }
+  .bigstat b { display: block; font-family: 'Black Han Sans'; font-size: 3.2rem; }
+  .players { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; }
+  .chip { background: #fff; color: #23185e; font-weight: 800; border-radius: 999px; padding: 8px 18px; font-size: 1.25rem; border: 0; }
+  .chip:hover { background: #ffd2d2; text-decoration: line-through; }
+  .join { display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center; }
+  .join .qr { background: #fff; padding: 14px; border-radius: 16px; line-height: 0; }
+  .join .code { font-family: 'Black Han Sans'; font-size: clamp(4rem, 10vw, 8.5rem); letter-spacing: .12em; line-height: 1; }
+  .url { font-size: 1.35rem; font-weight: 800; word-break: break-all; background: rgba(0,0,0,.25); padding: 8px 14px; border-radius: 10px; display: inline-block; }
+  .board { max-width: 900px; margin: 0 auto; width: 100%; }
+  .brow { display: flex; align-items: center; gap: 16px; background: #fff; color: #1e1b3a; border-radius: 14px; padding: 14px 20px; margin-bottom: 12px; font-size: 1.6rem; font-weight: 800; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .brow .rk { font-family: 'Black Han Sans'; width: 48px; font-size: 1.9rem; color: #5b4bd6; }
+  .brow .nm { flex: 1; }
+  .brow .plus { font-size: 1.05rem; color: #18a565; }
+  .brow .mv { font-size: 1rem; width: 52px; text-align: center; }
+  .dist { display: flex; align-items: flex-end; justify-content: center; gap: 26px; height: 150px; margin: 34px 0 10px; }
+  .grid4.small .tile { min-height: 64px; padding: 10px 18px; font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
+  .grid4.small { gap: 12px; }
+  .dist .bar { width: 110px; border-radius: 12px 12px 0 0; background: var(--c); position: relative; min-height: 8px; transition: height .5s; }
+  .dist .bar span { position: absolute; top: -40px; left: 0; right: 0; text-align: center; font-family: 'Black Han Sans'; font-size: 2rem; }
+  .dist .lab { text-align: center; margin-top: 4px; font-size: 1.3rem; }
+  .explain { background: rgba(0,0,0,.28); border-radius: 14px; padding: 12px 20px; font-size: 1.35rem; margin-top: 14px; text-align: center; line-height: 1.45; }
+  .actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: auto; padding-top: 22px; align-items: center; }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 22px; margin: 14px 0 20px; }
+  .pod { width: 230px; text-align: center; }
+  .pod .nm { font-size: 1.8rem; font-weight: 900; margin-bottom: 8px; word-break: break-all; }
+  .pod .pt { font-size: 1.2rem; margin-bottom: 8px; }
+  .pod .blk { border-radius: 16px 16px 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 14px; font-family: 'Black Han Sans'; font-size: 4rem; color: #fff; box-shadow: inset 0 -8px 0 rgba(0,0,0,.18); }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .overlay { position: fixed; inset: 0; background: rgba(10,6,40,.85); z-index: 50; display: flex; align-items: center; justify-content: center; }
+  .overlay .panel { max-width: 1100px; width: 96vw; max-height: 92vh; overflow: auto; }
+  .qed { border: 2px solid #e4e0ff; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  .qed textarea { width: 100%; border: 1px solid #c8c2ef; border-radius: 8px; padding: 8px; font-size: 1.05rem; resize: vertical; }
+  .qed .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 8px 0; }
+  .qed .ops label { display: flex; align-items: center; gap: 6px; }
+  .qed .ops input[type=text] { flex: 1; border: 1px solid #c8c2ef; border-radius: 8px; padding: 6px 8px; }
+  .qed .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .qed .row input[type=text] { flex: 1; min-width: 240px; border: 1px solid #c8c2ef; border-radius: 8px; padding: 6px 8px; }
+  .qed .num { font-family: 'Black Han Sans'; color: #5b4bd6; font-size: 1.3rem; }
+  .sbtn { border: 1px solid #c8c2ef; background: #f4f2ff; border-radius: 8px; padding: 4px 10px; color: #23185e; }
+  .qlist { margin-top: 14px; font-size: 1.05rem; columns: 2; column-gap: 28px; }
+  .qlist div { break-inside: avoid; padding: 3px 0; }
+  .ok { color: #22c55e; } .no { color: #ff6b6b; }
+  table.rate { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  table.rate td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,.15); }
+</style>
+</head>
+<body>
+<div id="app"><p class="center muted" style="margin-top:40vh">불러오는 중…</p></div>
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { DB, esc, list, joinUrl } = window.PD;
+  const app = document.getElementById('app');
+  const $ = (id) => document.getElementById(id);
+  const SHAPES = ['▲', '◆', '●', '■'];
+  const TIMES = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
+
+  let room = '';
+  let data = {};
+  let unsub = null;
+  let busy = false; // 마감 계산 중복 방지
+  let lastSig = '';
+
+  /* ---------------- 문제 은행 (이 컴퓨터에 저장) ---------------- */
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+  function getBank() {
+    try { const b = JSON.parse(store.get('quiz18_bank') || 'null'); if (b && Array.isArray(b.questions) && b.questions.length) return b; } catch (e) { /* */ }
+    return clone(window.DEFAULT_QUIZ);
+  }
+  function setBank(b) { store.set('quiz18_bank', JSON.stringify(b)); }
+  function quiz() { return (data && data.quiz && data.quiz.questions) ? data.quiz : getBank(); }
+  function Q(i) { return quiz().questions[i]; }
+
+  /* ---------------- 소리 ---------------- */
+  let soundOn = store.get('quiz18_sound') !== 'off';
+  let actx = null;
+  function beep(freq, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(); const g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq; g.gain.value = vol || 0.12;
+      o.connect(g); g.connect(actx.destination);
+      const t = actx.currentTime; g.gain.setValueAtTime(vol || 0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.start(t); o.stop(t + dur);
+    } catch (e) { /* */ }
+  }
+  function chime() { [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, .25, 'triangle', .15), i * 110)); }
+  function fanfare() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .3, 'square', .07), i * 150)); }
+
+  /* ---------------- 점수 계산 ---------------- */
+  // 정답이면 빨리 맞힐수록 최대 1000점(제한 시간 끝에 맞히면 500점), 2배 문제는 ×2
+  function points(q, a) {
+    if (!a || Number(a.c) !== Number(q.answer)) return 0;
+    const T = (Number(q.time) || 20) * 1000;
+    const ms = Math.min(Math.max(Number(a.ms) || 0, 0), T);
+    return Math.round(1000 * (1 - (ms / T) / 2)) * (q.double ? 2 : 1);
+  }
+  function totals(upto) { // upto: 이 문제 번호까지 (포함)
+    const t = {}; const res = data.res || {};
+    for (let i = 0; i <= upto; i++) {
+      const r = res[i] || {};
+      for (const [cid, p] of Object.entries(r)) { if (cid === '_') continue; t[cid] = (t[cid] || 0) + (Number(p) || 0); }
+    }
+    return t;
+  }
+  function ranking(upto) {
+    const t = totals(upto); const pl = data.players || {};
+    return Object.keys(pl).map((cid) => ({ cid, name: pl[cid].name, score: t[cid] || 0 }))
+      .sort((a, b) => b.score - a.score || (a.name < b.name ? -1 : 1));
+  }
+  function correctCount(cid, upto) {
+    let n = 0; const res = data.res || {};
+    for (let i = 0; i <= upto; i++) if (res[i] && Number(res[i][cid]) > 0) n++;
+    return n;
+  }
+
+  /* ---------------- 방 고르기 ---------------- */
+  async function roomPicker() {
+    if (unsub) { unsub(); unsub = null; }
+    const all = (await DB.get('rooms')) || {};
+    const mine = Object.entries(all).filter(([, r]) => r && r.meta && r.meta.app === 'quiz18')
+      .sort((a, b) => (b[1].meta.created || 0) - (a[1].meta.created || 0));
+    app.innerHTML = `
+      <div class="top"><span class="logo title-font">⚡ 데이터 퀴즈 배틀</span>${modeBadge()}</div>
+      <div class="main">
+        <h1 class="title-font" style="font-size:2.6rem;margin:10px 0 4px">퀴즈 방 만들기</h1>
+        <p class="muted" style="margin-top:0">반마다 방을 하나씩 만들어요. 학생은 노트북에서 방 번호 4자리로 들어와요.</p>
+        <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <input id="rname" placeholder="예: 3학년 2반" style="flex:1;min-width:220px;padding:12px 14px;border-radius:12px;border:0;font-size:1.15rem">
+          <button class="btn go big" id="mk">＋ 새 방 만들기</button>
+          <button class="btn ghost" id="edit">✏️ 문제 편집 (${getBank().questions.length}문제)</button>
+        </div>
+        ${mine.length ? `<h2 style="margin-top:28px">만들어 둔 방</h2>
+        <div class="rooms">${mine.map(([code, r]) => `<button class="card" data-room="${code}" style="text-align:left;color:#fff">
+          <div class="title-font" style="font-size:2.2rem;letter-spacing:.12em">${code}</div>
+          <div style="font-weight:800;font-size:1.1rem">${esc(r.meta.name || '')}</div>
+          <div class="muted" style="font-size:.9rem">학생 ${Object.keys(r.players || {}).length}명 · ${stLabel(r.st)}</div></button>`).join('')}</div>
+        <p style="margin-top:20px"><button class="btn ghost" id="wipe">🗑️ 퀴즈 방 모두 지우기</button> <span class="muted" style="font-size:.9rem">다른 수업 웹앱의 방은 지우지 않아요.</span></p>` : ''}
+        ${DB.error ? `<p class="card" style="margin-top:20px">⚠️ 실시간 연결 실패 → 체험 모드예요: ${esc(DB.error)}</p>` : ''}
+      </div>`;
+    $('mk').onclick = async () => {
+      const name = $('rname').value.trim() || '우리반';
+      let code = '';
+      for (let i = 0; i < 40; i++) { code = String(1000 + Math.floor(Math.random() * 9000)); if (!all[code]) break; }
+      await DB.set(`rooms/${code}`, { meta: { name, app: 'quiz18', created: Date.now() }, quiz: getBank(), st: { phase: 'lobby', t: Date.now() } });
+      openRoom(code);
+    };
+    $('edit').onclick = () => editor();
+    app.querySelectorAll('[data-room]').forEach((b) => { b.onclick = () => openRoom(b.dataset.room); });
+    if ($('wipe')) $('wipe').onclick = () => confirmBox('퀴즈 방을 모두 지울까요? 되돌릴 수 없어요.', async () => {
+      const upd = {}; mine.forEach(([code]) => { upd[code] = null; }); await DB.update('rooms', upd); roomPicker();
+    });
+  }
+  function stLabel(st) {
+    const p = (st || {}).phase;
+    if (!p || p === 'lobby') return '대기 중';
+    if (p === 'end') return '끝난 게임';
+    return `${(st.qi || 0) + 1}번 문제 진행 중`;
+  }
+  function modeBadge() { return `<span class="modebadge">${DB.mode === 'firebase' ? '🟢 실시간' : '🔴 체험 모드(이 컴퓨터만)'}</span>`; }
+
+  function openRoom(code) {
+    room = code; store.set('quiz18_t_room', code);
+    if (unsub) unsub();
+    unsub = DB.on(`rooms/${code}`, (v) => {
+      if (!v || !v.meta) { room = ''; store.set('quiz18_t_room', ''); roomPicker(); return; }
+      data = v; render();
+    });
+  }
+  const P = (p) => `rooms/${room}/${p}`;
+
+  /* ---------------- 화면 그리기 ---------------- */
+  function render() {
+    const st = data.st || { phase: 'lobby' };
+    // 같은 화면이면 다시 그리지 않고 숫자만 갱신 (깜빡임 방지)
+    const nAns = Object.keys(((data.ans || {})[st.qi]) || {}).length;
+    const sig = JSON.stringify([st, Object.keys(data.players || {}).length, data.meta.name, st.phase === 'lobby' || st.phase === 'end' ? data.players : 0, st.phase === 'lobby' ? data.quiz : 0, st.phase === 'reveal' || st.phase === 'board' || st.phase === 'end' ? data.res : 0]);
+    if (sig === lastSig) { const el = $('nans'); if (el) el.textContent = nAns; return; }
+    lastSig = sig;
+    const views = { lobby: vLobby, ready: vReady, question: vQuestion, reveal: vReveal, board: vBoard, end: vEnd };
+    (views[st.phase] || vLobby)(st);
+  }
+  function topBar() {
+    const st = data.st || {};
+    const n = quiz().questions.length;
+    const prog = (st.phase && st.phase !== 'lobby' && st.phase !== 'end') ? `<span class="modebadge">${(st.qi || 0) + 1} / ${n}</span>` : '';
+    return `<div class="top"><span class="logo title-font">⚡ 데이터 퀴즈 배틀 <small class="muted" style="font-family:inherit;font-size:.9rem">${esc(data.meta.name || '')}</small></span>
+      ${prog}<span class="roomcode" id="rcode" title="눌러서 QR 크게">${esc(room)}</span>
+      <span class="modebadge">👥 ${Object.keys(data.players || {}).length}</span>${modeBadge()}
+      <button class="btn ghost" id="snd" title="소리">${soundOn ? '🔊' : '🔇'}</button>
+      <button class="btn ghost" id="out">방 목록</button></div>`;
+  }
+  function bindTop() {
+    $('rcode').onclick = showQR;
+    $('snd').onclick = () => { soundOn = !soundOn; store.set('quiz18_sound', soundOn ? 'on' : 'off'); $('snd').textContent = soundOn ? '🔊' : '🔇'; if (soundOn) beep(660, .15); };
+    $('out').onclick = () => { if (unsub) unsub(); unsub = null; room = ''; store.set('quiz18_t_room', ''); lastSig = ''; roomPicker(); };
+  }
+  function qrSvg(text, cell) {
+    if (typeof qrcode !== 'function') return '<div style="padding:20px;color:#333">QR을 못 불러왔어요 (lib 폴더 확인)</div>';
+    const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: cell || 6, margin: 0 });
+  }
+  function showQR() {
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = `<div class="panel center"><div class="title-font" style="font-size:5rem;letter-spacing:.15em">${esc(room)}</div>
+      <div style="margin:14px 0">${qrSvg(joinUrl(room), 10)}</div><div style="font-size:1.3rem;font-weight:800;word-break:break-all">${esc(joinUrl(room))}</div>
+      <p class="muted" style="color:#666">아무 곳이나 누르면 닫혀요</p></div>`;
+    o.onclick = () => o.remove(); document.body.appendChild(o);
+  }
+
+  function vLobby() {
+    const qz = quiz(); const pl = list(data.players);
+    const nd = qz.questions.filter((q) => q.double).length;
+    const url = joinUrl(room).replace(/\?room=.*/, '');
+    app.innerHTML = topBar() + `<div class="main stage">
+      <div class="join">
+        <div class="qr">${qrSvg(joinUrl(room), 7)}</div>
+        <div>
+          <div style="font-size:1.5rem;font-weight:800">① 노트북 주소창에 입력</div>
+          <div class="url" style="margin:6px 0 14px">${esc(url)}</div>
+          <div style="font-size:1.5rem;font-weight:800">② 방 번호</div>
+          <div class="code">${esc(room)}</div>
+          <div style="font-size:1.5rem;font-weight:800;margin-top:6px">③ 닉네임 정하기 <span class="muted" style="font-weight:400">(진짜 이름 말고 별명!)</span></div>
+        </div>
+      </div>
+      <div class="center" style="margin-top:24px"><span class="title-font" style="font-size:2.4rem"><span id="nplayers">${pl.length}</span>명 입장</span>
+        <span class="muted" style="margin-left:10px">이름을 누르면 내보낼 수 있어요</span></div>
+      <div class="players">${pl.map((p) => `<button class="chip pop" data-kick="${esc(p.id)}">${esc(p.name)}</button>`).join('') || '<span class="muted" style="font-size:1.3rem">학생을 기다리는 중…</span>'}</div>
+      <div class="actions">
+        <span class="muted" style="margin-right:auto;font-size:1.05rem">📝 ${esc(qz.title || '')} · ${qz.questions.length}문제${nd ? ` · ⚡2배 ${nd}개` : ''}</span>
+        <button class="btn ghost" id="edit">✏️ 문제 편집</button>
+        <button class="btn go big" id="start" ${pl.length ? '' : 'disabled'}>시작 ▶</button>
+      </div></div>`;
+    bindTop();
+    $('edit').onclick = () => editor();
+    $('start').onclick = () => startGame();
+    app.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => confirmBox(`"${b.textContent}" 학생을 내보낼까요? (닉네임을 다시 정하게 돼요)`, () => DB.remove(P(`players/${b.dataset.kick}`))); });
+  }
+
+  function optTiles(q, counts, reveal) {
+    return `<div class="grid4${reveal ? ' small' : ''}">${q.options.map((o, i) => `<div class="tile opt${i} ${reveal ? (i === Number(q.answer) ? 'right' : 'dim') : ''}">
+      <span class="shape">${SHAPES[i]}</span><span>${esc(o)}</span>${counts ? `<span class="cnt">${counts[i] || 0}</span>` : ''}${reveal && i === Number(q.answer) ? '<span style="margin-left:8px">✔</span>' : ''}</div>`).join('')}</div>`;
+  }
+  function qHead(q, st) {
+    return `<div class="center" style="font-size:1.3rem">${q.day ? `<span class="modebadge">${q.day}차시</span> ` : ''}<b>${(st.qi || 0) + 1}번 문제</b> ${q.double ? '<span class="badge2x">⚡ 점수 2배!</span>' : ''}</div>
+      <div class="qtext title-font">${esc(q.text)}</div>`;
+  }
+  function vReady(st) {
+    const q = Q(st.qi);
+    app.innerHTML = topBar() + `<div class="main stage">${qHead(q, st)}
+      <div class="center pop" style="margin-top:30px"><div class="title-font" style="font-size:2.6rem">문제를 읽어요…</div>
+      <div class="muted" style="font-size:1.3rem;margin-top:8px">⏱ ${q.time}초 ${q.double ? '· 맞히면 점수 2배' : ''}</div></div></div>`;
+    bindTop();
+    // 3.5초 뒤 보기 열기 (선생님 화면을 새로 고쳐도 이어져요)
+    const key = room + ':' + st.qi + ':' + st.t;
+    if (readyFor !== key) {
+      readyFor = key; clearTimeout(readyTimer);
+      if (q.double) { beep(880, .2, 'square', .06); setTimeout(() => beep(1175, .3, 'square', .06), 180); }
+      readyTimer = setTimeout(() => {
+        const s2 = data.st || {};
+        if (s2.phase === 'ready' && s2.qi === st.qi) DB.update(P('st'), { phase: 'question', startAt: DB.now() });
+      }, 3500);
+    }
+  }
+  let tickTimer = null; let lastBeepSec = -1;
+  function vQuestion(st) {
+    const q = Q(st.qi);
+    const nAns = Object.keys(((data.ans || {})[st.qi]) || {}).length;
+    app.innerHTML = topBar() + `<div class="main stage">${qHead(q, st)}
+      <div class="midrow"><div class="timer" id="timer">${q.time}</div>
+        <div class="bigstat"><b id="nans">${nAns}</b>명 답함 / ${Object.keys(data.players || {}).length}명</div></div>
+      ${optTiles(q)}
+      <div class="actions"><button class="btn ghost" id="skip">⏭ 바로 마감</button></div></div>`;
+    bindTop();
+    $('skip').onclick = () => reveal();
+  }
+  // 타이머: 시간이 다 되거나 모두 답하면 자동 마감
+  setInterval(() => {
+    const st = data && data.st; if (!room || !st || st.phase !== 'question' || !st.startAt) return;
+    const q = Q(st.qi); const left = st.startAt + q.time * 1000 - DB.now();
+    const sec = Math.max(0, Math.ceil(left / 1000));
+    const el = $('timer'); if (el) { el.textContent = sec; el.classList.toggle('hurry', sec <= 5); }
+    if (sec <= 5 && sec > 0 && sec !== lastBeepSec) { lastBeepSec = sec; beep(sec === 1 ? 880 : 660, .12, 'sine', .1); }
+    const nP = Object.keys(data.players || {}).length;
+    const nA = Object.keys(((data.ans || {})[st.qi]) || {}).filter((cid) => (data.players || {})[cid]).length;
+    if (left <= 0 || (nP > 0 && nA >= nP)) reveal();
+  }, 200);
+
+  function vReveal(st) {
+    const q = Q(st.qi); const ans = (data.ans || {})[st.qi] || {};
+    const counts = q.options.map(() => 0); Object.values(ans).forEach((a) => { if (counts[a.c] != null) counts[a.c]++; });
+    const total = Object.keys(data.players || {}).length || 1;
+    const ok = counts[q.answer] || 0;
+    const max = Math.max(1, ...counts);
+    app.innerHTML = topBar() + `<div class="main stage rv">${qHead(q, st)}
+      <div class="dist">${q.options.map((o, i) => `<div class="opt${i}"><div class="bar" style="height:${Math.round(110 * counts[i] / max)}px;${i === Number(q.answer) ? '' : 'opacity:.35'}"><span>${counts[i]}</span></div>
+        <div class="lab">${SHAPES[i]}${i === Number(q.answer) ? ' ✔' : ''}</div></div>`).join('')}</div>
+      ${optTiles(q, null, true)}
+      ${q.explain ? `<div class="explain">💡 ${esc(q.explain)}</div>` : ''}
+      <div class="actions"><span class="muted" style="margin-right:auto;font-size:1.2rem">정답률 ${Math.round(100 * ok / total)}% (${ok}/${total}명)</span>
+        <button class="btn go big" id="next">순위 보기 ▶</button></div></div>`;
+    bindTop();
+    $('next').onclick = () => DB.update(P('st'), { phase: 'board', t: Date.now() });
+  }
+  function vBoard(st) {
+    const now = ranking(st.qi); const before = ranking(st.qi - 1);
+    const prevRank = {}; before.forEach((r, i) => { prevRank[r.cid] = i; });
+    const res = ((data.res || {})[st.qi]) || {};
+    const last = st.qi >= quiz().questions.length - 1;
+    app.innerHTML = topBar() + `<div class="main stage"><h1 class="title-font center" style="font-size:3rem;margin:4px 0 20px">🏅 지금 순위</h1>
+      <div class="board">${now.slice(0, 5).map((r, i) => {
+        const mv = st.qi > 0 && prevRank[r.cid] != null ? prevRank[r.cid] - i : 0;
+        const streak = streakOf(r.cid, st.qi);
+        return `<div class="brow pop" style="animation-delay:${i * 0.08}s"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}${streak >= 3 ? ` <span style="font-size:1.1rem">🔥${streak}연속</span>` : ''}</span>
+          <span class="plus">${res[r.cid] ? '+' + res[r.cid] : ''}</span><span class="mv">${mv > 0 ? `<span class="ok">▲${mv}</span>` : mv < 0 ? `<span class="no">▼${-mv}</span>` : ''}</span><span>${r.score.toLocaleString()}</span></div>`;
+      }).join('')}</div>
+      <div class="actions"><button class="btn go big" id="next">${last ? '🏆 최종 시상식' : '다음 문제 ▶'}</button></div></div>`;
+    bindTop();
+    $('next').onclick = () => (last ? DB.update(P('st'), { phase: 'end', t: Date.now() }) : startQuestion(st.qi + 1));
+  }
+  function streakOf(cid, upto) {
+    let s = 0; const res = data.res || {};
+    for (let i = upto; i >= 0; i--) { if (res[i] && Number(res[i][cid]) > 0) s++; else break; }
+    return s;
+  }
+  let endFor = '';
+  function vEnd() {
+    const n = quiz().questions.length;
+    const st = data.st || {};
+    const upto = Math.min(n - 1, st.qi == null ? -1 : st.qi);
+    const r = ranking(upto);
+    const ord = [1, 0, 2]; const H = [190, 140, 105]; const C = ['#f5b700', '#b8c2cc', '#cd7f32'];
+    const rates = quiz().questions.slice(0, upto + 1).map((q, i) => {
+      const res = (data.res || {})[i] || {}; const tot = Object.keys(res).filter((k) => k !== '_').length || 1;
+      const ok = Object.entries(res).filter(([k, v]) => k !== '_' && Number(v) > 0).length;
+      return { i, q, pct: Math.round(100 * ok / tot) };
+    });
+    const hard = rates.slice().sort((a, b) => a.pct - b.pct).slice(0, 3);
+    app.innerHTML = topBar() + `<div class="main stage"><h1 class="title-font center" style="font-size:3.2rem;margin:0">🏆 최종 시상식</h1>
+      <div class="podium">${ord.map((k) => r[k] ? `<div class="pod pop" style="animation-delay:${k === 0 ? 1.2 : k === 1 ? .6 : 0}s"><div class="nm">${esc(r[k].name)}</div>
+        <div class="pt">${r[k].score.toLocaleString()}점 · ${correctCount(r[k].cid, upto)}/${upto + 1} 정답</div>
+        <div class="blk" style="height:${H[k]}px;background:${C[k]}">${k + 1}</div></div>` : '').join('')}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div class="card"><h3 style="margin:0 0 8px">전체 순위</h3><table class="rate">${r.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${correctCount(x.cid, upto)}개 정답</td><td style="text-align:right">${x.score.toLocaleString()}</td></tr>`).join('')}</table></div>
+        <div class="card"><h3 style="margin:0 0 8px">😵 우리반이 어려워한 문제</h3><table class="rate">${hard.map((h) => `<tr><td>${h.i + 1}번</td><td>${esc(h.q.text)}</td><td style="text-align:right">${h.pct}%</td></tr>`).join('')}</table>
+          <p class="muted" style="margin-bottom:0">정답률이 낮은 문제는 한 번 더 짚어 주세요.</p></div>
+      </div>
+      <div class="actions"><button class="btn ghost" id="csv">⬇️ 결과 엑셀(CSV)</button><button class="btn ghost" id="again">🔁 같은 반 다시 하기</button></div></div>`;
+    bindTop();
+    if (endFor !== room + (st.t || '')) { endFor = room + (st.t || ''); fanfare(); }
+    $('csv').onclick = () => downloadCsv(r, upto);
+    $('again').onclick = () => confirmBox('점수를 모두 지우고 처음부터 다시 할까요? (학생은 그대로 남아요)', () => DB.update(`rooms/${room}`, { ans: null, res: null, pub: null, quiz: getBank(), st: { phase: 'lobby', t: Date.now() } }));
+  }
+  function downloadCsv(r, upto) {
+    const qs = quiz().questions.slice(0, upto + 1);
+    const rows = [['순위', '닉네임', '총점', '정답 수', ...qs.map((q, i) => `${i + 1}번`)]];
+    r.forEach((x, k) => rows.push([k + 1, x.name, x.score, correctCount(x.cid, upto), ...qs.map((q, i) => ((data.res || {})[i] || {})[x.cid] ?? '')]));
+    const csv = '\ufeff' + rows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `퀴즈결과_${(data.meta.name || room).replace(/[\\/:*?"<>|]/g, '')}.csv`; a.click();
+  }
+
+  /* ---------------- 진행 ---------------- */
+  async function startGame() {
+    await DB.update(`rooms/${room}`, { ans: null, res: null, quiz: data.quiz || getBank() });
+    startQuestion(0);
+  }
+  let readyTimer = null; let readyFor = '';
+  async function startQuestion(i) {
+    const q = Q(i); busy = false; lastBeepSec = -1;
+    clearTimeout(readyTimer);
+    // 학생에게는 정답 없이 문제만 보내요
+    await DB.update(`rooms/${room}`, { pub: { text: q.text, options: q.options, time: q.time, double: !!q.double, day: q.day || 0 }, st: { phase: 'ready', qi: i, n: quiz().questions.length, t: Date.now() } });
+  }
+  async function reveal() {
+    const st = data.st || {}; if (busy || st.phase !== 'question') return;
+    busy = true;
+    const q = Q(st.qi);
+    const ans = (await DB.get(P(`ans/${st.qi}`))) || {};
+    const res = { _: 1 };
+    Object.keys(data.players || {}).forEach((cid) => { res[cid] = points(q, ans[cid]); });
+    await DB.update(`rooms/${room}`, { [`res/${st.qi}`]: res, st: Object.assign({}, st, { phase: 'reveal', correct: Number(q.answer), t: Date.now() }) });
+    chime();
+  }
+
+  // 키보드: 스페이스 / → = 다음
+  document.addEventListener('keydown', (e) => {
+    if (!room || document.querySelector('.overlay') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return;
+    if (e.key === ' ' || e.key === 'ArrowRight') {
+      const b = $('next') || $('start'); if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    }
+  });
+
+  /* ---------------- 확인 창 ---------------- */
+  function confirmBox(msg, yes) {
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = `<div class="panel center" style="max-width:520px"><p style="font-size:1.25rem;font-weight:700">${esc(msg)}</p>
+      <button class="btn warn" id="cy">네</button> <button class="btn" id="cn" style="background:#eee">아니요</button></div>`;
+    document.body.appendChild(o);
+    o.querySelector('#cy').onclick = () => { o.remove(); yes(); };
+    o.querySelector('#cn').onclick = () => o.remove();
+  }
+
+  /* ---------------- 문제 편집 ---------------- */
+  function editor() {
+    const bank = clone(room && data.quiz ? data.quiz : getBank());
+    const o = document.createElement('div'); o.className = 'overlay';
+    document.body.appendChild(o);
+    const canApply = !room || ['lobby', 'end', undefined].includes((data.st || {}).phase);
+    function draw() {
+      o.innerHTML = `<div class="panel">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <h2 style="margin:0;margin-right:auto">✏️ 문제 편집 <small style="color:#777;font-weight:400">${bank.questions.length}문제</small></h2>
+          <button class="sbtn" id="ex">⬇️ 파일로 저장</button><label class="sbtn" style="cursor:pointer">⬆️ 파일 불러오기<input type="file" id="im" accept=".json" hidden></label>
+          <button class="sbtn" id="def">기본 문제로 되돌리기</button>
+        </div>
+        <p style="color:#666;margin:6px 0 12px">퀴즈 제목 <input id="ttl" value="${esc(bank.title || '')}" style="width:60%;border:1px solid #c8c2ef;border-radius:8px;padding:6px 8px">
+          <br>정답 보기 왼쪽의 동그라미를 눌러요. 보기는 2~4개(빈칸은 빠져요). ⚡2배에 체크하면 그 문제는 점수가 2배예요.</p>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;color:#333">모든 문제 시간 한 번에:
+          ${[10, 20, 30].map((t) => `<button class="sbtn" data-allt="${t}">${t}초</button>`).join('')}</div>
+        ${bank.questions.map((q, i) => `<div class="qed" data-i="${i}">
+          <div class="row"><span class="num">${i + 1}</span>
+            <label>차시 <select data-f="day">${['', 1, 2, 3, 4, 5, 6, 7, 8].map((d) => `<option value="${d}" ${String(q.day || '') === String(d) ? 'selected' : ''}>${d ? d + '차시' : '-'}</option>`).join('')}</select></label>
+            <label>⏱ <select data-f="time">${TIMES.map((t) => `<option ${Number(q.time) === t ? 'selected' : ''}>${t}</option>`).join('')}</select>초</label>
+            <label style="font-weight:800;color:#c2410c"><input type="checkbox" data-f="double" ${q.double ? 'checked' : ''}> ⚡ 점수 2배</label>
+            <span style="margin-left:auto"><button class="sbtn" data-mv="-1">↑</button> <button class="sbtn" data-mv="1">↓</button> <button class="sbtn" data-del>🗑️</button></span></div>
+          <textarea rows="2" data-f="text" placeholder="문제">${esc(q.text)}</textarea>
+          <div class="ops">${[0, 1, 2, 3].map((k) => `<label class="opt${k}"><input type="radio" name="a${i}" data-ans="${k}" ${Number(q.answer) === k ? 'checked' : ''}>
+            <span class="shape" style="color:var(--c)">${SHAPES[k]}</span><input type="text" data-op="${k}" value="${esc(q.options[k] || '')}" placeholder="보기 ${k + 1}${k >= 2 ? ' (없으면 비워 두기)' : ''}"></label>`).join('')}</div>
+          <div class="row"><span>💡 해설</span><input type="text" data-f="explain" value="${esc(q.explain || '')}" placeholder="정답 공개 때 보여 줄 한 줄 (선택)"></div>
+        </div>`).join('')}
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <button class="sbtn" id="add" style="padding:10px 16px">＋ 문제 추가</button>
+          <span style="margin-left:auto"></span>
+          <span id="msg" style="color:#c2410c;align-self:center"></span>
+          <button class="btn" id="cancel" style="background:#eee">닫기</button>
+          <button class="btn go" id="save">저장</button></div>
+        ${!canApply ? '<p style="color:#c2410c">게임이 진행 중이라 이번 판에는 적용되지 않아요. 저장하면 다음 방/다음 판부터 적용돼요.</p>' : ''}
+      </div>`;
+      o.querySelectorAll('.qed').forEach((box) => {
+        const i = Number(box.dataset.i); const q = bank.questions[i];
+        box.querySelectorAll('[data-f]').forEach((el) => {
+          el.oninput = el.onchange = () => {
+            const f = el.dataset.f;
+            q[f] = f === 'double' ? el.checked : f === 'time' || f === 'day' ? (Number(el.value) || (f === 'day' ? 0 : 20)) : el.value;
+          };
+        });
+        box.querySelectorAll('[data-op]').forEach((el) => { el.oninput = () => { q.options[Number(el.dataset.op)] = el.value; }; });
+        box.querySelectorAll('[data-ans]').forEach((el) => { el.onchange = () => { q.answer = Number(el.dataset.ans); }; });
+        box.querySelector('[data-del]').onclick = () => { bank.questions.splice(i, 1); draw(); };
+        box.querySelectorAll('[data-mv]').forEach((b) => { b.onclick = () => { const j = i + Number(b.dataset.mv); if (j < 0 || j >= bank.questions.length) return; [bank.questions[i], bank.questions[j]] = [bank.questions[j], bank.questions[i]]; draw(); }; });
+      });
+      o.querySelectorAll('[data-allt]').forEach((b) => { b.onclick = () => { bank.questions.forEach((q) => { q.time = Number(b.dataset.allt); }); draw(); }; });
+      o.querySelector('#ttl').oninput = (e) => { bank.title = e.target.value; };
+      o.querySelector('#add').onclick = () => { bank.questions.push({ day: 0, text: '', options: ['', '', '', ''], answer: 0, time: 20, double: false, explain: '' }); draw(); o.querySelector('.panel').scrollTop = 1e6; };
+      o.querySelector('#def').onclick = () => { const d = clone(window.DEFAULT_QUIZ); bank.title = d.title; bank.questions = d.questions; draw(); };
+      o.querySelector('#cancel').onclick = () => o.remove();
+      o.querySelector('#ex').onclick = () => {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(bank, null, 2)], { type: 'application/json' }));
+        a.download = (bank.title || '퀴즈').replace(/[\\/:*?"<>|]/g, '') + '.json'; a.click();
+      };
+      o.querySelector('#im').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        f.text().then((t) => { const b = JSON.parse(t); if (!b || !Array.isArray(b.questions)) throw new Error(); bank.title = b.title || ''; bank.questions = b.questions; draw(); })
+          .catch(() => { o.querySelector('#msg').textContent = '퀴즈 파일이 아니에요.'; });
+      };
+      o.querySelector('#save').onclick = async () => {
+        const clean = { title: bank.title || '퀴즈', questions: [] };
+        for (const [i, q] of bank.questions.entries()) {
+          const ops = q.options.map((s) => String(s || '').trim());
+          const kept = ops.map((s, k) => ({ s, k })).filter((x) => x.s);
+          if (!String(q.text || '').trim()) { o.querySelector('#msg').textContent = `${i + 1}번 문제 글이 비어 있어요.`; return; }
+          if (kept.length < 2) { o.querySelector('#msg').textContent = `${i + 1}번은 보기가 2개 이상 있어야 해요.`; return; }
+          const ai = kept.findIndex((x) => x.k === Number(q.answer));
+          if (ai < 0) { o.querySelector('#msg').textContent = `${i + 1}번 정답으로 고른 보기가 비어 있어요.`; return; }
+          clean.questions.push({ day: Number(q.day) || 0, text: String(q.text).trim(), options: kept.map((x) => x.s), answer: ai, time: Number(q.time) || 20, double: !!q.double, explain: String(q.explain || '').trim() });
+        }
+        if (!clean.questions.length) { o.querySelector('#msg').textContent = '문제가 하나도 없어요.'; return; }
+        setBank(clean);
+        if (room && canApply) { lastSig = ''; await DB.set(P('quiz'), clean); }
+        o.remove();
+        if (!room) roomPicker();
+      };
+    }
+    draw();
+  }
+
+  /* ---------------- 시작 ---------------- */
+  DB.init().then(() => {
+    const saved = store.get('quiz18_t_room');
+    if (saved) DB.get(`rooms/${saved}/meta`).then((m) => (m && m.app === 'quiz18' ? openRoom(saved) : roomPicker()));
+    else roomPicker();
+  });
+})();
+</script>
+</body>
+</html>
