@@ -198,7 +198,7 @@
       const myf = fl.find((f) => f.cid === cid);
       const share = `<div class="card"><b>${mine ? '✅ 내 설문 올림' : '내 설문 링크 올리기'}</b>
           <label class="lbl">설문 제목</label><input id="ftitle" data-keep class="input" maxlength="30" placeholder="${esc((mine || {}).title || '예) 우리반 주말 생활 설문')}">
-          <label class="lbl">구글 폼 링크 (보내기 → 🔗 → URL 단축 → 복사)</label>
+          <label class="lbl">구글 폼 응답자 링크 ([게시] → 🔗 응답자 링크 복사)</label>
           <div class="row"><input id="furl" data-keep class="input grow" placeholder="${esc((mine || {}).url || 'https://forms.gle/...')}"><button id="fsave" class="btn primary">${mine ? '바꾸기' : '올리기'}</button></div>
           ${ui.ferr ? `<p style="color:var(--bad);font-weight:700">${esc(ui.ferr)}</p>` : ''}
           ${mine ? `<p class="muted small">올린 링크: <a href="${esc(A.formUrl(mine.url) || '#')}" target="_blank" rel="noopener">${esc(mine.title)}</a> · 열어서 잘 되는지 확인!</p>` : ''}</div>`;
@@ -206,8 +206,9 @@
         <div class="card"><ol style="line-height:1.8;margin:0;padding-left:1.3em">
           <li><a href="https://forms.google.com" target="_blank" rel="noopener"><b>forms.google.com</b></a> 열기 → <b>빈 양식(+)</b></li>
           <li>질문 <b>3개</b>: 객관식 1개 · <b>선형 배율(1~5)</b> 1개 · 자유롭게 쓰기 1개</li>
-          <li><b>설정 → 응답</b>: '이메일 주소 수집' 끄기, '조직 내 사용자로 제한' 끄기</li>
-          <li><b>보내기 → 🔗 링크 → URL 단축 → 복사</b> (편집 화면 주소 말고!)</li></ol>
+          <li><b>설정 → 응답</b>: '이메일 주소 수집' = 수집하지 않음</li>
+          <li>오른쪽 위 <b>[게시] → 응답자 관리 → '링크가 있는 모든 사용자'</b> → 완료 → 게시<br><span class="muted small">([게시]가 없으면: 설정 → 응답 → '…사용자로 제한' 끄기)</span></li>
+          <li><b>🔗 응답자 링크 복사</b> ([게시]가 없으면 보내기 → 🔗 → 복사) · 편집 화면 주소 말고!</li></ol>
           <p class="formula" style="margin-top:10px">💡 ③ 퀴즈에서 배운 것: 한 질문엔 하나만 묻기, 숫자로 답하게 하기, 보기 주기</p></div>
         <div style="margin-top:16px">${share}</div>`;
       if (step === 'answer') return `<div class="hero">📝 친구 설문 ${A.FORM_GOAL}개에 응답하기</div>
