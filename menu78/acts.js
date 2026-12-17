@@ -10,17 +10,18 @@
     { id: 'worldcup', n: '①', name: '메뉴 월드컵', day: 7 },
     { id: 'why', n: '②', name: '고르는 기준', day: 7 },
     { id: 'squiz', n: '③', name: '좋은 질문 퀴즈', day: 7, q: ['s1', 's2', 's3', 's4'] },
-    { id: 'taste', n: '④', name: '입맛 데이터 모으기', day: 7 },
-    { id: 'bug', n: '⑤', name: '버그 헌터', day: 7 },
-    { id: 'twin', n: '⑥', name: '입맛 쌍둥이', day: 7 },
+    { id: 'form', n: '④', name: '내 설문 만들기', day: 7 },
+    { id: 'taste', n: '⑤', name: '입맛 데이터 모으기', day: 7 },
+    { id: 'bug', n: '⑥', name: '버그 헌터', day: 7 },
     { id: 'card7', n: '⑦', name: '데이터 카드 #7', day: 7 },
     // 8차시
-    { id: 'rquiz', n: '①', name: '추천 방식 퀴즈', day: 8, q: ['r1', 'r2', 'r3', 'r4'] },
-    { id: 'aiquiz', n: '②', name: '인공지능 퀴즈', day: 8, q: ['a1', 'a2', 'a3', 'a4'] },
-    { id: 'knn', n: '③', name: 'KNN 예측 베팅', day: 8 },
-    { id: 'mystery', n: '④', name: '미스터리 전학생', day: 8 },
-    { id: 'vs', n: '⑤', name: 'KNN vs AI vs 친구', day: 8 },
-    { id: 'card8', n: '⑥', name: '카드 #8 · MVP', day: 8 },
+    { id: 'twin', n: '①', name: '입맛 쌍둥이', day: 8 },
+    { id: 'rquiz', n: '②', name: '추천 방식 퀴즈', day: 8, q: ['r1', 'r2', 'r3', 'r4'] },
+    { id: 'aiquiz', n: '③', name: '인공지능 퀴즈', day: 8, q: ['a1', 'a2', 'a3', 'a4'] },
+    { id: 'knn', n: '④', name: 'KNN 예측 베팅', day: 8 },
+    { id: 'mystery', n: '⑤', name: '미스터리 전학생', day: 8 },
+    { id: 'vs', n: '⑥', name: 'KNN vs AI vs 친구', day: 8 },
+    { id: 'card8', n: '⑦', name: '카드 #8 · MVP', day: 8 },
   ];
 
   /* ---------------- 기본값 (선생님 화면에서 바꿀 수 있어요) ---------------- */
@@ -236,6 +237,24 @@
     return `<div class="legend">${cfgOf(data).menus.map((m, i) => `<span><i style="background:${MENU_COLORS[i]}"></i>${emo(m)} ${m}</span>`).join('')}</div>`;
   }
 
+
+  /* ---------------- 내 설문 만들기 (구글 폼 링크 공유) ---------------- */
+  // 구글 폼 주소만 받아요 (다른 사이트 링크는 막아요)
+  function formUrl(u) {
+    u = String(u || '').trim();
+    if (/^https:\/\/forms\.gle\/[A-Za-z0-9_-]+\/?$/.test(u)) return u;
+    if (/^https:\/\/docs\.google\.com\/forms\/(u\/\d+\/)?d\/(e\/)?[A-Za-z0-9_-]+\/(viewform|edit)?[^\s"'<>]*$/.test(u)) return u.replace(/\/edit.*$/, '/viewform');
+    return null;
+  }
+  function forms(data) {
+    const ps = data.players || {}, done = data.formdone || {};
+    return Object.entries(data.forms || {}).filter(([cid, f]) => ps[cid] && f && formUrl(f.url))
+      .map(([cid, f]) => ({ cid, title: f.title || '설문', url: formUrl(f.url), at: f.at || 0, name: ps[cid].name,
+        n: Object.keys(done).filter((x) => x !== cid && (done[x] || {})[cid]).length }))
+      .sort((a, b) => a.at - b.at);
+  }
+  const FORM_GOAL = 3;
+
   function fmt1(x) { return Math.round(x * 10) / 10; }
 
   /* ---------------- 점수 ---------------- */
@@ -265,6 +284,13 @@
       const res = knn(all, pt, pt.k, 3);
       Object.entries((data.mysv || {})[r] || {}).forEach(([cid, m]) => { if (res.ties.includes(m)) add(cid, 2); });
     });
+    // 내 설문 공유 +1, 친구 설문 응답 1개당 +1 (최대 3)
+    const fl = forms(data);
+    fl.forEach((f) => add(f.cid, 1));
+    Object.entries(data.formdone || {}).forEach(([cid, d]) => {
+      const n = Object.keys(d || {}).filter((o) => o !== cid && fl.some((f) => f.cid === o)).length;
+      add(cid, Math.min(FORM_GOAL, n));
+    });
     // 3파전 예측 +1
     const vs = data.vsx || {};
     if (vs.pick !== undefined && vs.pick !== null) Object.entries(data.vsv || {}).forEach(([cid, v]) => { if (v === vs.pick) add(cid, 1); });
@@ -272,5 +298,5 @@
   }
 
   window.ACTS = { LIST, WORLDCUP, MENUS, MENU_COLORS, WHY, FEATS, QUIZ, BUGS, cfgOf, counts, emo, colorOf, wcMatch, WC_ROUND, wcChamp,
-    entries, myEntry, dist3, dist2, knn, twins, makeBugTable, bugStats, scores, fmt1, plotSvg, legend };
+    entries, myEntry, dist3, dist2, knn, twins, makeBugTable, bugStats, scores, fmt1, plotSvg, legend, formUrl, forms, FORM_GOAL };
 })();

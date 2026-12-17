@@ -188,6 +188,45 @@
     rquiz: (p) => quizView(p.q || 'r1'),
     aiquiz: (p) => quizView(p.q || 'a1'),
 
+
+    form: (p) => {
+      const step = p.step || 'make';
+      const mine = (data.forms || {})[cid];
+      const fl = A.forms(data), others = fl.filter((f) => f.cid !== cid).sort((a, b) => a.n - b.n || a.at - b.at);
+      const md = (data.formdone || {})[cid] || {};
+      const cnt = others.filter((f) => md[f.cid]).length;
+      const myf = fl.find((f) => f.cid === cid);
+      const share = `<div class="card"><b>${mine ? '✅ 내 설문 올림' : '내 설문 링크 올리기'}</b>
+          <label class="lbl">설문 제목</label><input id="ftitle" data-keep class="input" maxlength="30" placeholder="${esc((mine || {}).title || '예) 우리반 주말 생활 설문')}">
+          <label class="lbl">구글 폼 링크 (보내기 → 🔗 → URL 단축 → 복사)</label>
+          <div class="row"><input id="furl" data-keep class="input grow" placeholder="${esc((mine || {}).url || 'https://forms.gle/...')}"><button id="fsave" class="btn primary">${mine ? '바꾸기' : '올리기'}</button></div>
+          ${ui.ferr ? `<p style="color:var(--bad);font-weight:700">${esc(ui.ferr)}</p>` : ''}
+          ${mine ? `<p class="muted small">올린 링크: <a href="${esc(A.formUrl(mine.url) || '#')}" target="_blank" rel="noopener">${esc(mine.title)}</a> · 열어서 잘 되는지 확인!</p>` : ''}</div>`;
+      if (step === 'make') return `<div class="hero">🛠 나만의 설문 만들기</div>
+        <div class="card"><ol style="line-height:1.8;margin:0;padding-left:1.3em">
+          <li><a href="https://forms.google.com" target="_blank" rel="noopener"><b>forms.google.com</b></a> 열기 → <b>빈 양식(+)</b></li>
+          <li>질문 <b>3개</b>: 객관식 1개 · <b>선형 배율(1~5)</b> 1개 · 자유롭게 쓰기 1개</li>
+          <li><b>설정 → 응답</b>: '이메일 주소 수집' 끄기, '조직 내 사용자로 제한' 끄기</li>
+          <li><b>보내기 → 🔗 링크 → URL 단축 → 복사</b> (편집 화면 주소 말고!)</li></ol>
+          <p class="formula" style="margin-top:10px">💡 ③ 퀴즈에서 배운 것: 한 질문엔 하나만 묻기, 숫자로 답하게 하기, 보기 주기</p></div>
+        <div style="margin-top:16px">${share}</div>`;
+      if (step === 'answer') return `<div class="hero">📝 친구 설문 ${A.FORM_GOAL}개에 응답하기</div>
+        <p>응답 <b style="font-size:1.4rem;color:var(--accent)">${Math.min(cnt, A.FORM_GOAL)} / ${A.FORM_GOAL}</b> · 열기 → 구글 폼에서 제출 → 돌아와서 '응답했어요 ✔' (1개당 +1점)</p>
+        <div class="stack">${others.map((f) => `<div class="card row" style="padding:12px 16px">
+          <div class="grow"><b style="font-size:1.15rem">${esc(f.title)}</b><div class="muted small">${esc(f.name)} · 응답 ${f.n}명</div></div>
+          <a class="btn sm" href="${esc(f.url)}" target="_blank" rel="noopener">열기 ↗</a>
+          <button class="btn sm ${md[f.cid] ? 'green' : 'primary'}" data-fdone="${f.cid}">${md[f.cid] ? '✔ 응답함' : '응답했어요 ✔'}</button></div>`).join('') || '<div class="card center muted">아직 친구 설문이 없어요</div>'}</div>
+        ${mine ? '' : `<div style="margin-top:16px">${share}</div>`}`;
+      return `<div class="hero">📊 내 설문 결과 확인하기</div>
+        <div class="card center"><div class="muted">내 설문에 응답했다고 한 친구</div><div class="stat">${myf ? myf.n : 0}명</div>
+          ${myf ? `<p class="muted">${esc(myf.title)}</p>` : '<p class="muted">아직 설문을 안 올렸어요</p>'}</div>
+        <div class="card" style="margin-top:16px"><ol style="line-height:1.8;margin:0;padding-left:1.3em">
+          <li>내 구글 폼 <b>편집 화면</b> → 위쪽 <b>응답</b> 탭</li>
+          <li><b>요약</b>: 질문별 그래프 확인 (자동 시각화!)</li>
+          <li><b>개별 보기</b>: 한 사람이 한 답 전체</li>
+          <li><b>Sheets에 연결</b>: 표로 정리된 데이터 보기</li></ol>
+          <p class="formula" style="margin-top:10px">🤔 위 숫자와 구글 폼의 응답 수가 같나요? 1~5 숫자 질문과 자유 답 중 정리하기 쉬운 쪽은?</p></div>`;
+    },
     taste: () => {
       const t = (data.taste || {})[cid] || {};
       const locked = (data.lock || {}).taste;
@@ -224,7 +263,7 @@
     twin: () => {
       const tw = A.twins(data), show = (data.reveal || {}).twin;
       const mine = A.myEntry(data, cid), t = tw.map[cid];
-      if (!mine) return `<div class="card center"><div class="bigicon">🤔</div><div class="hero">입맛 데이터가 없어요</div><p class="muted">④ 입맛 데이터를 먼저 넣어야 쌍둥이를 찾을 수 있어요.</p></div>`;
+      if (!mine) return `<div class="card center"><div class="bigicon">🤔</div><div class="hero">입맛 데이터가 없어요</div><p class="muted">⑤ 입맛 데이터를 먼저 넣어야 쌍둥이를 찾을 수 있어요.</p></div>`;
       if (!show || !t) return `<div class="card center"><div class="bigicon">👯</div><div class="hero">내 입맛 쌍둥이는 누구일까?</div><p class="muted">선생님이 공개하면 여기에 나와요!</p>
         <div class="formula" style="text-align:left;margin-top:10px">내 입맛: 🌶️ ${mine.s} · 🍫 ${mine.sw} · 💰 ${mine.p}</div></div>`;
       const o = A.myEntry(data, t.cid), name = ((data.players || {})[t.cid] || {}).name || '?';
@@ -245,9 +284,9 @@
         <div class="hero" style="margin:4px 0 0">내 입맛을 숫자로</div>
         <div class="grid3"><div><div class="k">🌶️ 매운맛</div><div class="v">${e ? e.s : '-'}</div></div><div><div class="k">🍫 단맛</div><div class="v">${e ? e.sw : '-'}</div></div><div><div class="k">💰 가격 중요도</div><div class="v">${e ? e.p : '-'}</div></div></div>
         <div class="k">가장 좋아하는 메뉴</div><div class="v">${e ? A.emo(e.m) + ' ' + esc(e.m) : '-'}</div>
-        <div class="k">나의 입맛 쌍둥이</div><div class="v">${tn ? esc(tn) + ' (거리 ' + A.fmt1(t.d) + ')' : '-'}</div>
+        <div class="k">내가 만든 설문</div><div class="v">${(A.forms(data).find((f) => f.cid === cid) || {}).title ? esc(A.forms(data).find((f) => f.cid === cid).title) : '-'}</div>
         <div class="k">오늘 점수</div><div class="v">${sc.pts}점 · ${sc.rank}등</div></div>
-        <p class="muted center" style="margin-top:14px">✍️ 활동지 카드 #7에 옮겨 적어요. 다음 시간 이 숫자로 KNN 추천을 받아요!</p>`;
+        <p class="muted center" style="margin-top:14px">✍️ 활동지 카드 #7에 옮겨 적어요. 다음 시간엔 나의 입맛 쌍둥이를 찾고, 이 숫자로 KNN 추천을 받아요!</p>`;
     },
 
     knn: (p) => {
@@ -327,6 +366,22 @@
       $('wsave').onclick = () => { const t = $('wetc').value.trim().slice(0, 20); if (t) { $('wetc').value = ''; DB.set(P(`why/${cid}/etc`), t); } };
     },
     squiz: (p) => bindQuiz(p.q || 's1'), rquiz: (p) => bindQuiz(p.q || 'r1'), aiquiz: (p) => bindQuiz(p.q || 'a1'),
+    form: () => {
+      if ($('fsave')) $('fsave').onclick = async () => {
+        const mine = (data.forms || {})[cid] || {};
+        const title = ($('ftitle').value.trim() || mine.title || '').slice(0, 30);
+        const raw = $('furl').value.trim() || mine.url || '';
+        const url = A.formUrl(raw);
+        if (!title) { ui.ferr = '설문 제목을 써 주세요'; return render(); }
+        if (!url) { ui.ferr = '구글 폼 링크(https://forms.gle/... 또는 https://docs.google.com/forms/...)만 올릴 수 있어요'; return render(); }
+        ui.ferr = null; $('ftitle').value = ''; $('furl').value = '';
+        await DB.set(P(`forms/${cid}`), { title, url, at: mine.at || Date.now() });
+      };
+      app.querySelectorAll('[data-fdone]').forEach((b) => { b.onclick = () => {
+        const k = b.dataset.fdone, on = (((data.formdone || {})[cid]) || {})[k];
+        DB.set(P(`formdone/${cid}/${k}`), on ? null : true);
+      }; });
+    },
     taste: () => {
       if ($('more')) $('more').addEventListener('toggle', () => { ui.open = $('more').open; });
       app.querySelectorAll('[data-sc]').forEach((b) => { b.onclick = () => {
