@@ -89,15 +89,40 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 .frame{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
 .frame span{font-weight:600}
 
-/* 악보 */
-.grid{display:grid;grid-template-columns:58px repeat(8,minmax(30px,1fr));gap:4px;background:var(--paper);padding:14px;border-radius:12px}
-.grid i{font-style:normal;font-weight:600;font-size:15px;align-self:center}
-.cell{border:0;border-radius:6px;background:#e4eaf4;height:33px;padding:0}
-.cell.beat{background:#d2dcec}
-.cell:hover{filter:brightness(.93)}
-.cell[aria-pressed=true]{background:var(--c)}
-.cell.now{box-shadow:0 0 0 3px var(--ink)}
-.drum{margin-top:7px}
+/* 노래 */
+.songs{display:grid;gap:8px}
+.songs button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;text-align:left;min-height:62px}
+.songs button b{font:400 22px/1.2 var(--head);display:block}
+.songs button span{color:var(--soft)}
+.songs button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.songs button[aria-pressed=true] span{color:#fff}
+.word{background:var(--paper);border-radius:12px;padding:12px 16px}
+.word+.word{margin-top:8px}
+.word label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:600}
+.word input{flex:1 1 150px;width:auto;min-width:0}
+.word .cnt{margin-left:auto;min-width:9em;text-align:right;color:var(--soft);font-weight:600}
+.word .cnt.ok{color:var(--green)}.word .cnt.over{color:var(--red)}
+.tiles{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tiles span{min-width:32px;padding:2px 6px;text-align:center;border-radius:6px;background:#e4eaf4}
+.tiles .f{background:#ffe9a3;font-weight:600}
+.blk.clap{background:#c2510a}
+.song{margin-top:20px}
+.tune{text-align:center;color:var(--soft);margin:0 0 16px}
+.track{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 20px;padding:0}
+.track li{background:var(--paper);border-radius:8px;padding:5px 14px;font-weight:600}
+.track li.now{background:var(--ink);color:#fff}
+.sheet{display:grid;gap:14px}
+.verse{background:var(--paper);border-radius:14px;padding:16px 20px;text-align:center}
+.line{font:400 clamp(27px,4.6vw,60px)/1.45 var(--head)}
+.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.duo .line{font-size:clamp(24px,3.2vw,42px)}
+.line span{display:inline-block;padding:0 .05em;border-radius:.15em}
+.line .gap{margin-left:.3em}
+.line .mine{color:var(--red)}
+.line .now{background:var(--sun);color:var(--ink)}
+.line em{font-style:normal;font-size:.62em;color:var(--soft);margin-left:.5em}
+.show .row{position:sticky;top:0;z-index:1}
+@media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}}
 
 /* 블록 */
 .blk{border-radius:10px;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600;min-height:52px}
@@ -228,26 +253,60 @@ function tone(f,t,d,type='triangle',v=.16){
   o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02);
 }
 function kick(t){const c=audio(),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.13);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.22);}
-function clap(t){const c=audio(),b=c.createBuffer(1,c.sampleRate*.12,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1200;g.gain.value=.28;s.buffer=b;s.connect(f).connect(g).connect(c.destination);s.start(t);}
-const NOTES=[['높은 도',523.25,'#c9303a'],['시',493.88,'#b4459c'],['라',440,'#6b46b8'],['솔',392,'#1f62b5'],['파',349.23,'#0b7f94'],['미',329.63,'#08765b'],['레',293.66,'#c67c00'],['도',261.63,'#c2510a']];
+function clap(t,v=.28){const c=audio(),b=c.createBuffer(1,c.sampleRate*.12,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1200;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(c.destination);s.start(t);}
 let player=null;
 function stopMusic(){ if(player){const p=player;player=null;clearInterval(p.t);p.vis.forEach(clearTimeout);p.end&&p.end();} }
-function playMusic(m,{loop=false,on=()=>{},end=()=>{}}={}){
+/* 노래: 음은 [미디 번호, 길이]이고 길이 4가 한 박. n은 학생이 채울 글자 수 */
+const SONGS={
+  shark:{name:'아기상어',how:'네 글자만 바꿔요',src:'오래전부터 전해 온 놀이 노래의 멜로디예요.',bpm:112,bass:[55],verses:4,
+    lines:[{pre:'',n:4,suf:'뚜루루뚜루',notes:[[62,2],[64,2],[67,2],[67,2],[67,2],[67,1],[67,2],[67,1],[67,2]],len:16},
+           {pre:'',n:4,suf:'',notes:[[67,2],[67,2],[66,2],[66,4]],len:16,clap:[12,14]}]},
+  together:{name:'우리 모두 다 같이',how:'뒷말만 바꾸고 손뼉을 쳐요',src:'누가 처음 만들었는지 알려지지 않은, 여러 나라에서 부르는 노래예요.',bpm:126,kick:[4,12],verses:1,
+    lines:[{pre:'우리 모두 다 같이',n:3,suf:'',notes:[[60,3],[60,1],[65,3],[65,1],[65,3],[65,1],[65,4],[64,3],[65,1],[67,4]],len:32,clap:[24,28]},
+           {pre:'우리 모두 다 같이',n:3,suf:'',notes:[[60,3],[60,1],[67,3],[67,1],[67,3],[67,1],[67,4],[65,3],[67,1],[69,4]],len:32,clap:[24,28]},
+           {pre:'우리 모두 다 같이',n:7,suf:'',notes:[[69,3],[69,1],[70,3],[70,1],[70,3],[70,1],[74,4],[70,3],[70,1],[69,3],[69,1],[69,3],[67,1],[65,4]],len:32},
+           {pre:'우리 모두 다 같이',n:3,suf:'',notes:[[69,3],[69,1],[67,3],[67,1],[67,3],[65,1],[64,4],[62,3],[64,1],[65,4]],len:32,clap:[24,28]}]},
+  bell:{name:'징글벨 뒷부분',how:'네 줄을 모두 새로 써요',src:'1857년에 나온 아주 오래된 노래예요.',bpm:168,verses:1,
+    lines:[{pre:'',n:6,suf:'',notes:[[64,4],[64,4],[64,8],[64,4],[64,4],[64,8]],len:32},
+           {pre:'',n:5,suf:'',notes:[[64,4],[67,4],[60,6],[62,2],[64,12]],len:32},
+           {pre:'',n:8,suf:'',notes:[[65,4],[65,4],[65,6],[65,2],[65,4],[64,4],[64,4],[64,4]],len:32},
+           {pre:'',n:5,suf:'',notes:[[67,4],[67,4],[65,4],[62,4],[60,12]],len:32}]}};
+const SPEED=[['천천히',.8],['보통',1],['신나게',1.2]];
+const slots=id=>id==='shark'?[0,1,2,3].map(()=>SONGS.shark.lines[0]):SONGS[id].lines;
+const freshSeq=id=>id==='shark'?[{p:'c',n:1},{p:0,n:3},{p:1,n:3},{p:2,n:3},{p:3,n:3}]:[{p:'c',n:2},{p:0,n:2}];
+const syl=t=>String(t).match(/[\p{L}\p{N}]/gu)||[];
+/* 글자를 음 수에 맞춘다. 모자라면 빈칸(○이나 늘임표), 넘치면 마지막 음에 몰아 부른다 */
+function fit(t,n){const s=syl(t),o=s.slice(0,n);if(s.length>n)o[n-1]=s.slice(n-1).join('');while(o.length<n)o.push(s.length?'–':'○');return o;}
+/* 낱말 사이를 띄울 자리: 앞에 빈칸이 있던 글자의 번호 */
+const gapsIn=(t,from,n)=>{let k=0,g=[],sp=false;for(const c of String(t).trim()){if(/\s/.test(c)){sp=true;continue;}if(!/[\p{L}\p{N}]/u.test(c))continue;if(sp&&k<n)g.push(from+k);sp=false;k++;}return g;};
+const rowsOf=(sg,p)=>SONGS[sg.id].lines.map((l,i)=>({key:p+'-'+i,l,cells:[...syl(l.pre),...fit(sg.w[sg.id==='shark'?p:i],l.n),...syl(l.suf)],gaps:[...gapsIn(l.pre,0,99),...gapsIn(sg.w[sg.id==='shark'?p:i],syl(l.pre).length,l.n)],a:syl(l.pre).length,b:syl(l.pre).length+l.n}));
+const hasSong=t=>!!(t&&t.song&&t.song.w.some(x=>syl(x).length));
+const blockText=(sg,b)=>b.p==='c'?`손뼉 장단 ${b.n}번`:sg.id==='shark'?`${b.p+1}절 ${b.n}번 반복`:`노래 ${b.n}번 반복`;
+function playSong(sg,{on=()=>{},end=()=>{}}={}){
   stopMusic();
-  const list=[]; m.seq.forEach((b,bi)=>{for(let r=0;r<b.n;r++)for(let s=0;s<8;s++)list.push([bi,b.p,s]);});
-  if(!list.length) return false;
-  const c=audio(),dur=60/m.bpm/2,p={vis:[],end}; let i=0,next=c.currentTime+.08;
+  const so=SONGS[sg.id],ev=[];let pos=0;
+  const hit=(at,f)=>ev.push([at,f]);
+  const beat=len=>{for(let q=pos;q<pos+len;q+=4){const x=q%16;if((so.kick||[0,8]).includes(x))hit(q,t=>kick(t));else if(!so.kick)hit(q,t=>clap(t,.13));}};
+  sg.seq.forEach((b,bi)=>{
+    const line=r=>{beat(r.l.len);(r.l.clap||[]).forEach(x=>hit(pos+x,t=>clap(t)));
+      let q=pos;r.l.notes.forEach(([m,u],i)=>{hit(q,(t,s)=>{tone(440*2**((m-69)/12),t,u*s*1.05,'triangle',.24);tone(440*2**((m-57)/12),t,Math.min(.25,u*s),'sine',.045);});hit(q,{bi,key:r.key,i});q+=u;});pos+=r.l.len;};
+    for(let k=0;k<b.n;k++){
+      if(b.p==='c'){hit(pos,{bi});[0,8,10].forEach(x=>hit(pos+x,t=>kick(t)));[4,12].forEach(x=>hit(pos+x,t=>clap(t)));pos+=16;}
+      else if(sg.id==='shark'){const r=rowsOf(sg,b.p);line(r[0]);if(k===b.n-1)line(r[1]);}
+      else rowsOf(sg,0).forEach(line);
+    }
+  });
+  if(!ev.length)return false;
+  ev.sort((a,b)=>a[0]-b[0]);
+  const c=audio(),s=60/(so.bpm*SPEED[sg.sp][1])/4,p={vis:[],end},t0=c.currentTime+.12;let i=0;
   player=p;
   p.t=setInterval(()=>{
-    while(next<c.currentTime+.15){
-      if(i>=list.length){ if(loop)i=0; else { if(c.currentTime>next+.1) stopMusic(); return; } }
-      const [bi,pt,s]=list[i++],bits=m.mel[pt][s];
-      NOTES.forEach((n,k)=>{if(bits>>k&1)tone(n[1],next,dur*1.7,m.inst,m.inst==='square'?.05:.15);});
-      if(bits>>8&1)kick(next); if(bits>>9&1)clap(next);
-      p.vis=p.vis.slice(-12);
-      p.vis.push(setTimeout(()=>player===p&&on(bi,pt,s),Math.max(0,(next-c.currentTime)*1000)));
-      next+=dur;
+    while(i<ev.length&&t0+ev[i][0]*s<c.currentTime+.2){
+      const [at,f]=ev[i++],t=t0+at*s;
+      if(typeof f==='function')f(Math.max(t,c.currentTime),s);
+      else{p.vis=p.vis.slice(-20);p.vis.push(setTimeout(()=>player===p&&on(f),Math.max(0,(t-c.currentTime)*1000)));}
     }
+    if(i>=ev.length&&c.currentTime>t0+pos*s)stopMusic();
   },25);
   return true;
 }
@@ -266,12 +325,23 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true;}c
 function show(...kids){const d=$('#dlg');d.replaceChildren(h('div',{class:'show'},kids));d.showModal();}
 $('#dlg').addEventListener('close',()=>stopMusic());
 const closeBtn=()=>btn('닫기',()=>$('#dlg').close());
-function showCharter(teams,title){
-  let i=-1;const withM=teams.filter(t=>[...t.mel.A,...t.mel.B].some(x=>x)&&t.seq.length);
-  const lab=()=>teams.length>1?'모둠 음악 차례로 듣기':'배경음악 틀기';
-  const b=btn(lab(),()=>{if(player){stopMusic();return;}i=(i+1)%withM.length;playMusic(withM[i],{loop:true,end:()=>b.textContent=lab()});b.textContent=teams.length>1?`${withM[i].team} 음악 멈추기`:'음악 멈추기';},'go',{disabled:!withM.length});
-  show(h('div',{class:'row'},b,closeBtn()),charter(teams,title));
+/* 노래방 화면 */
+function showSong(t,{auto=false,extra=[]}={}){
+  const sg=t.song,so=SONGS[sg.id],used=sg.id==='shark'?[...new Set(sg.seq.filter(b=>b.p!=='c').map(b=>b.p))]:[0];
+  const prog=h('ol',{class:'track','aria-label':'블록 순서'},sg.seq.map(b=>h('li',{},blockText(sg,b))));
+  const sheet=h('div',{class:'sheet'+(sg.id==='shark'?' duo':'')},used.map(p=>h('div',{class:'verse'},rowsOf(sg,p).map(r=>h('p',{class:'line','data-l':r.key},
+    r.cells.map((c,i)=>[h('span',{class:(i>=r.a&&i<r.b?'mine':'')+((i===r.a&&r.a)||(i===r.b)||r.gaps.includes(i)?' gap':'')},c)]),r.l.clap&&h('em',{},'짝짝'))))));
+  const root=h('div',{class:'song'},prog,sheet);
+  const off=()=>root.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));
+  const on=({bi,key,i})=>{off();const b=prog.children[bi];b.classList.add('now');if(key===undefined)return;
+    const l=sheet.querySelector(`[data-l="${key}"]`);if(l){l.classList.add('now');l.querySelectorAll('span')[i].classList.add('now');const r=l.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)l.scrollIntoView({block:'center'});}};
+  const pb=btn('노래 틀기',play,'go');
+  function play(){if(player){stopMusic();return;}if(playSong(sg,{on,end:()=>{off();pb.textContent='노래 틀기';}}))pb.textContent='멈추기';}
+  const kids=[h('div',{class:'row'},pb,extra,closeBtn()),h('h2',{style:'text-align:center'},t.team.trim()?`${t.team.trim()}의 노래`:'우리 모둠의 노래'),h('p',{class:'tune'},`멜로디: ${so.name}`),root];
+  stopMusic();const d=$('#dlg');if(d.open)d.replaceChildren(h('div',{class:'show'},kids));else show(kids);
+  if(auto)play();
 }
+function showCharter(teams,title){show(h('div',{class:'row'},closeBtn()),charter(teams,title));}
 const OBJ={'cell phone':['핸드폰','📱'],person:['사람','🧒'],book:['책','📖'],cup:['컵','🥤'],bottle:['병','🍾'],laptop:['노트북','💻'],keyboard:['키보드','⌨️'],remote:['리모컨','🎛️'],scissors:['가위','✂️'],clock:['시계','🕒'],apple:['사과','🍎'],banana:['바나나','🍌'],chair:['의자','🪑'],backpack:['가방','🎒']};
 const KO={"bicycle":"자전거","car":"자동차","motorcycle":"오토바이","airplane":"비행기","bus":"버스","train":"기차","truck":"트럭","boat":"배","traffic light":"신호등","fire hydrant":"소화전","stop sign":"정지 표지판","parking meter":"주차 요금기","bench":"벤치","bird":"새","cat":"고양이","dog":"강아지","horse":"말","sheep":"양","cow":"소","elephant":"코끼리","bear":"곰","zebra":"얼룩말","giraffe":"기린","umbrella":"우산","handbag":"손가방","tie":"넥타이","suitcase":"여행 가방","frisbee":"원반","skis":"스키","snowboard":"스노보드","sports ball":"공","kite":"연","baseball bat":"야구 방망이","baseball glove":"야구 장갑","skateboard":"스케이트보드","surfboard":"서핑보드","tennis racket":"테니스 채","wine glass":"와인 잔","fork":"포크","knife":"칼","spoon":"숟가락","bowl":"그릇","sandwich":"샌드위치","orange":"오렌지","broccoli":"브로콜리","carrot":"당근","hot dog":"핫도그","pizza":"피자","donut":"도넛","cake":"케이크","couch":"소파","potted plant":"화분","bed":"침대","dining table":"식탁","toilet":"변기","tv":"텔레비전","mouse":"마우스","microwave":"전자레인지","oven":"오븐","toaster":"토스터","sink":"세면대","refrigerator":"냉장고","vase":"꽃병","teddy bear":"곰 인형","hair drier":"드라이어","toothbrush":"칫솔"};
 const nm=c=>OBJ[c]?OBJ[c][0]:KO[c]||c;
@@ -299,7 +369,7 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
-const VER='20261221-3'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+const VER='20261221-4'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
 /* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
 async function freshen(){
   if(location.protocol!=='https:')return;
@@ -332,9 +402,9 @@ function clean(o){
   const id=str(o.id,40);if(!/^[a-z0-9]{8,40}$/.test(id))throw Error('id');
   const g=o.g===5?5:4,d=o.d||{},r={id,at:num(o.at,0,1e14,0),code:!!o.code,name:str(o.n,12).trim()||'이름 없음',grade:g,step:num(o.s,0,4,0)|0};
   if(g===4){
-    const m=arr(d.m),pat=a=>Array.from({length:8},(_,i)=>arr(a)[i]&1023);
-    r.d={team:str(d.t,12),topic:str(d.p,20),arts:[0,1].map(i=>{const a=arr(arr(d.a)[i]);return{w:str(a[0],60),d:str(a[1],60),y:str(a[2],60)};}),mel:{A:pat(m[0]),B:pat(m[1])},
-      seq:arr(d.s).slice(0,8).map(b=>({p:arr(b)[0]==='B'?'B':'A',n:num(arr(b)[1],1,4,1)|0})),bpm:num(d.b,60,160,100),inst:['triangle','sine','square'].includes(d.i)?d.i:'triangle',
+    const q=d.sg||{},id_=Object.hasOwn(SONGS,q.i)?q.i:'shark';
+    r.d={team:str(d.t,12),topic:str(d.p,20),arts:[0,1].map(i=>{const a=arr(arr(d.a)[i]);return{w:str(a[0],60),d:str(a[1],60),y:str(a[2],60)};}),song:{id:id_,w:[0,1,2,3].map(i=>str(arr(q.w)[i],20)),sp:num(q.sp,0,2,1)|0,
+        seq:arr(q.q).slice(0,8).map(b=>({p:arr(b)[0]==='c'?'c':id_==='shark'?num(arr(b)[0],0,3,0)|0:0,n:num(arr(b)[1],1,4,1)|0}))},
       pledge:str(d.pl,220),fb:arr(d.fb).slice(0,20).map(f=>({team:str(f&&f.team,12),good:str(f&&f.good,80),idea:str(f&&f.idea,80)}))};
   }else{
     const p=d.prog||{},q=d.po||{},acts=x=>arr(x).slice(0,6).filter(a=>a&&['say','voice','beep','color'].includes(a.t)).map(a=>({t:a.t,v:a.t==='color'?(/^#[0-9a-f]{6}$/i.test(a.v)?a.v:'#20264d'):str(a.v,50)}));
@@ -351,8 +421,8 @@ const save=()=>{};
 const TK='dc-teacher-v1';
 let rooms=[];try{const x=JSON.parse(localStorage.getItem(TK));if(Array.isArray(x))rooms=x.filter(r=>r&&/^\d{6}$/.test(r.code)).map(({code,grade,label,made})=>({code,grade,label,made}));}catch(e){}
 const write=()=>{try{localStorage.setItem(TK,JSON.stringify(rooms.map(({code,grade,label,made})=>({code,grade,label,made}))));}catch(e){}};
-const STEPNAMES={4:['디지털 시민이란','헌장 쓰기','배경음악','발표하기','내 약속'],5:['자가 진단','AI의 눈','AI 알리미','캠페인','발표와 약속']};
-const TABS={4:['헌장','남긴 의견','내 약속'],5:['포스터','AI 알리미','AI가 틀린 순간','실천 약속']};
+const STEPNAMES={4:['디지털 시민이란','헌장 쓰기','노래 만들기','발표하기','내 약속'],5:['자가 진단','AI의 눈','AI 알리미','캠페인','발표와 약속']};
+const TABS={4:['헌장','노래 가사','남긴 의견','내 약속'],5:['포스터','AI 알리미','AI가 틀린 순간','실천 약속']};
 let R=null,tab=0,status='',offs=[],live_=new Set(),D=null;
 const works=()=>Object.values(R.works);
 const online=id=>live_.has(id);
@@ -396,7 +466,6 @@ function enter(r){if(!rooms.some(x=>x.code===r.code))rooms.unshift(r);write();R=
 function exit(){closeRoom();stopMusic();R=null;draw();}
 
 /* ---------- 작품 보여 주기 ---------- */
-const hasMusic=d=>d&&[...d.mel.A,...d.mel.B].some(x=>x)&&d.seq.length>0;
 const cname=w=>w.d&&w.grade===4&&w.d.team.trim()||w.name;
 const asTeam=w=>({...w.d,team:cname(w)});
 const hasArt=w=>w.d&&w.d.arts.some(a=>a.w||a.d||a.y);
@@ -411,23 +480,24 @@ const fbEl=l=>l.length?h('div',{class:'stack'},l.map(x=>h('div',{},h('strong',{}
 const errEl=l=>l.length?h('ul',{style:'padding-left:20px;margin:0'},l.map(x=>h('li',{},`${x.a}: AI는 “${x.b}”라고 했어요`))):none('아직 기록이 없어요');
 function part(w,t){
   const d=w.d;if(!d)return none('방에 들어왔어요. 작품을 만들면 여기에 나타나요.');
-  if(w.grade===4)return [()=>hasArt(w)?charter([asTeam(w)]):none('아직 쓴 약속이 없어요'),()=>fbEl(d.fb),()=>d.pledge?h('p',{},d.pledge):none('아직 고른 약속이 없어요')][t]();
+  if(w.grade===4)return [()=>hasArt(w)?charter([asTeam(w)]):none('아직 쓴 약속이 없어요'),()=>lyricEl(d),()=>fbEl(d.fb),()=>d.pledge?h('p',{},d.pledge):none('아직 고른 약속이 없어요')][t]();
   return [()=>d.po.slogan.trim()?posterEl(d.po):none('아직 쓴 구호가 없어요'),()=>d.prog.yes.length||d.prog.no.length?progEl(d.prog):none('아직 넣은 블록이 없어요'),()=>errEl(d.errs),()=>d.act.trim()?h('p',{},d.act):none('아직 쓴 약속이 없어요')][t]();
 }
-let playing='';
-function musicBtn(w,cls){
-  const b=btn(playing===w.id?'음악 멈추기':'음악 듣기',()=>{
-    if(playing===w.id){stopMusic();return;}
-    if(playMusic(w.d,{end:()=>{playing='';b.textContent='음악 듣기';}})){playing=w.id;b.textContent='음악 멈추기';}
-  },cls,{disabled:!hasMusic(w.d)});return b;
+const lyricEl=d=>{if(!hasSong(d))return none('아직 쓴 가사가 없어요');const g=d.song,k=g.id==='shark'?'절':'줄';
+  return h('div',{},h('p',{class:'note'},SONGS[g.id].name),h('ol',{style:'list-style:none;margin:6px 0 0;padding:0'},g.w.map((x,i)=>h('li',{style:'font-size:19px'},h('span',{class:'note'},`${i+1}${k} `),syl(x).length?(g.id==='together'?'우리 모두 다 같이 ':'')+x.trim():'(빈칸)'))));};
+/* 노래방 화면에서 다른 모둠 노래로 넘기기 */
+function sing(id){
+  const list=works().filter(w=>hasSong(w.d)),i=list.findIndex(w=>w.id===id);if(i<0)return;
+  const mv=n=>sing(list[(i+n+list.length)%list.length].id);
+  showSong(asTeam(list[i]),{extra:list.length>1?[btn('이전 모둠',()=>mv(-1)),btn('다음 모둠',()=>mv(1))]:[]});
 }
+const singBtn=(w,cls)=>btn('노래 부르기',()=>sing(w.id),cls,{disabled:!hasSong(w.d)||!w.d.song.seq.length});
 function card(w){
   const on=online(w.id);
   return h('article',{class:'card',id:'c-'+w.id},h('header',{},h('span',{class:'dot'+(on?' live':''),title:on?'연결됨':'연결 끊김'}),h('b',{},cname(w)),h('span',{class:'note'},on?STEPNAMES[R.grade][w.step]:w.code?'코드로 받음':'연결 끊김')),
     h('div',{class:'body'},part(w,tab)),
-    h('div',{class:'row'},btn('크게 보기',()=>big(w.id),'small',{disabled:!w.d}),R.grade===4&&musicBtn(w,'small'),btn('내보내기',()=>{
+    h('div',{class:'row'},btn('크게 보기',()=>big(w.id),'small',{disabled:!w.d}),R.grade===4&&singBtn(w,'small'),btn('내보내기',()=>{
       if(!confirm(`${cname(w)}을(를) 방에서 내보내고 작품도 지울까요? 되돌릴 수 없어요.`)||!D)return;
-      if(playing===w.id)stopMusic();
       D.m.update(D.ref('rooms/'+R.code),{['kicked/'+w.id]:true,['on/'+w.id]:null,['works/'+w.id]:null}).catch(e=>setStatus(dbErr(e)));
     },'small',{'aria-label':cname(w)+' 내보내기'})));
 }
@@ -442,9 +512,9 @@ function count(){const e=$('#cnt');if(e)e.textContent=`들어온 모둠·학생 
 function big(id){
   stopMusic();const list=works().filter(w=>w.d),i=list.findIndex(w=>w.id===id);if(i<0)return;
   const w=list[i],d=w.d,mv=n=>big(list[(i+n+list.length)%list.length].id);
-  const nav=h('div',{class:'row'},list.length>1&&btn('이전',()=>mv(-1)),list.length>1&&btn('다음',()=>mv(1)),R.grade===4&&musicBtn(w,'go'),closeBtn());
+  const nav=h('div',{class:'row'},list.length>1&&btn('이전',()=>mv(-1)),list.length>1&&btn('다음',()=>mv(1)),R.grade===4&&singBtn(w,'go'),closeBtn());
   const box=(t,...k)=>h('div',{class:'panel'},h('h3',{style:'margin-bottom:10px'},t),k);
-  const kids=R.grade===4?[nav,hasArt(w)?charter([asTeam(w)]):none('아직 쓴 약속이 없어요'),h('div',{class:'two',style:'margin-top:24px'},box('친구 모둠에게 남긴 의견',fbEl(d.fb)),box('내가 지킬 약속',d.pledge||none('아직 고른 약속이 없어요')))]
+  const kids=R.grade===4?[nav,hasArt(w)?charter([asTeam(w)]):none('아직 쓴 약속이 없어요'),h('div',{class:'two',style:'margin-top:24px'},box('노래 가사',lyricEl(d)),box('친구 모둠에게 남긴 의견',fbEl(d.fb)),box('내가 지킬 약속',d.pledge||none('아직 고른 약속이 없어요')))]
     :[nav,h('h2',{},w.name),h('div',{class:'two'},posterEl(d.po,'poster'),h('div',{class:'stack'},box('AI 알리미',progEl(d.prog)),box('AI가 틀린 순간',errEl(d.errs)),box('일주일 실천 약속',d.act.trim()||none('아직 쓴 약속이 없어요'))))];
   const dl=$('#dlg');if(dl.open)dl.replaceChildren(h('div',{class:'show'},kids));else show(kids);
 }
@@ -488,7 +558,7 @@ function roomView(){
         try{const w=dec(ta.value);if(w.grade!==R.grade){cm.textContent=`${w.grade}학년 작품이에요. 이 방은 ${R.grade}학년 방이에요.`;return;}if(!D){cm.textContent='파이어베이스에 연결된 뒤 다시 눌러 주세요.';return;}D.set(`rooms/${R.code}/works/${w.id}`,{...pack(w),code:true,at:D.m.serverTimestamp()}).then(()=>{ta.value='';cm.textContent=`${cname(w)}의 작품을 추가했어요.`;}).catch(e=>cm.textContent=dbErr(e));}catch(e){cm.textContent='코드를 읽을 수 없어요. DC.부터 끝까지 모두 복사했는지 확인하세요.';}}),cm))))];
 }
 /* 확인을 마친 작품을 학생이 보내는 모양으로 되돌린다 */
-const pack=w=>({t:'work',id:w.id,n:w.name,g:w.grade,s:w.step,d:w.grade===5?w.d:{t:w.d.team,p:w.d.topic,a:w.d.arts.map(x=>[x.w,x.d,x.y]),m:[w.d.mel.A,w.d.mel.B],s:w.d.seq.map(x=>[x.p,x.n]),b:w.d.bpm,i:w.d.inst,pl:w.d.pledge,fb:w.d.fb}});
+const pack=w=>({t:'work',id:w.id,n:w.name,g:w.grade,s:w.step,d:w.grade===5?w.d:{t:w.d.team,p:w.d.topic,a:w.d.arts.map(x=>[x.w,x.d,x.y]),sg:{i:w.d.song.id,w:w.d.song.w,q:w.d.song.seq.map(x=>[x.p,x.n]),sp:w.d.song.sp},pl:w.d.pledge,fb:w.d.fb}});
 function draw(){
   document.body.className=R?'g'+R.grade:'';
   const k=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k;
