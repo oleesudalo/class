@@ -277,6 +277,17 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
+const VER='20261221-3'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+/* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
+async function freshen(){
+  if(location.protocol!=='https:')return;
+  try{
+    const v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
+    if(!/^[\w-]{1,30}$/.test(v)||v===VER||u.searchParams.get('v')===v)return;
+    u.searchParams.set('v',v);location.replace(u.href);
+  }catch(e){}
+}
+addEventListener('pageshow',freshen);
 let dbP=null;
 function db(){
   if(!dbP){const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
@@ -361,7 +372,7 @@ async function connect(first){
   try{d=await db();meta=await d.get(base+'/meta');}
   catch(e){if(room!==r)return;if(first){net.blocked=true;leaveRoom(dbErr(e));}else setTimeout(()=>room===r&&connect(false),5000);return;}
   if(room!==r)return;
-  if(!meta||meta.app!==APP){leaveRoom(first?'그 번호의 방이 없어요. 번호를 다시 확인해요.':'선생님이 방을 닫았어요.');return;}
+  if(!meta||meta.app!==APP){leaveRoom(first?'그 번호의 방이 없어요. 번호를 다시 확인해요. 번호가 맞다면 선생님 화면을 새로고침하고 방을 새로 만들어야 해요.':'선생님이 방을 닫았어요.');return;}
   room.grade=meta.grade===5?5:4;saveRoom();net.db=d;
   const me=`${base}/on/${r.id}`,bye=m=>{if(room!==r)return;setMe();leaveRoom(m);if(grade)go(0,0);};
   if(first)d.m.update(d.ref(`${base}/works/${r.id}`),{id:r.id,n:r.name,g:room.grade,at:d.m.serverTimestamp()}).catch(e=>{net.msg=dbErr(e);netDraw();});

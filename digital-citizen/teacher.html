@@ -299,6 +299,17 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
+const VER='20261221-3'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+/* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
+async function freshen(){
+  if(location.protocol!=='https:')return;
+  try{
+    const v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
+    if(!/^[\w-]{1,30}$/.test(v)||v===VER||u.searchParams.get('v')===v)return;
+    u.searchParams.set('v',v);location.replace(u.href);
+  }catch(e){}
+}
+addEventListener('pageshow',freshen);
 let dbP=null;
 function db(){
   if(!dbP){const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
@@ -457,7 +468,7 @@ function start(){
     m2.textContent='지우는 중이에요.';
     try{const f=await find(r.code);if(f)await within((await db()).set('rooms/'+r.code,null));rooms=rooms.filter(x=>x.code!==r.code);write();draw();}catch(x){m2.textContent=dbErr(x);}
   };
-  return h('div',{class:'pick'},h('h1',{},'디지털 시민 활동실 선생님용'),h('p',{class:'lead',style:'font-size:20px'},'방을 만들고 번호를 알려 주면, 학생이 만든 작품이 이 화면에 모여요.'),
+  return h('div',{class:'pick'},h('h1',{},'디지털 시민 활동실 선생님용'),h('p',{class:'lead',style:'font-size:20px'},'방을 만들고 번호를 알려 주면, 학생이 만든 작품이 이 화면에 모여요. ',h('span',{class:'note'},'버전 '+VER)),
     h('div',{class:'two'},v.el,h('div',{class:'stack'},h('h2',{},'지난 방'),rooms.length?rooms.map(r=>h('div',{class:'item'},h('div',{style:'flex:1'},h('b',{},r.label),h('p',{class:'note'},`${r.code}, ${r.grade}학년, ${new Date(r.made).toLocaleDateString('ko-KR')}`)),
       btn('열기',()=>open(r.code),'small',{'aria-label':r.label+' 열기'}),btn('지우기',()=>del(r),'small',{'aria-label':r.label+' 지우기'}))):h('p',{class:'none'},'이 컴퓨터에서 연 방이 없어요.'),
       h('form',{class:'row',style:'align-items:flex-end',onsubmit:e=>{e.preventDefault();const c=F1.code.replace(/\D/g,'');if(c.length!==6){m2.textContent='방 번호는 숫자 6자리예요.';return;}open(c);}},
