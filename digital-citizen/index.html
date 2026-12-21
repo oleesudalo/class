@@ -60,13 +60,9 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 /* 첫 화면 */
 .pick{max-width:1100px;margin:0 auto;padding:5vh 24px 40px}
 .pick h1{font-size:clamp(38px,5.4vw,64px)}
-.doors{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px}
-.door{border:0;text-align:left;color:#fff;border-radius:18px;padding:28px 30px 0;overflow:hidden;display:flex;flex-direction:column;min-height:410px}
-.door b{font:400 46px/1 var(--head)}
-.door span{font-size:19px;margin-top:10px;font-weight:600}
-.door svg{margin-top:auto;width:100%;height:230px;display:block;transition:transform .25s}
-.door:hover svg{transform:translateY(-8px)}
-.door.a{background:var(--red)} .door.b{background:var(--green)}
+.art2{background:var(--ink);border-radius:18px;margin-top:24px;padding:28px 20px 0;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.art2 svg{width:100%;height:230px;display:block}
+.solo{flex:1 0 100%;border-top:1px solid var(--line);padding-top:12px}
 
 /* 퀴즈 */
 .quiz{list-style:none;padding:0;margin:0;display:grid;gap:12px}
@@ -149,7 +145,7 @@ dialog{border:0;width:100vw;height:100vh;max-width:none;max-height:none;padding:
 .show .row{justify-content:center;margin-bottom:20px}
 .show canvas{max-height:calc(100vh - 130px);width:auto;max-width:100%}
 #print{display:none}
-@media(max-width:900px){.bar nav{order:3;flex:1 0 100%!important}.two,.doors{grid-template-columns:minmax(0,1fr)}.door{min-height:330px}.bar{padding:8px 14px}main{padding:20px 14px 50px}.charter{padding:28px 24px}.show .charter{padding:32px 26px}h2{font-size:29px}}
+@media(max-width:900px){.bar nav{order:3;flex:1 0 100%!important}.two{grid-template-columns:minmax(0,1fr)}.bar{padding:8px 14px}main{padding:20px 14px 50px}.charter{padding:28px 24px}.show .charter{padding:32px 26px}h2{font-size:29px}}
 @media(max-width:480px){.grid{grid-template-columns:44px repeat(8,minmax(0,1fr));padding:8px;gap:3px}.quiz li{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{body{background:#fff}#app,dialog{display:none!important}#print{display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.charter li{break-inside:avoid}}
@@ -333,7 +329,7 @@ let grade=0, step=0, cleanup=null;
 let room=null;try{const r=JSON.parse(localStorage.getItem('dc-room'));if(r&&/^\d{6}$/.test(r.code)&&r.id)room=r;}catch(e){}
 let myId='';try{myId=localStorage.getItem('dc-me')||'';}catch(e){}
 const setMe=()=>{myId=newId();try{localStorage.setItem('dc-me',myId);}catch(e){}};if(!myId)setMe();
-const net={state:'off',msg:'',offs:[],db:null};
+const net={state:'off',msg:'',blocked:false,offs:[],db:null};
 const saveRoom=()=>{try{room?localStorage.setItem('dc-room',JSON.stringify(room)):localStorage.removeItem('dc-room');}catch(e){}};
 function snapshot(g){
   const a=S.g4,b=S.g5;
@@ -359,11 +355,11 @@ function leaveRoom(msg=''){
 }
 /* first: 처음 들어가는 중이면 실패를 바로 알리고, 아니면 조용히 다시 시도 */
 async function connect(first){
-  drop();net.state='ing';net.msg='';netDraw();
+  drop();net.state='ing';net.msg='';net.blocked=false;netDraw();
   const r=room,base='rooms/'+r.code;
   let d,meta;
   try{d=await db();meta=await d.get(base+'/meta');}
-  catch(e){if(room!==r)return;if(first)leaveRoom(dbErr(e));else setTimeout(()=>room===r&&connect(false),5000);return;}
+  catch(e){if(room!==r)return;if(first){net.blocked=true;leaveRoom(dbErr(e));}else setTimeout(()=>room===r&&connect(false),5000);return;}
   if(room!==r)return;
   if(!meta||meta.app!==APP){leaveRoom(first?'그 번호의 방이 없어요. 번호를 다시 확인해요.':'선생님이 방을 닫았어요.');return;}
   room.grade=meta.grade===5?5:4;saveRoom();net.db=d;
@@ -393,7 +389,8 @@ function joinBox(){
     }},
     h('label',{class:'f'},'방 번호',h('input',{value:F0.code,inputmode:'numeric',maxlength:7,autocomplete:'off',placeholder:'숫자 6자리','data-k':'jc',oninput:e=>F0.code=e.target.value})),
     h('label',{class:'f'},'모둠 이름이나 별명',h('input',{value:F0.name,maxlength:12,autocomplete:'off',placeholder:'예) 반짝별','data-k':'jn',oninput:e=>F0.name=e.target.value})),
-    h('button',{class:'btn go','data-k':'jb'},'방 들어가기'),h('p',{class:'msg',role:'status'},net.msg));
+    h('button',{class:'btn go','data-k':'jb'},'방 들어가기'),h('p',{class:'msg',role:'status'},net.msg),
+    net.blocked&&h('div',{class:'solo'},h('p',{},'계속 안 되면 선생님께 말하고, 방 없이 시작해요. 작품은 마지막에 코드로 보낼 수 있어요.'),h('div',{class:'row',style:'margin-top:8px'},btn('4학년 활동 하기',()=>go(4,0),'small'),btn('5학년 활동 하기',()=>go(5,0),'small'))));
 }
 
 /* ---------- 차시 구성 ---------- */
@@ -420,13 +417,9 @@ function go(g,s){
 
 function home(){
   const svg=s=>{const d=document.createElement('div');d.innerHTML=s;return d.firstElementChild;};
-  return h('div',{class:'pick'},h('h1',{},'디지털 시민 활동실'),h('p',{class:'lead',style:'font-size:20px'},'선생님이 알려 준 방 번호로 들어가요. 혼자 해 볼 때는 학년을 눌러요.'),joinBox(),
-    h('div',{class:'doors'},
-      h('button',{class:'door a',onclick:()=>go(4,0)},h('b',{},'4학년'),h('span',{},'디지털 시민 헌장을 쓰고 배경음악을 만들어요'),
-        svg('<svg viewBox="0 0 440 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M70 24h300v220H70z" fill="#fff"/><path d="M80 34h280v220H80z" fill="none" stroke="#20264d" stroke-width="2"/><path d="M150 62h140" stroke="#20264d" stroke-width="10"/><path d="M108 100h190M108 124h150" stroke="#b9c5da" stroke-width="7"/><g><path fill="#c9303a" d="M108 152h26v20h-26z"/><path fill="#6b46b8" d="M138 176h26v20h-26z"/><path fill="#1f62b5" d="M168 152h26v20h-26z"/><path fill="#08765b" d="M198 200h26v20h-26z"/><path fill="#c67c00" d="M228 176h26v20h-26z"/></g><g transform="rotate(-8 316 170)"><rect x="284" y="140" width="62" height="62" rx="7" fill="none" stroke="#c9303a" stroke-width="5"/><path d="m300 170 11 13 21-26" fill="none" stroke="#c9303a" stroke-width="7"/></g></svg>')),
-      h('button',{class:'door b',onclick:()=>go(5,0)},h('b',{},'5학년'),h('span',{},'AI 알리미를 코딩하고 디지털 웰빙을 알려요'),
-        svg('<svg viewBox="0 0 440 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="150" y="30" width="132" height="230" rx="18" fill="#20264d"/><rect x="161" y="48" width="110" height="200" rx="6" fill="#dfe8f4"/><path d="M184 118q12 12 24 0M224 118q12 12 24 0" fill="none" stroke="#20264d" stroke-width="6" stroke-linecap="round"/><path d="M206 150q10 8 20 0" fill="none" stroke="#20264d" stroke-width="5" stroke-linecap="round"/><path d="M126 58V14h48M258 14h48v44M126 180v44M306 180v44" fill="none" stroke="#ffd23f" stroke-width="8"/><g fill="none" stroke="#fff" stroke-width="7"><path d="M320 92h28l-28 34h28"/><path d="M362 46h34l-34 42h34"/></g></svg>'))),
-    h('p',{class:'note',style:'margin-top:22px'},'방에 들어가면 만든 작품이 인터넷에 저장되고 선생님 화면에 보여요. 이름 대신 별명을 써요. 카메라 영상과 자가 진단 답은 보내지 않아요.'));
+  return h('div',{class:'pick'},h('h1',{},'디지털 시민 활동실'),h('p',{class:'lead',style:'font-size:20px'},'선생님이 알려 준 방 번호를 넣고 들어가요.'),joinBox(),
+    h('div',{class:'art2','aria-hidden':'true'},svg('<svg viewBox="0 0 440 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M70 24h300v220H70z" fill="#fff"/><path d="M80 34h280v220H80z" fill="none" stroke="#20264d" stroke-width="2"/><path d="M150 62h140" stroke="#20264d" stroke-width="10"/><path d="M108 100h190M108 124h150" stroke="#b9c5da" stroke-width="7"/><g><path fill="#c9303a" d="M108 152h26v20h-26z"/><path fill="#6b46b8" d="M138 176h26v20h-26z"/><path fill="#1f62b5" d="M168 152h26v20h-26z"/><path fill="#08765b" d="M198 200h26v20h-26z"/><path fill="#c67c00" d="M228 176h26v20h-26z"/></g><g transform="rotate(-8 316 170)"><rect x="284" y="140" width="62" height="62" rx="7" fill="none" stroke="#c9303a" stroke-width="5"/><path d="m300 170 11 13 21-26" fill="none" stroke="#c9303a" stroke-width="7"/></g></svg>'),svg('<svg viewBox="0 0 440 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="150" y="30" width="132" height="230" rx="18" fill="#08765b"/><rect x="161" y="48" width="110" height="200" rx="6" fill="#dfe8f4"/><path d="M184 118q12 12 24 0M224 118q12 12 24 0" fill="none" stroke="#20264d" stroke-width="6" stroke-linecap="round"/><path d="M206 150q10 8 20 0" fill="none" stroke="#20264d" stroke-width="5" stroke-linecap="round"/><path d="M126 58V14h48M258 14h48v44M126 180v44M306 180v44" fill="none" stroke="#ffd23f" stroke-width="8"/><g fill="none" stroke="#fff" stroke-width="7"><path d="M320 92h28l-28 34h28"/><path d="M362 46h34l-34 42h34"/></g></svg>')),
+    h('p',{class:'note',style:'margin-top:18px'},'만든 작품은 인터넷에 저장되고 선생님 화면에 보여요. 이름 대신 별명을 써요. 카메라 영상과 자가 진단 답은 보내지 않아요.'));
 }
 
 /* ========== 4학년 ========== */
