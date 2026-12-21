@@ -279,8 +279,18 @@ async function drawPoster(cv,p){
   if(p.team.trim()){c.font=`28px ${F}`;c.textAlign='right';c.fillText(p.team.trim(),W-60,1180);}
 }
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
-const PRE='dc-room-v1-';
-const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
+const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
+let dbP=null;
+function db(){
+  if(!dbP){const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+    dbP=Promise.all([import(u+'app.js'),import(u+'database.js')]).then(([a,m])=>{const d=m.getDatabase(a.initializeApp(FB));
+      return {m,ref:p=>m.ref(d,p),get:p=>within(m.get(m.ref(d,p))).then(x=>x.val()),set:(p,v)=>m.set(m.ref(d,p),v),on:(p,f,e)=>m.onValue(m.ref(d,p),x=>f(x.val()),e)};});
+    dbP.catch(()=>dbP=null);}
+  return dbP;
+}
+const within=(p,ms=12000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('timeout')),ms))]);
+const dbErr=e=>/permission/i.test(String(e&&(e.code||e.message)))?'파이어베이스 규칙이 막고 있어요. 데이터베이스 규칙을 확인해 주세요.':'파이어베이스에 연결되지 않아요. 인터넷을 확인하고 다시 눌러요.';
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const enc=o=>'DC.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function dec(s){
@@ -291,7 +301,7 @@ function dec(s){
 const arr=x=>Array.isArray(x)?x:[], str=(x,n)=>String(x??'').slice(0,n), num=(x,a,b,d)=>Number.isFinite(+x)?Math.min(b,Math.max(a,+x)):d;
 function clean(o){
   const id=str(o.id,40);if(!/^[a-z0-9]{8,40}$/.test(id))throw Error('id');
-  const g=o.g===5?5:4,d=o.d||{},r={id,name:str(o.n,12).trim()||'이름 없음',grade:g,step:num(o.s,0,4,0)|0};
+  const g=o.g===5?5:4,d=o.d||{},r={id,at:num(o.at,0,1e14,0),code:!!o.code,name:str(o.n,12).trim()||'이름 없음',grade:g,step:num(o.s,0,4,0)|0};
   if(g===4){
     const m=arr(d.m),pat=a=>Array.from({length:8},(_,i)=>arr(a)[i]&1023);
     r.d={team:str(d.t,12),topic:str(d.p,20),arts:[0,1].map(i=>{const a=arr(arr(d.a)[i]);return{w:str(a[0],60),d:str(a[1],60),y:str(a[2],60)};}),mel:{A:pat(m[0]),B:pat(m[1])},
@@ -323,7 +333,7 @@ let grade=0, step=0, cleanup=null;
 let room=null;try{const r=JSON.parse(localStorage.getItem('dc-room'));if(r&&/^\d{6}$/.test(r.code)&&r.id)room=r;}catch(e){}
 let myId='';try{myId=localStorage.getItem('dc-me')||'';}catch(e){}
 const setMe=()=>{myId=newId();try{localStorage.setItem('dc-me',myId);}catch(e){}};if(!myId)setMe();
-const net={state:'off',msg:'',peer:null,conn:null,try:0,seen:0,timer:0};
+const net={state:'off',msg:'',offs:[],db:null};
 const saveRoom=()=>{try{room?localStorage.setItem('dc-room',JSON.stringify(room)):localStorage.removeItem('dc-room');}catch(e){}};
 function snapshot(g){
   const a=S.g4,b=S.g5;
@@ -332,40 +342,38 @@ function snapshot(g){
       :{prog:b.prog,errs:b.errs.slice(-20),po:b.po,name:b.name,act:b.shown?b.act:''}};
 }
 let pushT=0;
-function push(){clearTimeout(pushT);pushT=setTimeout(()=>{if(net.state==='on'&&net.conn&&net.conn.open&&grade&&grade===room.grade)net.conn.send(snapshot(grade));},500);}
+function push(){clearTimeout(pushT);pushT=setTimeout(()=>{
+  if(!room||!net.db||!grade||grade!==room.grade)return;
+  net.db.set(`rooms/${room.code}/works/${room.id}`,{...snapshot(grade),at:net.db.m.serverTimestamp()}).catch(e=>{net.msg=dbErr(e);netDraw();});
+},700);}
 function netDraw(){
   const label=!room?'방 들어가기':net.state==='on'?`${room.code} 방 연결됨`:'선생님과 다시 연결하는 중';
   document.querySelectorAll('.netbtn').forEach(b=>{b.textContent=label;b.classList.toggle('live',net.state==='on');});
   const j=$('#join');if(j)swap(j,joinBox());
 }
-function drop(){clearTimeout(net.try);clearInterval(net.timer);const p=net.peer;net.peer=net.conn=null;if(p)p.destroy();}
-function leaveRoom(msg=''){drop();room=null;saveRoom();net.state='off';net.msg=msg;netDraw();}
+function drop(){clearTimeout(pushT);net.offs.forEach(f=>f());net.offs=[];net.db=null;}
+function leaveRoom(msg=''){
+  const d=net.db,r=room;drop();
+  if(d&&r)d.set(`rooms/${r.code}/on/${r.id}`,null).catch(()=>{});
+  room=null;saveRoom();net.state='off';net.msg=msg;netDraw();
+}
 /* first: 처음 들어가는 중이면 실패를 바로 알리고, 아니면 조용히 다시 시도 */
 async function connect(first){
   drop();net.state='ing';net.msg='';netDraw();
-  const r=room;
-  const fail=msg=>{if(room!==r||net.state==='off')return;if(first){leaveRoom(msg);return;}drop();net.state='ing';netDraw();net.try=setTimeout(()=>connect(false),4000);};
-  try{if(!window.Peer)await script(PEERJS);}catch(e){fail('연결 프로그램을 불러오지 못했어요. 인터넷을 확인하고 다시 눌러요.');return;}
+  const r=room,base='rooms/'+r.code;
+  let d,meta;
+  try{d=await db();meta=await d.get(base+'/meta');}
+  catch(e){if(room!==r)return;if(first)leaveRoom(dbErr(e));else setTimeout(()=>room===r&&connect(false),5000);return;}
   if(room!==r)return;
-  const p=net.peer=new Peer(),mine=()=>net.peer===p;
-  net.try=setTimeout(()=>mine()&&net.state!=='on'&&fail('선생님 화면과 연결되지 않아요. 같은 와이파이인지 확인하고 다시 눌러요.'),15000);
-  p.on('error',e=>mine()&&fail(e.type==='peer-unavailable'?'그 번호의 방이 없어요. 번호를 다시 확인해요.':'선생님 화면과 연결되지 않아요. 인터넷을 확인하고 다시 눌러요.'));
-  p.on('open',()=>{
-    if(!mine())return;
-    const c=net.conn=p.connect(PRE+r.code,{reliable:true,serialization:'json'});
-    c.on('open',()=>c.send({t:'hello',id:r.id,n:r.name}));
-    c.on('data',m=>{
-      if(!mine()||!m)return;net.seen=Date.now();
-      if(m.t==='hi'){
-        clearTimeout(net.try);room.grade=m.g===5?5:4;saveRoom();net.state='on';
-        clearInterval(net.timer);net.timer=setInterval(()=>{if(Date.now()-net.seen>90000)fail();else if(c.open)c.send({t:'ping'});},10000);
-        if(first){first=false;go(room.grade,0);}
-        netDraw();push();
-      }
-      if(m.t==='bye'){leaveRoom('선생님이 방에서 내보냈어요. 다시 들어가려면 방 번호를 넣어요.');if(grade)go(0,0);}
-    });
-    c.on('close',()=>mine()&&fail('선생님 화면과 연결이 끊겼어요. 다시 눌러요.'));
-  });
+  if(!meta||meta.app!==APP){leaveRoom(first?'그 번호의 방이 없어요. 번호를 다시 확인해요.':'선생님이 방을 닫았어요.');return;}
+  room.grade=meta.grade===5?5:4;saveRoom();net.db=d;
+  const me=`${base}/on/${r.id}`,bye=m=>{if(room!==r)return;setMe();leaveRoom(m);if(grade)go(0,0);};
+  if(first)d.m.update(d.ref(`${base}/works/${r.id}`),{id:r.id,n:r.name,g:room.grade,at:d.m.serverTimestamp()}).catch(e=>{net.msg=dbErr(e);netDraw();});
+  net.offs.push(
+    d.on('.info/connected',v=>{if(room!==r)return;net.state=v?'on':'ing';if(v){d.m.onDisconnect(d.ref(me)).remove();d.set(me,true).catch(()=>{});}netDraw();}),
+    d.on(`${base}/kicked/${r.id}`,v=>v&&bye('선생님이 방에서 내보냈어요. 다시 들어가려면 방 번호를 넣어요.')),
+    d.on(base+'/meta',v=>!v&&bye('선생님이 방을 닫았어요.')));
+  if(first)go(room.grade,0);else{netDraw();push();}
 }
 const F0={code:(location.hash.match(/^#(\d{6})$/)||['',''])[1],name:''};
 function hasWork(){const f=fresh();return ['g4','g5'].some(k=>JSON.stringify(S[k])!==JSON.stringify(f[k]));}
@@ -418,7 +426,7 @@ function home(){
         svg('<svg viewBox="0 0 440 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M70 24h300v220H70z" fill="#fff"/><path d="M80 34h280v220H80z" fill="none" stroke="#20264d" stroke-width="2"/><path d="M150 62h140" stroke="#20264d" stroke-width="10"/><path d="M108 100h190M108 124h150" stroke="#b9c5da" stroke-width="7"/><g><path fill="#c9303a" d="M108 152h26v20h-26z"/><path fill="#6b46b8" d="M138 176h26v20h-26z"/><path fill="#1f62b5" d="M168 152h26v20h-26z"/><path fill="#08765b" d="M198 200h26v20h-26z"/><path fill="#c67c00" d="M228 176h26v20h-26z"/></g><g transform="rotate(-8 316 170)"><rect x="284" y="140" width="62" height="62" rx="7" fill="none" stroke="#c9303a" stroke-width="5"/><path d="m300 170 11 13 21-26" fill="none" stroke="#c9303a" stroke-width="7"/></g></svg>')),
       h('button',{class:'door b',onclick:()=>go(5,0)},h('b',{},'5학년'),h('span',{},'AI 알리미를 코딩하고 디지털 웰빙을 알려요'),
         svg('<svg viewBox="0 0 440 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="150" y="30" width="132" height="230" rx="18" fill="#20264d"/><rect x="161" y="48" width="110" height="200" rx="6" fill="#dfe8f4"/><path d="M184 118q12 12 24 0M224 118q12 12 24 0" fill="none" stroke="#20264d" stroke-width="6" stroke-linecap="round"/><path d="M206 150q10 8 20 0" fill="none" stroke="#20264d" stroke-width="5" stroke-linecap="round"/><path d="M126 58V14h48M258 14h48v44M126 180v44M306 180v44" fill="none" stroke="#ffd23f" stroke-width="8"/><g fill="none" stroke="#fff" stroke-width="7"><path d="M320 92h28l-28 34h28"/><path d="M362 46h34l-34 42h34"/></g></svg>'))),
-    h('p',{class:'note',style:'margin-top:22px'},'방에 들어가면 만든 작품이 선생님 화면에 보여요. 카메라 영상과 자가 진단 답은 보내지 않아요.'));
+    h('p',{class:'note',style:'margin-top:22px'},'방에 들어가면 만든 작품이 인터넷에 저장되고 선생님 화면에 보여요. 이름 대신 별명을 써요. 카메라 영상과 자가 진단 답은 보내지 않아요.'));
 }
 
 /* ========== 4학년 ========== */

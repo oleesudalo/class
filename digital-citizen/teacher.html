@@ -301,8 +301,18 @@ async function drawPoster(cv,p){
   if(p.team.trim()){c.font=`28px ${F}`;c.textAlign='right';c.fillText(p.team.trim(),W-60,1180);}
 }
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
-const PRE='dc-room-v1-';
-const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
+const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
+let dbP=null;
+function db(){
+  if(!dbP){const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+    dbP=Promise.all([import(u+'app.js'),import(u+'database.js')]).then(([a,m])=>{const d=m.getDatabase(a.initializeApp(FB));
+      return {m,ref:p=>m.ref(d,p),get:p=>within(m.get(m.ref(d,p))).then(x=>x.val()),set:(p,v)=>m.set(m.ref(d,p),v),on:(p,f,e)=>m.onValue(m.ref(d,p),x=>f(x.val()),e)};});
+    dbP.catch(()=>dbP=null);}
+  return dbP;
+}
+const within=(p,ms=12000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('timeout')),ms))]);
+const dbErr=e=>/permission/i.test(String(e&&(e.code||e.message)))?'파이어베이스 규칙이 막고 있어요. 데이터베이스 규칙을 확인해 주세요.':'파이어베이스에 연결되지 않아요. 인터넷을 확인하고 다시 눌러요.';
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const enc=o=>'DC.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function dec(s){
@@ -313,7 +323,7 @@ function dec(s){
 const arr=x=>Array.isArray(x)?x:[], str=(x,n)=>String(x??'').slice(0,n), num=(x,a,b,d)=>Number.isFinite(+x)?Math.min(b,Math.max(a,+x)):d;
 function clean(o){
   const id=str(o.id,40);if(!/^[a-z0-9]{8,40}$/.test(id))throw Error('id');
-  const g=o.g===5?5:4,d=o.d||{},r={id,name:str(o.n,12).trim()||'이름 없음',grade:g,step:num(o.s,0,4,0)|0};
+  const g=o.g===5?5:4,d=o.d||{},r={id,at:num(o.at,0,1e14,0),code:!!o.code,name:str(o.n,12).trim()||'이름 없음',grade:g,step:num(o.s,0,4,0)|0};
   if(g===4){
     const m=arr(d.m),pat=a=>Array.from({length:8},(_,i)=>arr(a)[i]&1023);
     r.d={team:str(d.t,12),topic:str(d.p,20),arts:[0,1].map(i=>{const a=arr(arr(d.a)[i]);return{w:str(a[0],60),d:str(a[1],60),y:str(a[2],60)};}),mel:{A:pat(m[0]),B:pat(m[1])},
@@ -332,60 +342,51 @@ function clean(o){
 const save=()=>{};
 /* ---------- 방 기록 ---------- */
 const TK='dc-teacher-v1';
-let rooms=[];try{const x=JSON.parse(localStorage.getItem(TK));if(Array.isArray(x))rooms=x.filter(r=>r&&/^\d{6}$/.test(r.code)&&r.works);}catch(e){}
-let storeT=0,storeMsg='';
-const write=()=>{try{localStorage.setItem(TK,JSON.stringify(rooms));storeMsg='';}catch(e){storeMsg='저장 공간이 부족해 작품이 저장되지 않고 있어요. 지난 방을 지워 주세요.';}};
-const store=()=>{clearTimeout(storeT);storeT=setTimeout(write,600);};
-addEventListener('pagehide',write);
+let rooms=[];try{const x=JSON.parse(localStorage.getItem(TK));if(Array.isArray(x))rooms=x.filter(r=>r&&/^\d{6}$/.test(r.code)).map(({code,grade,label,made})=>({code,grade,label,made}));}catch(e){}
+const write=()=>{try{localStorage.setItem(TK,JSON.stringify(rooms.map(({code,grade,label,made})=>({code,grade,label,made}))));}catch(e){}};
 const STEPNAMES={4:['디지털 시민이란','헌장 쓰기','배경음악','발표하기','내 약속'],5:['자가 진단','AI의 눈','AI 알리미','캠페인','발표와 약속']};
 const TABS={4:['헌장','남긴 의견','내 약속'],5:['포스터','AI 알리미','AI가 틀린 순간','실천 약속']};
-let R=null,tab=0,peer=null,conns=new Map(),status='',opening=0,retry=0;
+let R=null,tab=0,status='',offs=[],live_=new Set(),D=null;
 const works=()=>Object.values(R.works);
-const online=id=>{const c=conns.get(id);return !!(c&&c.open);};
+const online=id=>live_.has(id);
 
-/* ---------- 연결 ---------- */
-function closePeer(){clearTimeout(retry);const p=peer;peer=null;conns.clear();if(p)p.destroy();}
-function setStatus(t){status=t;const e=$('#st');if(e)e.textContent=[t,storeMsg].filter(Boolean).join(' ');}
-async function openPeer(isNew){
-  closePeer();const r=R;setStatus('방을 여는 중이에요.');
-  const again=(msg,ms=5000)=>{if(R!==r)return;closePeer();setStatus(msg);retry=setTimeout(()=>openPeer(false),ms);};
-  try{if(!window.Peer)await script(PEERJS);}catch(e){again('연결 프로그램을 불러오지 못했어요. 인터넷을 확인하세요. 계속 다시 시도하고 있어요.');return;}
-  if(R!==r)return;
-  const p=peer=new Peer(PRE+r.code),mine=()=>peer===p;
-  p.on('open',()=>{if(mine()){opening=0;setStatus('방이 열려 있어요. 이 창을 닫으면 학생 연결이 끊겨요.');}});
-  p.on('disconnected',()=>{if(mine()&&!p.destroyed){setStatus('새 학생을 받을 수 있게 다시 연결하는 중이에요.');setTimeout(()=>{if(mine()&&!p.destroyed&&p.disconnected)p.reconnect();},2000);}});
-  p.on('error',e=>{
-    if(!mine())return;
-    if(e.type==='unavailable-id'){
-      if(isNew&&!works().length){r.code=newCode();write();draw();openPeer(true);return;}
-      again(++opening>4?'이 방이 다른 창에서 열려 있는 것 같아요. 그 창을 닫으면 여기서 열려요.':'방을 다시 여는 중이에요. 잠시 기다려 주세요.');return;
-    }
-    if(['network','server-error','socket-error','socket-closed','browser-incompatible','ssl-unavailable'].includes(e.type))again('인터넷이나 학교망 때문에 방을 열지 못했어요. 계속 다시 시도하고 있어요. 안 되면 아래의 작품 코드로 모을 수 있어요.');
-  });
-  p.on('connection',c=>{
-    let id='';
-    c.on('data',m=>{
-      if(!mine()||!m||typeof m!=='object')return;
-      c.seen=Date.now();
-      if(m.t==='ping'){c.send({t:'pong'});return;}
-      if(m.t==='hello'){
-        const i=str(m.id,40);if(!/^[a-z0-9]{8,40}$/.test(i))return;
-        if(!R.works[i]&&works().length>=80){c.close();return;}
-        id=i;const old=conns.get(id);conns.set(id,c);if(old&&old!==c)old.close();
-        if(!R.works[id])R.works[id]={id,name:str(m.n,12).trim()||'이름 없음',grade:R.grade,step:0,d:null,at:Date.now()};else R.works[id].name=str(m.n,12).trim()||R.works[id].name;
-        c.send({t:'hi',g:R.grade});store();drawCard(id);return;
-      }
-      if(m.t==='work'&&id){try{const w=clean({...m,id});if(w.grade!==R.grade)return;put(w);}catch(e){}}
-    });
-    const off=()=>{if(id&&conns.get(id)===c){conns.delete(id);if(mine())drawCard(id);}};
-    c.on('close',off);c.on('error',off);c.off_=off;
-  });
+/* ---------- 파이어베이스 ---------- */
+function setStatus(t){status=t;const e=$('#st');if(e)e.textContent=t;}
+function closeRoom(){offs.forEach(f=>f());offs=[];live_=new Set();D=null;}
+async function listen(){
+  closeRoom();const r=R,base='rooms/'+r.code;setStatus('방을 여는 중이에요.');
+  let d;try{d=await db();}catch(e){if(R===r){setStatus(dbErr(e)+' 계속 다시 시도하고 있어요.');setTimeout(()=>R===r&&!D&&listen(),5000);}return;}
+  if(R!==r)return;D=d;
+  const bad=e=>setStatus(dbErr(e));
+  offs.push(
+    d.on('.info/connected',v=>setStatus(v?'방이 열려 있어요. 작품은 파이어베이스에 저장돼요.':'파이어베이스에 연결하는 중이에요.')),
+    d.on(base+'/works',v=>{
+      const seen=new Set();let gone=false;
+      for(const [id,o] of Object.entries(v||{})){try{const w=clean({...o,id});if(w.grade!==r.grade)continue;if(!o.d)w.d=null;seen.add(id);const old=r.works[id];
+        if(!old||JSON.stringify(old)!==JSON.stringify(w)){r.works[id]=w;drawCard(id);}}catch(e){}}
+      for(const id of Object.keys(r.works))if(!seen.has(id)){delete r.works[id];gone=true;}
+      if(gone)draw();
+    },bad),
+    d.on(base+'/on',v=>{const n=new Set(Object.keys(v||{})),ch=[...new Set([...n,...live_])].filter(i=>n.has(i)!==live_.has(i));live_=n;ch.forEach(i=>r.works[i]&&drawCard(i));count();},bad));
 }
-setInterval(()=>{for(const c of [...conns.values()])if(Date.now()-c.seen>90000){c.off_();c.close();}},10000);
-function put(w){w.at=Date.now();R.works[w.id]=w;store();drawCard(w.id);}
-const newCode=()=>{let c;do c=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);while(rooms.some(r=>r.code===c));return c;};
-function enter(r,isNew){R=r;tab=0;opening=0;draw();openPeer(isNew);}
-function exit(){closePeer();stopMusic();write();R=null;draw();}
+/* 비어 있는 번호를 찾아 새 방을 만든다 */
+async function create(grade,label){
+  const d=await db();
+  for(let k=0;k<8;k++){
+    const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+    if(await d.get(`rooms/${code}/meta`))continue;
+    const r={code,grade,label,made:Date.now()};
+    await within(d.set(`rooms/${code}/meta`,{app:APP,grade,label,made:r.made}));
+    return r;
+  }
+  throw Error('code');
+}
+async function find(code){
+  const m=await (await db()).get(`rooms/${code}/meta`);
+  return m&&m.app===APP?{code,grade:m.grade===5?5:4,label:str(m.label,20)||code,made:num(m.made,0,1e14,0)}:null;
+}
+function enter(r){if(!rooms.some(x=>x.code===r.code))rooms.unshift(r);write();R={...r,works:{}};tab=0;draw();listen();}
+function exit(){closeRoom();stopMusic();R=null;draw();}
 
 /* ---------- 작품 보여 주기 ---------- */
 const hasMusic=d=>d&&[...d.mel.A,...d.mel.B].some(x=>x)&&d.seq.length>0;
@@ -418,9 +419,9 @@ function card(w){
   return h('article',{class:'card',id:'c-'+w.id},h('header',{},h('span',{class:'dot'+(on?' live':''),title:on?'연결됨':'연결 끊김'}),h('b',{},cname(w)),h('span',{class:'note'},on?STEPNAMES[R.grade][w.step]:w.code?'코드로 받음':'연결 끊김')),
     h('div',{class:'body'},part(w,tab)),
     h('div',{class:'row'},btn('크게 보기',()=>big(w.id),'small',{disabled:!w.d}),R.grade===4&&musicBtn(w,'small'),btn('내보내기',()=>{
-      if(!confirm(`${cname(w)}을(를) 방에서 내보내고 작품도 지울까요? 되돌릴 수 없어요.`))return;
-      const c=conns.get(w.id);if(c){conns.delete(w.id);try{c.send({t:'bye'});}catch(e){}setTimeout(()=>c.close(),800);}
-      if(playing===w.id)stopMusic();delete R.works[w.id];store();draw();
+      if(!confirm(`${cname(w)}을(를) 방에서 내보내고 작품도 지울까요? 되돌릴 수 없어요.`)||!D)return;
+      if(playing===w.id)stopMusic();
+      D.m.update(D.ref('rooms/'+R.code),{['kicked/'+w.id]:true,['on/'+w.id]:null,['works/'+w.id]:null}).catch(e=>setStatus(dbErr(e)));
     },'small',{'aria-label':cname(w)+' 내보내기'})));
 }
 function drawCard(id){
@@ -445,14 +446,26 @@ const ban=()=>works().filter(hasArt).map(asTeam);
 /* ---------- 화면 ---------- */
 const studentUrl=location.protocol==='https:'?new URL('./',location.href).href:'';
 let pick={grade:4,label:''};
+const F1={code:''};
 function start(){
+  const msg=h('p',{class:'msg',role:'status'}),busy=(b,on)=>{b.disabled=on;};
   const v=live(()=>h('div',{class:'panel stack',style:'padding:26px 28px'},h('h2',{},'새 방 만들기'),
     h('fieldset',{},h('legend',{},'학년'),h('div',{class:'chips'},[4,5].map(g=>chip(g+'학년',pick.grade===g,()=>{pick.grade=g;v.redraw();})))),
-    field('방 이름 (선생님만 보여요)',pick,'label',{max:20,ph:'예) 4학년 2반'}),
-    btn('방 만들기',()=>{const r={code:newCode(),grade:pick.grade,label:pick.label.trim()||pick.grade+'학년',made:Date.now(),works:{}};pick.label='';rooms.unshift(r);write();enter(r,true);},'go')));
+    field('방 이름',pick,'label',{max:20,ph:'예) 4학년 2반'}),
+    btn('방 만들기',async e=>{const b=e.currentTarget;busy(b,true);msg.textContent='방을 만드는 중이에요.';
+      try{const r=await create(pick.grade,pick.label.trim()||pick.grade+'학년');pick.label='';enter(r);}catch(x){msg.textContent=dbErr(x);busy(b,false);}},'go'),msg));
+  const m2=h('p',{class:'msg',role:'status'});
+  const open=async code=>{m2.textContent='방을 찾는 중이에요.';try{const r=await find(code);if(!r){m2.textContent='그 번호의 방이 없어요.';return;}const i=rooms.findIndex(x=>x.code===code);if(i>=0)rooms[i]=r;enter(r);}catch(x){m2.textContent=dbErr(x);}};
+  const del=async r=>{
+    if(!confirm(`${r.label} (${r.code}) 방과 학생 작품을 파이어베이스에서 모두 지울까요? 되돌릴 수 없어요.`))return;
+    m2.textContent='지우는 중이에요.';
+    try{const f=await find(r.code);if(f)await within((await db()).set('rooms/'+r.code,null));rooms=rooms.filter(x=>x.code!==r.code);write();draw();}catch(x){m2.textContent=dbErr(x);}
+  };
   return h('div',{class:'pick'},h('h1',{},'디지털 시민 활동실 선생님용'),h('p',{class:'lead',style:'font-size:20px'},'방을 만들고 번호를 알려 주면, 학생이 만든 작품이 이 화면에 모여요.'),
-    h('div',{class:'two'},v.el,h('div',{class:'stack'},h('h2',{},'지난 방'),rooms.length?rooms.map(r=>h('div',{class:'item'},h('div',{style:'flex:1'},h('b',{},r.label),h('p',{class:'note'},`${r.code}, ${r.grade}학년, ${new Date(r.made).toLocaleDateString('ko-KR')}, 작품 ${Object.keys(r.works).length}개`)),
-      btn('열기',()=>enter(r,false),'small',{'aria-label':r.label+' 열기'}),btn('지우기',()=>{if(confirm(`${r.label} 방과 작품을 모두 지울까요? 되돌릴 수 없어요.`)){rooms=rooms.filter(x=>x!==r);write();draw();}},'small',{'aria-label':r.label+' 지우기'}))):h('p',{class:'none'},'만든 방이 없어요. 방과 작품은 이 컴퓨터의 브라우저에만 저장돼요.'))));
+    h('div',{class:'two'},v.el,h('div',{class:'stack'},h('h2',{},'지난 방'),rooms.length?rooms.map(r=>h('div',{class:'item'},h('div',{style:'flex:1'},h('b',{},r.label),h('p',{class:'note'},`${r.code}, ${r.grade}학년, ${new Date(r.made).toLocaleDateString('ko-KR')}`)),
+      btn('열기',()=>open(r.code),'small',{'aria-label':r.label+' 열기'}),btn('지우기',()=>del(r),'small',{'aria-label':r.label+' 지우기'}))):h('p',{class:'none'},'이 컴퓨터에서 연 방이 없어요.'),
+      h('form',{class:'row',style:'align-items:flex-end',onsubmit:e=>{e.preventDefault();const c=F1.code.replace(/\D/g,'');if(c.length!==6){m2.textContent='방 번호는 숫자 6자리예요.';return;}open(c);}},
+        h('div',{style:'flex:1;min-width:200px'},field('다른 컴퓨터에서 만든 방 번호',F1,'code',{max:7,ph:'숫자 6자리'})),h('button',{class:'btn'},'방 열기')),m2)));
 }
 function roomView(){
   const g=R.grade,cm=h('p',{class:'msg',role:'status'}),ta=h('textarea',{class:'in',rows:3,'aria-label':'작품 코드',placeholder:'DC.로 시작하는 코드를 붙여 넣어요'});
@@ -465,8 +478,10 @@ function roomView(){
       !works().length&&h('p',{id:'wait',class:'none',style:'font-size:20px;margin-top:20px'},'아직 들어온 학생이 없어요. 번호를 크게 보여 주고 학생용 앱에서 들어오게 하세요.'),
       h('div',{class:'cards'},works().map(card)),
       h('details',{},h('summary',{},'방에 못 들어오는 학생의 작품 코드로 받기'),h('div',{class:'panel',style:'max-width:760px'},h('p',{class:'note',style:'margin-bottom:10px'},'학생이 발표 단계에서 “작품 코드 복사”를 눌러 보내 준 코드를 붙여 넣으세요.'),ta,h('div',{class:'row',style:'margin-top:10px'},btn('작품 추가',()=>{
-        try{const w=dec(ta.value);if(w.grade!==R.grade){cm.textContent=`${w.grade}학년 작품이에요. 이 방은 ${R.grade}학년 방이에요.`;return;}w.code=true;put(w);ta.value='';cm.textContent=`${cname(w)}의 작품을 추가했어요.`;}catch(e){cm.textContent='코드를 읽을 수 없어요. DC.부터 끝까지 모두 복사했는지 확인하세요.';}}),cm))))];
+        try{const w=dec(ta.value);if(w.grade!==R.grade){cm.textContent=`${w.grade}학년 작품이에요. 이 방은 ${R.grade}학년 방이에요.`;return;}if(!D){cm.textContent='파이어베이스에 연결된 뒤 다시 눌러 주세요.';return;}D.set(`rooms/${R.code}/works/${w.id}`,{...pack(w),code:true,at:D.m.serverTimestamp()}).then(()=>{ta.value='';cm.textContent=`${cname(w)}의 작품을 추가했어요.`;}).catch(e=>cm.textContent=dbErr(e));}catch(e){cm.textContent='코드를 읽을 수 없어요. DC.부터 끝까지 모두 복사했는지 확인하세요.';}}),cm))))];
 }
+/* 확인을 마친 작품을 학생이 보내는 모양으로 되돌린다 */
+const pack=w=>({t:'work',id:w.id,n:w.name,g:w.grade,s:w.step,d:w.grade===5?w.d:{t:w.d.team,p:w.d.topic,a:w.d.arts.map(x=>[x.w,x.d,x.y]),m:[w.d.mel.A,w.d.mel.B],s:w.d.seq.map(x=>[x.p,x.n]),b:w.d.bpm,i:w.d.inst,pl:w.d.pledge,fb:w.d.fb}});
 function draw(){
   document.body.className=R?'g'+R.grade:'';
   const k=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k;
