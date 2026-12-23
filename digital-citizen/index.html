@@ -391,7 +391,7 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
-const VER='20261223-4'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+const VER='20261223-5'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
 /* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
 async function freshen(){
   if(location.protocol!=='https:')return;
@@ -467,7 +467,7 @@ const GAMES={4:{
   vote:['눈에 띄는 포스터상','똑똑한 알리미상','따라 하고 싶은 구호상']}};
 const MODES={quiz:'스피드 퀴즈',hunt:'찾아라! 위험한 곳',vote:'우리 반 시상식'};
 const modeName=(m,g)=>m==='hunt'&&g===5?'찾아라! 이상한 곳':MODES[m];
-const SECS={quiz:15,hunt:60};
+const SECS={quiz:10,hunt:60};
 /* 방의 ctl 값. step이 -1이면 학생이 자유롭게 넘긴다 */
 function cleanCtl(v){
   v=v&&typeof v==='object'?v:{};
