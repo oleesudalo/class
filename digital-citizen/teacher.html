@@ -124,6 +124,41 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 .show .row{position:sticky;top:0;z-index:1}
 @media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}}
 
+/* 다 함께 하기 */
+.steps button:disabled{opacity:.4;cursor:default}.steps button:disabled:hover{background:none}
+.lock{background:var(--sun);border-radius:20px;padding:3px 14px;font-weight:600;font-size:15px}
+.demo .home,.demo .netbtn{display:none}
+.qz{max-width:980px;margin:0 auto}
+.qno{font:400 22px var(--head);color:var(--soft)}
+.qz h2{font-size:clamp(28px,3.8vw,46px);margin:4px 0 22px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{display:flex;align-items:center;gap:14px;border:4px solid transparent;border-radius:14px;color:#fff;padding:16px 20px;min-height:92px;text-align:left;font-size:clamp(18px,2.1vw,26px);font-weight:600;line-height:1.35}
+.opt span{flex:1}.opt b{font:400 1.7em/1 var(--head)}.opt em,.ln em{font-style:normal}
+.o0{background:#1f62b5}.o1{background:#c2410a}.o2{background:#08765b}.o3{background:#8a3aa8}
+.ox2 .opt{min-height:150px;justify-content:center}.ox2 .opt span{flex:none}
+.opt[aria-pressed=true]{border-color:var(--ink);outline:5px solid var(--sun)}
+.opt.dim{opacity:.35}.opt.right{outline:6px solid var(--sun)}
+button.opt:disabled,button.ln:disabled{cursor:default}
+.why2{background:var(--paper);border-radius:12px;padding:16px 20px;margin-top:16px;font-size:clamp(18px,2vw,24px)}
+.post{background:var(--paper);border-radius:14px;padding:20px;display:grid;gap:8px}
+.ln{border:2px solid var(--line);border-radius:10px;background:#fff;padding:11px 16px;text-align:left;font-size:clamp(18px,2vw,25px);display:block;width:100%}
+.ln[aria-pressed=true]{background:#ffe9a3;border-color:var(--ink)}
+.ln.bad{border:3px solid var(--red)}.ln.bad em{display:block;color:var(--red);font-weight:600;font-size:.86em}
+.ln.dim{opacity:.5}
+.time{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:0 auto 14px;max-width:980px}
+.time i{display:block;height:100%;background:var(--main)}
+.result{text-align:center;margin:18px auto 0;font:400 clamp(24px,3vw,36px)/1.4 var(--head)}
+.podium{list-style:none;margin:20px auto;padding:0;max-width:560px;display:grid;gap:10px}
+.podium li{background:var(--paper);border-radius:12px;padding:12px 20px;display:flex;gap:16px;align-items:center;font:400 26px var(--head)}
+.podium .p0{background:var(--sun);font-size:36px}.podium span{flex:1;text-align:left}
+.show .qno{text-align:center}.podium em{font-style:normal}
+.prize{text-align:center;padding:5vh 0}.prize h2{font-size:clamp(30px,5vw,60px)}
+.prize .who{font:400 clamp(44px,9vw,110px)/1.2 var(--head);color:var(--main);margin-top:16px}
+.conf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.conf i{position:absolute;top:-20px;width:12px;height:18px;animation:fall 2.5s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(max-width:560px){.opts:not(.ox2){grid-template-columns:minmax(0,1fr)}.opt{min-height:64px}}
+
 /* 블록 */
 .blk{border-radius:10px;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600;min-height:52px}
 .blk select,.blk input{border:0;border-radius:18px;min-height:36px;padding:3px 12px;background:#fff;color:var(--ink);font-weight:400;max-width:100%}
@@ -369,7 +404,7 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
-const VER='20261221-4'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+const VER='20261223-1'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
 /* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
 async function freshen(){
   if(location.protocol!=='https:')return;
@@ -414,6 +449,70 @@ function clean(o){
   }
   return r;
 }
+/* ---------- 다 함께 하기: 화면 맞추기와 놀이 ---------- */
+/* 퀴즈: [문제, 고를 것, 정답 번호, 까닭] / 찾기: 글마다 [문장, 찾을 까닭(없으면 0)] */
+const OX=['맞아요','아니에요'];
+const GAMES={4:{
+  quiz:[['비밀번호로 가장 안전한 것은 무엇일까요?',['1234','내 생일','글자와 숫자를 섞은 긴 암호','내 이름'],2,'다른 사람이 짐작하기 어려울수록 안전해요.'],
+    ['친한 친구에게는 내 비밀번호를 알려 줘도 된다.',OX,1,'친한 사이라도 비밀번호는 알려 주지 않아요. 도움이 필요하면 보호자에게 말해요.'],
+    ['게임에서 모르는 사람이 “아이템 줄게, 집 주소 알려 줘”라고 해요. 어떻게 할까요?',['주소를 알려 준다','답하지 않고 어른에게 알린다','친구 주소를 알려 준다','아이템부터 받는다'],1,'사는 곳을 묻는 사람에게는 답하지 말고 믿을 수 있는 어른에게 알려요.'],
+    ['내가 그린 그림에도 저작권이 있다.',OX,0,'유명한 작가가 아니어도 작품을 만들면 저작권이 생겨요.'],
+    ['친구의 그림을 발표 자료에 쓰고 싶어요. 가장 먼저 할 일은?',['친구에게 물어본다','이름을 지운다','색을 조금 바꾼다','몰래 저장한다'],0,'먼저 허락을 받고, 누가 그렸는지도 함께 적어요.'],
+    ['대화방에서 한 친구만 놀림을 받고 있어요. 좋은 행동은?',['같이 웃는다','못 본 척한다','멈추자고 말하고 어른에게 알린다','다른 방에 알린다'],2,'직접 말하기 어려우면 대화를 남겨 두고 어른에게 알려요.'],
+    ['AI가 알려 준 답은 언제나 맞다.',OX,1,'AI도 틀릴 수 있어요. 책이나 믿을 만한 누리집에서 다시 확인해요.'],
+    ['한번 올린 사진은 지워도 어딘가에 남을 수 있다.',OX,0,'누군가 저장했거나 퍼뜨렸을 수 있어요. 올리기 전에 한 번 더 생각해요.']],
+  hunt:[['반짝이의 생일 글','모르는 사람이 보면 위험한 곳',[['오늘 생일이라 정말 신났다!',0],['나는 별빛초 4학년 2반이야.','다니는 학교와 반이 드러나요'],['케이크는 초코 맛이었어.',0],['우리 집은 별빛아파트 101동이야.','사는 곳이 드러나요'],['친구들아, 축하해 줘서 고마워.',0],['궁금하면 010-0000-0000으로 전화해!','전화번호가 드러나요']]],
+    ['우리 모둠 대화방','디지털 시민답지 않은 곳',[['다들 숙제했어?',0],['게임 비밀번호 알려 줄게. star1234야.','비밀번호는 나누지 않아요'],['내일 체육복 챙기자.',0],['짝꿍이 자는 사진 올린다ㅋㅋ','사진은 허락을 받고 올려요'],['이 링크 누르면 게임 돈이 공짜래. 빨리 눌러!','수상한 링크는 누르지 않아요'],['오늘 급식 맛있었지?',0]]],
+    ['고래 발표 자료','고쳐야 할 곳',[['우리 모둠은 고래를 조사했어요.',0],['그림은 인터넷에서 그냥 가져왔는데 비밀이에요.','허락과 출처가 필요해요'],['고래는 새끼에게 젖을 먹여요.',0],['글은 다른 모둠 것을 그대로 베꼈어요.','우리 말로 다시 써야 해요'],['사진은 우리가 직접 찍었어요.',0],['AI가 쓴 글은 확인하지 않고 넣었어요.','AI가 쓴 글도 맞는지 확인해요']]]],
+  vote:['가사가 좋은 노래상','가장 신나는 노래상','꼭 지키고 싶은 약속상']},
+5:{
+  quiz:[['AI가 자신 있게 말하면 그 답은 언제나 맞다.',OX,1,'AI는 틀린 답도 자신 있게 말할 수 있어요. 다시 확인해요.'],
+    ['밤늦게까지 밝은 화면을 보면 어떤 일이 생길 수 있을까요?',['잠들기 어려워진다','눈이 더 좋아진다','키가 바로 큰다','아무 일도 없다'],0,'잠자기 전에는 화면을 끄고 몸을 쉬게 해요.'],
+    ['화면을 오래 보았을 때 눈을 쉬게 하는 방법은?',['화면을 더 가까이 본다','가끔 먼 곳을 본다','어두운 방에서 본다','밝기를 가장 높인다'],1,'먼 곳을 보고 눈을 깜빡이면 눈이 쉴 수 있어요.'],
+    ['알림이 자꾸 와서 숙제에 집중할 수 없어요. 어떻게 할까요?',['올 때마다 본다','알림을 끄고 폰을 멀리 둔다','숙제를 그만둔다','폰을 하나 더 쓴다'],1,'눈에 보이지 않는 곳에 두면 집중하기 쉬워요.'],
+    ['AI가 만든 가짜 사진은 진짜처럼 보일 수 있다.',OX,0,'사진만 보고 믿지 말고 누가 올렸는지 확인해요.'],
+    ['AI에게 물어볼 때 쓰지 말아야 할 것은?',['궁금한 낱말','우리 집 주소와 전화번호','동물 이름','수학 문제 푸는 방법'],1,'내가 쓴 글이 어딘가에 저장될 수 있어요. 개인정보는 쓰지 않아요.'],
+    ['걸으면서 스마트폰을 보아도 앞을 잘 살필 수 있다.',OX,1,'화면을 보는 동안에는 자동차나 사람을 놓치기 쉬워요.'],
+    ['디지털 웰빙이란 무엇일까요?',['기기를 하나도 안 쓰는 것','가장 비싼 기기를 쓰는 것','기기를 건강하고 알맞게 쓰는 것','기기를 온종일 쓰는 것'],2,'기기를 잘 쓰고, 쉴 때는 쉬는 것이 디지털 웰빙이에요.']],
+  hunt:[['AI가 쓴 우리나라 소개','사실과 다른 곳',[['세종 대왕은 훈민정음을 만들었어요.',0],['세종 대왕은 이 소식을 스마트폰으로 알렸어요.','그때는 스마트폰이 없었어요'],['독도는 우리나라 동쪽 바다에 있어요.',0],['우리나라에서 가장 높은 산은 남산이에요.','한라산처럼 더 높은 산이 많아요'],['한글날은 10월 9일이에요.',0],['한 해는 열세 달이에요.','한 해는 열두 달이에요']]],
+    ['AI가 쓴 동물 이야기','사실과 다른 곳',[['고래는 물고기예요.','고래는 새끼에게 젖을 먹이는 포유류예요'],['문어는 다리가 여덟 개예요.',0],['펭귄은 하늘을 높이 날아요.','펭귄은 날지 못하고 헤엄을 잘 쳐요'],['나비는 애벌레 때를 거쳐요.',0],['거미는 곤충이에요.','거미는 다리가 여덟 개라 곤충이 아니에요'],['올챙이가 자라면 개구리가 돼요.',0]]],
+    ['반짝이의 하루','디지털 습관을 고칠 곳',[['아침에 일어나 물을 마셨다.',0],['밥을 먹는 내내 영상을 봤다.','밥 먹을 때는 화면을 꺼요'],['쉬는 시간에 친구와 공놀이를 했다.',0],['횡단보도를 건너며 메시지를 보냈다.','걸을 때는 폰을 넣어요'],['숙제할 때는 알림을 껐다.',0],['불을 끄고 누워 새벽까지 게임을 했다.','잠자기 전에는 폰을 멀리 둬요']]]],
+  vote:['눈에 띄는 포스터상','똑똑한 알리미상','따라 하고 싶은 구호상']}};
+const MODES={quiz:'스피드 퀴즈',hunt:'찾아라! 위험한 곳',vote:'우리 반 시상식'};
+const modeName=(m,g)=>m==='hunt'&&g===5?'찾아라! 이상한 곳':MODES[m];
+const SECS={quiz:20,hunt:60};
+/* 방의 ctl 값. step이 -1이면 학생이 자유롭게 넘긴다 */
+function cleanCtl(v){
+  v=v&&typeof v==='object'?v:{};
+  const o=(x,f)=>Object.fromEntries(Object.entries(x&&typeof x==='object'?x:{}).filter(([k])=>/^[a-z0-9]{8,40}$/.test(k)).slice(0,80).map(([k,y])=>[k,f(y)]));
+  const n=x=>num(x,0,9999,0)|0;
+  return {step:num(v.step,-1,4,-1)|0,at:num(v.at,0,1e14,0),mode:Object.hasOwn(MODES,v.mode)?v.mode:'',run:/^[a-f0-9]{8}$/.test(v.run)?v.run:'',i:num(v.i,0,7,0)|0,
+    ph:['ask','show','end'].includes(v.ph)?v.ph:'ask',end:num(v.end,0,1e14,0),pts:o(v.pts,n),gain:o(v.gain,n),cand:o(v.cand,x=>str(x,12)),
+    top:arr(v.top).slice(0,5).map(x=>[str(arr(x)[0],12),n(arr(x)[1])]),win:arr(v.win).slice(0,6).map(x=>str(x,12))};
+}
+/* 퀴즈와 찾기 문제 화면. pick은 지금 고른 것, onpick이 없으면 보기만 한다 */
+function quizEl(c,g,{pick='',onpick,tally}={}){
+  const Q=GAMES[g][c.mode][c.i],showing=c.ph==='show',list=GAMES[g][c.mode].length;
+  if(!Q)return h('p',{},'다음 문제를 기다려요.');
+  const head=h('p',{class:'qno'},`${c.i+1} / ${list}`);
+  if(c.mode==='quiz')return h('div',{class:'qz'},head,h('h2',{},Q[0]),h('div',{class:'opts'+(Q[1]===OX?' ox2':'')},Q[1].map((t,i)=>h(onpick?'button':'div',{type:onpick?'button':null,class:`opt o${i}`+(showing?(i===Q[2]?' right':' dim'):''),'data-k':'o'+i,'aria-pressed':onpick?String(pick===String(i)):null,disabled:showing,onclick:onpick&&(()=>onpick(String(i)))},
+      h('b',{'aria-hidden':'true'},Q[1]===OX?'○✕'[i]:i+1),h('span',{},t),showing&&tally&&h('em',{},(tally[i]||0)+'명')))),
+    showing&&h('p',{class:'why2'},h('strong',{},`정답: ${Q[1][Q[2]]}. `),Q[3]));
+  const sel=new Set(pick.split(',').filter(Boolean)),bad=Q[2].filter(x=>x[1]).length;
+  return h('div',{class:'qz'},head,h('h2',{},`${Q[1]} ${bad}군데를 찾아라!`),h('div',{class:'post'},h('h3',{},Q[0]),Q[2].map(([t,w],i)=>h(onpick?'button':'div',{type:onpick?'button':null,class:'ln'+(showing?(w?' bad':' dim'):''),'data-k':'l'+i,'aria-pressed':onpick?String(sel.has(String(i))):null,disabled:showing,
+      onclick:onpick&&(()=>{const s=String(i);if(sel.has(s))sel.delete(s);else if(sel.size>=bad){onpick(null,bad);return;}else sel.add(s);onpick([...sel].sort().join(','));})},h('span',{},t),showing&&!!w&&h('em',{},w,tally&&` (${tally[i]||0}명이 찾음)`)))));
+}
+/* 답 하나의 점수. rank는 맞힌 사람 가운데 몇 번째로 답했는지 */
+function score(mode,Q,c,rank){
+  if(mode==='quiz')return c===String(Q[2])?10+([5,3,1][rank]||0):0;
+  const bad=Q[2].map((x,i)=>x[1]?String(i):null).filter(Boolean),s=[...new Set(c.split(','))],hit=s.filter(x=>bad.includes(x)).length;
+  return hit*5+(hit===bad.length?5:0);
+}
+function podium(top){return h('ol',{class:'podium'},top.map(([n,p])=>{const i=top.findIndex(x=>x[1]===p);return h('li',{class:'p'+i},h('b',{},i+1),h('span',{},n),h('em',{},p+'점'));}));}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return h('span');
+  return h('div',{class:'conf','aria-hidden':'true'},Array.from({length:40},(_,i)=>h('i',{style:`left:${(i*37)%100}%;background:${['#ffd23f','#c9303a','#1f62b5','#0a9a72','#b03a78'][i%5]};animation-delay:${(i%10)*.12}s;animation-duration:${2.2+(i%7)*.25}s`})));
+}
 /*#end*/
 
 const save=()=>{};
@@ -429,7 +528,7 @@ const online=id=>live_.has(id);
 
 /* ---------- 파이어베이스 ---------- */
 function setStatus(t){status=t;const e=$('#st');if(e)e.textContent=t;}
-function closeRoom(){offs.forEach(f=>f());offs=[];live_=new Set();D=null;}
+function closeRoom(){C=cleanCtl(null);A={};offs.forEach(f=>f());offs=[];live_=new Set();D=null;}
 async function listen(){
   closeRoom();const r=R,base='rooms/'+r.code;setStatus('방을 여는 중이에요.');
   let d;try{d=await db();}catch(e){if(R===r){setStatus(dbErr(e)+' 계속 다시 시도하고 있어요.');setTimeout(()=>R===r&&!D&&listen(),5000);}return;}
@@ -444,6 +543,7 @@ async function listen(){
       for(const id of Object.keys(r.works))if(!seen.has(id)){delete r.works[id];gone=true;}
       if(gone)draw();
     },bad),
+    d.on(base+'/ctl',gotCtl,bad),d.on(base+'/ans',gotAns,bad),
     d.on(base+'/on',v=>{const n=new Set(Object.keys(v||{})),ch=[...new Set([...n,...live_])].filter(i=>n.has(i)!==live_.has(i));live_=n;ch.forEach(i=>r.works[i]&&drawCard(i));count();},bad));
 }
 /* 비어 있는 번호를 찾아 새 방을 만든다 */
@@ -463,7 +563,7 @@ async function find(code){
   return m&&m.app===APP?{code,grade:m.grade===5?5:4,label:str(m.label,20)||code,made:num(m.made,0,1e14,0)}:null;
 }
 function enter(r){if(!rooms.some(x=>x.code===r.code))rooms.unshift(r);write();R={...r,works:{}};tab=0;draw();listen();}
-function exit(){closeRoom();stopMusic();R=null;draw();}
+function exit(){if(C.mode&&!confirm('놀이를 하는 중이에요. 방에서 나가면 학생 화면은 놀이에 머물러요. 나갈까요?'))return;closeRoom();stopMusic();R=null;draw();}
 
 /* ---------- 작품 보여 주기 ---------- */
 const cname=w=>w.d&&w.grade===4&&w.d.team.trim()||w.name;
@@ -551,7 +651,7 @@ function roomView(){
     h('main',{class:'wide'},h('div',{class:'row',style:'gap:14px 24px'},h('div',{},h('p',{style:'font-weight:600'},'방 번호'),h('div',{class:'code'},R.code.slice(0,3)+' '+R.code.slice(3))),btn('번호 크게 보여 주기',showCode,'go'),studentUrl&&btn('학생 링크 복사',async e=>{const b=e.currentTarget;b.textContent=await copy(studentUrl+'#'+R.code)?'복사했어요':'복사하지 못했어요';setTimeout(()=>b.textContent='학생 링크 복사',2000);}),
         g===4&&btn('우리 반 헌장 보기',()=>showCharter(ban(),'우리 반 디지털 시민 헌장'),'',{id:'ban'}),g===4&&btn('우리 반 헌장 인쇄',()=>printEl(charter(ban(),'우리 반 디지털 시민 헌장')),'',{id:'banp'})),
       h('p',{class:'msg',id:'st',role:'status',style:'margin:8px 0 16px'},status),
-      h('div',{class:'chips',role:'group','aria-label':'볼 작품'},TABS[g].map((t,i)=>chip(t,tab===i,()=>{tab=i;draw();}))),
+      ctlPanel(),h('div',{class:'chips',role:'group','aria-label':'볼 작품'},TABS[g].map((t,i)=>chip(t,tab===i,()=>{tab=i;draw();}))),
       !works().length&&h('p',{id:'wait',class:'none',style:'font-size:20px;margin-top:20px'},'아직 들어온 학생이 없어요. 번호를 크게 보여 주고 학생용 앱에서 들어오게 하세요.'),
       h('div',{class:'cards'},works().map(card)),
       h('details',{},h('summary',{},'방에 못 들어오는 학생의 작품 코드로 받기'),h('div',{class:'panel',style:'max-width:760px'},h('p',{class:'note',style:'margin-bottom:10px'},'학생이 발표 단계에서 “작품 코드 복사”를 눌러 보내 준 코드를 붙여 넣으세요.'),ta,h('div',{class:'row',style:'margin-top:10px'},btn('작품 추가',()=>{
@@ -559,6 +659,82 @@ function roomView(){
 }
 /* 확인을 마친 작품을 학생이 보내는 모양으로 되돌린다 */
 const pack=w=>({t:'work',id:w.id,n:w.name,g:w.grade,s:w.step,d:w.grade===5?w.d:{t:w.d.team,p:w.d.topic,a:w.d.arts.map(x=>[x.w,x.d,x.y]),sg:{i:w.d.song.id,w:w.d.song.w,q:w.d.song.seq.map(x=>[x.p,x.n]),sp:w.d.song.sp},pl:w.d.pledge,fb:w.d.fb}});
+/* ---------- 함께 하기: 학생 화면 넘기기와 놀이 ---------- */
+let C=cleanCtl(null),A={},frame=null;
+const STEPTAB={4:[0,0,1,1,3],5:[0,2,1,0,3]};
+const setCtl=o=>{if(!D)return setStatus('파이어베이스에 연결된 뒤 다시 눌러 주세요.');const n={...C,...o,at:Date.now()};return D.set(`rooms/${R.code}/ctl`,n).catch(e=>setStatus(dbErr(e)));};
+const setStep=s=>{setCtl({step:s});};
+const pname=id=>R.works[id]?cname(R.works[id]):'';
+const keyNow=()=>C.run+'-'+(C.mode==='vote'?'v':C.i);
+const ansNow=()=>Object.entries(A[keyNow()]||{}).filter(([id,x])=>R.works[id]&&x).map(([id,x])=>({id,c:str(x.c,130),at:num(x.at,0,1e14,0)}));
+function gotCtl(v){
+  const o=C;C=cleanCtl(v);
+  if(C.step>=0&&C.step!==o.step){tab=STEPTAB[R.grade][C.step];draw();}else{const e=$('#ctl');if(e)swap(e,ctlPanel());}
+  if(frame&&C.step>=0&&frame.step!==C.step){frame.step=C.step;frame.el.src=demoUrl(C.step);}
+  if(C.mode&&(C.mode!==o.mode||C.run!==o.run||C.i!==o.i||C.ph!==o.ph)){if(!o.mode||$('#dlg').querySelector('.game'))gameDlg();}
+  else if(!C.mode&&o.mode&&$('#dlg').querySelector('.game'))$('#dlg').close();
+}
+function gotAns(v){A=v&&typeof v==='object'?v:{};const e=$('#acnt');if(e)e.textContent=acnt();}
+const acnt=()=>`${C.mode==='vote'?'투표':'답'}한 학생·모둠 ${ansNow().length} / ${works().filter(w=>online(w.id)).length}`;
+function startGame(mode){
+  const cand={};
+  if(mode==='vote'){works().filter(w=>w.d&&(R.grade===4?hasArt(w)||hasSong(w.d):w.d.po.slogan.trim()||w.d.prog.yes.length||w.d.prog.no.length)).slice(0,60).forEach(w=>cand[w.id]=cname(w));
+    if(Object.keys(cand).length<2){setStatus('시상식은 작품을 만든 모둠이 둘 이상일 때 열 수 있어요.');return;}}
+  else if(!works().length){setStatus('학생이 한 명 이상 들어온 뒤에 시작해 주세요.');return;}
+  if(!D)return setCtl({});
+  A={};audio();
+  D.set(`rooms/${R.code}/ans`,null).then(()=>setCtl({mode,run:newId().slice(0,8),i:0,ph:'ask',end:Date.now()+(SECS[mode]||0)*1000,pts:{},gain:{},cand,top:[],win:[]})).catch(e=>setStatus(dbErr(e)));
+}
+function reveal(){
+  if(C.ph!=='ask'||!C.mode)return;
+  if(C.mode==='vote'){prize(0);return;}
+  const Q=GAMES[R.grade][C.mode][C.i],gain={},pts={...C.pts};let rank=0;
+  ansNow().sort((a,b)=>a.at-b.at).forEach(a=>{const p=score(C.mode,Q,a.c,rank);if(p&&C.mode==='quiz')rank++;gain[a.id]=p;});
+  works().forEach(w=>{if(gain[w.id]!==undefined||pts[w.id]!==undefined||online(w.id))pts[w.id]=(pts[w.id]||0)+(gain[w.id]||0);});
+  const top=Object.entries(pts).filter(([id,p])=>R.works[id]&&p).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,p])=>[pname(id),p]);
+  C={...C,ph:'show',gain,pts,top};beep('올라가기');setCtl({ph:'show',gain,pts,top});gameDlg();
+}
+function prize(k){
+  const n={};ansNow().forEach(a=>{const id=a.c.split(',')[k];if(id&&id!==a.id&&Object.hasOwn(C.cand,id))n[id]=(n[id]||0)+1;});
+  const m=Math.max(0,...Object.values(n)),win=Object.keys(n).filter(id=>n[id]===m).slice(0,6).map(id=>C.cand[id]);
+  if(win.length)[523,659,784,1047].forEach((f,i)=>tone(f,audio().currentTime+.05+i*.14,.4,'triangle',.25));
+  setCtl({ph:'show',i:k,win});
+}
+function nextQ(){
+  const last=C.mode==='vote'?3:GAMES[R.grade][C.mode].length;
+  if(C.i+1>=last){beep('올라가기');setCtl({ph:'end'});}
+  else if(C.mode==='vote')prize(C.i+1);
+  else{beep('딩동');setCtl({i:C.i+1,ph:'ask',gain:{},end:Date.now()+SECS[C.mode]*1000});}
+}
+const stopGame=()=>setCtl({mode:'',ph:'ask',i:0,gain:{},cand:{},win:[],top:[],pts:{}});
+function gameDlg(){
+  frame=null;
+  const m=C.mode,ask=C.ph==='ask',end=C.ph==='end',V=GAMES[R.grade].vote,last=m==='vote'?C.i>=2:C.i+1>=GAMES[R.grade][m].length;
+  let tally=null;if(C.ph==='show'&&m!=='vote'){tally={};ansNow().forEach(a=>a.c.split(',').filter(Boolean).forEach(x=>tally[x]=(tally[x]||0)+1));}
+  const bar=h('div',{class:'row'},end?null:ask?btn(m==='vote'?'첫 번째 상 발표하기':'정답 보기',reveal,'go'):btn(last?(m==='vote'?'시상식 마치기':'최종 점수 보기'):(m==='vote'?'다음 상 발표하기':'다음 문제'),nextQ,'go'),btn('끝내고 활동으로 돌아가기',stopGame,end?'go':''));
+  const body=m==='vote'?(ask?h('div',{class:'prize'},h('h2',{},'우리 반 시상식'),h('ul',{style:'list-style:none;padding:0;font-size:clamp(22px,3vw,36px);line-height:1.8'},V.map(x=>h('li',{},x)))):end?h('div',{class:'prize'},confetti(),h('h2',{},'모두에게 큰 박수!')):h('div',{class:'prize'},C.win.length>0&&confetti(),h('h2',{},V[C.i]),h('p',{class:'who'},C.win.join(', ')||'아직 표가 없어요')))
+    :end?h('div',{class:'prize'},confetti(),h('h2',{},'최종 점수'),podium(C.top)):h('div',{},ask&&h('div',{class:'time'},h('i',{id:'tbar'})),quizEl(C,R.grade,{tally}),!ask&&C.top.length>0&&[h('h3',{style:'text-align:center;margin-top:22px'},'지금 순위'),podium(C.top.slice(0,3))]);
+  const kids=h('div',{class:'game'},bar,ask&&h('p',{id:'acnt',role:'status',style:'text-align:center;font-weight:600;margin-bottom:14px'},acnt()),body);
+  const d=$('#dlg');if(d.open)d.replaceChildren(h('div',{class:'show'},kids));else show(kids);
+}
+setInterval(()=>{if(!R||!D||!SECS[C.mode]||C.ph!=='ask')return;const l=C.end-Date.now(),b=$('#tbar');if(b)b.style.width=Math.min(100,Math.max(0,l/(SECS[C.mode]*10)))+'%';if(l<=0)reveal();},250);
+/* 학생 앱을 연습 모드로 띄워 선생님이 넘기면 학생 화면도 넘어간다 */
+const demoUrl=s=>(location.protocol==='file:'?encodeURIComponent('디지털시민_활동앱.html'):'./')+`#demo${R.grade}-${s}`;
+function openDemo(){
+  const s=C.step>=0?C.step:0,el=h('iframe',{src:demoUrl(s),title:'활동 화면',allow:'camera; autoplay; fullscreen; clipboard-write',style:'width:100%;height:calc(100vh - 125px);border:0;border-radius:12px;background:#fff'});
+  frame={el,step:s};if(C.step!==s)setStep(s);
+  const d=$('#dlg');d.replaceChildren(h('div',{class:'row',style:'margin-bottom:10px'},h('strong',{style:'flex:1'},'여기에서 활동을 넘기면 학생 화면도 함께 넘어가요. 여기에 쓴 내용은 학생에게 보이지 않아요.'),closeBtn()),el);d.showModal();
+}
+$('#dlg').addEventListener('close',()=>{if(frame){frame=null;$('#dlg').replaceChildren();}});
+addEventListener('message',e=>{if(!frame||e.source!==frame.el.contentWindow||!e.data||e.data.dc!=='step')return;const s=e.data.step;if(Number.isInteger(s)&&s>=0&&s<=4&&s!==frame.step){frame.step=s;setStep(s);}});
+function ctlPanel(){
+  const N=STEPNAMES[R.grade];
+  return h('section',{id:'ctl',class:'panel',style:'margin-bottom:22px'},
+    h('h3',{},'학생 화면 함께 넘기기'),h('p',{class:'note',style:'margin:2px 0 10px'},C.step<0?'지금은 학생이 자유롭게 넘겨요. 활동을 누르면 모두 그 화면으로 와요.':`모두 “${C.step+1}. ${N[C.step]}” 화면에 맞춰져 있어요. 학생은 다른 활동으로 넘어갈 수 없어요.`),
+    h('div',{class:'chips'},chip('자유롭게',C.step<0,()=>setStep(-1)),N.map((x,i)=>chip(`${i+1}. ${x}`,C.step===i,()=>setStep(i))),btn('활동 화면 띄우기',openDemo,'small')),
+    h('h3',{style:'margin:18px 0 10px'},'다 함께 놀이'),
+    C.mode?h('div',{class:'row'},h('strong',{},modeName(C.mode,R.grade)+' 하는 중'),btn('놀이 화면 열기',gameDlg,'go'),btn('놀이 끝내기',stopGame)):h('div',{class:'row'},Object.keys(MODES).map(m=>btn(modeName(m,R.grade),()=>startGame(m)))));
+}
 function draw(){
   document.body.className=R?'g'+R.grade:'';
   const k=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k;
