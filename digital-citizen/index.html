@@ -168,6 +168,70 @@ button.opt:disabled,button.ln:disabled{cursor:default}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media(max-width:560px){.opts:not(.ox2){grid-template-columns:minmax(0,1fr)}.opt{min-height:64px}}
 
+/* 선생님: 위쪽 순서 탭과 지금 활동 */
+.top{background:var(--ink);color:#fff;padding:12px 24px 0}
+.tr{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-bottom:8px}
+.tr strong{font:400 26px/1.2 var(--head)}.tr #cnt{flex:1;color:#cdd6ee}
+.tr .rc{font-weight:700;color:var(--sun)}
+.tr button{border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;min-height:44px;padding:4px 16px;font-weight:600}
+.tr button:hover{background:rgba(255,255,255,.26)}
+.lk{border-radius:20px;padding:3px 14px;font-weight:700;font-size:15px;background:#bff0dc;color:#0b4a38}.lk.on{background:var(--sun);color:var(--ink)}
+#nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+#nav button{flex:1 0 auto;border:0;background:none;color:#cdd6ee;min-height:50px;padding:4px 10px;border-radius:12px 12px 0 0;font-weight:600;white-space:nowrap}
+#nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+#nav i{font:400 18px var(--head);margin-right:6px;opacity:.75}
+#nav .past{color:#8f9bc4}
+#nav button[aria-current]{background:var(--desk);color:var(--ink);font-weight:700}
+#nav button[aria-current] i{color:var(--main);opacity:1}
+#nav button:focus-visible,.tr button:focus-visible{outline-color:var(--sun);outline-offset:-4px}
+.alert{background:var(--sun);font-weight:700;padding:8px 24px}.alert:empty{display:none}
+#head{position:sticky;top:0;z-index:10;background:var(--desk);display:flex;align-items:flex-start;justify-content:space-between;gap:12px 24px;padding:18px 0 16px}
+.ht{flex:1;min-width:0}.ht h2{font-size:clamp(28px,3vw,38px)}.ht>p{color:var(--soft);margin-top:2px}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.acts .btn{min-height:60px;font-size:20px;padding:6px 24px;border-radius:14px}
+.segs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.seg{display:inline-flex;background:#c9d5e8;border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:10px;min-height:44px;padding:2px 18px;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff}
+main.wide{max-width:1400px;padding:0 24px 40px}
+.fit{display:flex;flex-direction:column;height:100vh}
+.fit main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:0}
+.fit #stage{flex:1;min-height:0}
+#stage iframe{display:block;width:100%;height:100%;border:0}
+.joinbox{background:var(--paper);border-radius:20px;padding:30px;display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr);gap:40px;align-items:center}
+.qr svg{display:block;width:100%;height:auto}
+.joinbox .code{font:400 clamp(70px,11vw,150px)/1.1 var(--head);letter-spacing:.02em}
+.jl{font-size:clamp(19px,2vw,26px);font-weight:600;overflow-wrap:anywhere}
+.names{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.names button{border:0;background:var(--paper);border-radius:12px;min-height:50px;padding:6px 18px;font:400 22px var(--head)}
+.names .off{opacity:.55}.names small,.ch small{font:400 14px var(--body);color:var(--soft);margin-left:8px}
+#stage details{margin-top:26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin:0}
+button.card{display:block;width:100%;text-align:left;border:2px solid transparent;border-radius:16px;background:var(--paper);padding:16px 18px;overflow:hidden}
+button.card:hover{border-color:var(--main)}
+.ch{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ch b{font:400 24px var(--head)}
+button.card .charter{border:0;outline:0;padding:0}button.card .charter h3,button.card .charter .sub,button.card .stamps{display:none}button.card .charter ol{margin:0}
+button.card canvas{width:100%;height:auto;display:block}
+.intro{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.intro li{background:var(--paper);border-radius:16px;padding:22px 28px;font:400 clamp(24px,3vw,40px)/1.3 var(--head)}
+.rank{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;margin-top:18px;font-size:20px}.rank span{font-weight:700}
+.pres{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:26px;align-items:start}.pres.one{grid-template-columns:minmax(0,1fr)}
+.pres.po{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pres.po canvas{max-height:calc(100vh - 230px);width:auto;max-width:100%;margin:0 auto;display:block}
+.pres .charter li{font-size:clamp(21px,2vw,30px);line-height:1.5}.pres .charter li b{font-size:1.1em}
+.pres .duo .line{font-size:clamp(19px,2vw,30px)}.pres .line{font-size:clamp(24px,3vw,44px)}
+@media(max-width:800px){.joinbox,.pres,.pres.po{grid-template-columns:minmax(0,1fr)}#head{flex-direction:column}.acts{justify-content:flex-start}}
+/* 학생: 지금 할 활동 하나만 */
+.now-bar{background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px 16px;padding:8px 24px;min-height:60px}
+.now-bar strong{flex:1;font:400 24px/1.2 var(--head)}
+.now-bar .netbtn{background:rgba(255,255,255,.14);color:#fff;border:0}
+.demo .now-bar{display:none}.demo main{padding:4px 2px 40px;max-width:none}.demo section>h2{display:none}.demo section>.lead{margin-top:0}
+.wz{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.wz button{border:0;background:none;min-height:44px;padding:4px 14px 4px 6px;border-radius:24px;font-weight:600;color:var(--soft);display:flex;align-items:center;gap:8px}
+.wz b{width:34px;height:34px;border-radius:50%;background:#c9d5e8;display:grid;place-items:center;font:400 20px var(--head)}
+.wz [aria-current]{color:var(--ink);background:var(--paper)}.wz [aria-current] b{background:var(--main);color:#fff}
+.wzn .btn{min-height:56px;font-size:19px;border-radius:14px}
+.solo1{max-width:820px}
+
 /* 블록 */
 .blk{border-radius:10px;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600;min-height:52px}
 .blk select,.blk input{border:0;border-radius:18px;min-height:36px;padding:3px 12px;background:#fff;color:var(--ink);font-weight:400;max-width:100%}
@@ -391,7 +455,7 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
-const VER='20261223-5'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+const VER='20261223-6'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
 /* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
 async function freshen(){
   if(location.protocol!=='https:')return;
@@ -468,12 +532,15 @@ const GAMES={4:{
 const MODES={quiz:'스피드 퀴즈',hunt:'찾아라! 위험한 곳',vote:'우리 반 시상식'};
 const modeName=(m,g)=>m==='hunt'&&g===5?'찾아라! 이상한 곳':MODES[m];
 const SECS={quiz:10,hunt:60};
+/* 수업 순서. 숫자는 활동, 글자는 다 함께 하는 놀이 */
+const FLOW={4:[['join','들어오기'],['quiz','스피드 퀴즈'],[0,'이럴 때 나라면'],[1,'헌장 쓰기'],['hunt','찾아라!'],[2,'노래 만들기'],[3,'발표하기'],['vote','시상식'],[4,'내 약속']],
+  5:[['join','들어오기'],['quiz','스피드 퀴즈'],[0,'자가 진단'],[1,'AI의 눈'],['hunt','찾아라!'],[2,'AI 알리미'],[3,'캠페인'],[4,'발표와 약속'],['vote','시상식']]};
 /* 방의 ctl 값. step이 -1이면 학생이 자유롭게 넘긴다 */
 function cleanCtl(v){
   v=v&&typeof v==='object'?v:{};
   const o=(x,f)=>Object.fromEntries(Object.entries(x&&typeof x==='object'?x:{}).filter(([k])=>/^[a-z0-9]{8,40}$/.test(k)).slice(0,80).map(([k,y])=>[k,f(y)]));
   const n=x=>num(x,0,9999,0)|0;
-  return {lock:v.lock===true,ans:num(v.ans,0,9,0)|0,step:num(v.step,-1,4,-1)|0,at:num(v.at,0,1e14,0),mode:Object.hasOwn(MODES,v.mode)?v.mode:'',run:/^[a-f0-9]{8}$/.test(v.run)?v.run:'',i:num(v.i,0,7,0)|0,
+  return {tab:num(v.tab,0,8,0)|0,who:str(v.who,12),lock:v.lock===true,ans:num(v.ans,0,9,0)|0,step:num(v.step,-1,4,-1)|0,at:num(v.at,0,1e14,0),mode:Object.hasOwn(MODES,v.mode)?v.mode:'',run:/^[a-f0-9]{8}$/.test(v.run)?v.run:'',i:num(v.i,0,7,0)|0,
     ph:['ask','show','end'].includes(v.ph)?v.ph:'ask',end:num(v.end,0,1e14,0),pts:o(v.pts,n),gain:o(v.gain,n),cand:o(v.cand,x=>str(x,12)),
     top:arr(v.top).slice(0,5).map(x=>[str(arr(x)[0],12),n(arr(x)[1])]),win:arr(v.win).slice(0,6).map(x=>str(x,12))};
 }
@@ -573,7 +640,7 @@ function joinBox(){
       if(code.length!==6||!name){net.msg=code.length!==6?'방 번호는 숫자 6자리예요.':'모둠 이름이나 별명을 써요.';netDraw();return;}
       let last='';try{last=localStorage.getItem('dc-last')||'';}catch(e){}
       if(last!==code){
-        if(hasWork()&&confirm('이 기기에 전에 쓴 내용이 있어요. 지우고 새로 시작할까요?\n취소를 누르면 그 내용을 가지고 들어가요.')){S=fresh();answers={};marks={};looks={};save();}
+        if(hasWork()&&confirm('이 기기에 전에 쓴 내용이 있어요. 지우고 새로 시작할까요?\n취소를 누르면 그 내용을 가지고 들어가요.')){S=fresh();answers={};marks={};looks={};part_={};save();}
         setMe();
       }
       try{localStorage.setItem('dc-last',code);}catch(e){}
@@ -586,7 +653,7 @@ function joinBox(){
 }
 
 /* ---------- 차시 구성 ---------- */
-const STEPS={4:[['디지털 시민이란',intro4],['헌장 쓰기',write],['노래 만들기',music],['발표하기',present4],['내 약속',pledge4]],
+const STEPS={4:[['이럴 때 나라면',intro4],['헌장 쓰기',write],['노래 만들기',music],['발표하기',present4],['내 약속',pledge4]],
              5:[['자가 진단',check],['AI의 눈',intro5],['AI 알리미',alarm],['캠페인',poster],['발표와 약속',pledge5]]};
 
 /* ---------- 선생님 화면 따라가기 ---------- */
@@ -603,6 +670,7 @@ function demoFill(on){
   if(grade===4&&step===2){const G=a.song;if(on){const e=(LYRICS[a.topic]||LYRICS['댓글과 대화 예절'])[Object.keys(SONGS).indexOf(G.id)];G.w[G.id]=G.w[G.id].map((x,i)=>syl(x).length?x:e[i]);}else a.song=f.g4.song;}
   if(grade===5&&step===2){const P=b.prog;if(on){if(!P.yes.length)P.yes=[{t:'say',v:'잠깐! 눈을 쉬게 해 주세요'},{t:'color',v:'#c9303a'}];if(!P.no.length)P.no=[{t:'say',v:'좋아요! 잘하고 있어요'}];}else{b.prog=f.g5.prog;b.errs=[];}}
   if(grade===5&&step===3){if(on){if(!b.po.slogan.trim())b.po.slogan=HABITS[1][2];if(!b.po.how.trim())b.po.how=HABITS[1][1];if(!b.po.team.trim())b.po.team='반짝별 모둠';}else b.po=f.g5.po;}
+  if(on)for(const k of ['write','song'])part_[k]=Math.max(1,part_[k]||0); /* 예시가 들어간 칸이 보이게 */
   save();go(grade,step);
 }
 if(DEMO)addEventListener('message',e=>{
@@ -615,7 +683,7 @@ let held=false;
 const keepLock=v=>{try{v?sessionStorage.setItem('dc-lock',v):sessionStorage.removeItem('dc-lock');}catch(e){}};
 /* 선생님이 잠그면 화면 전체를 덮고 아무것도 누르지 못하게 한다 */
 function cover(){
-  const on=!!room&&(held||!!net.db&&ctl.lock),e=$('#cover'),app=$('#app'),now=ctl.step>=0&&!ctl.mode?`${ctl.step+1}. ${STEPS[room.grade][ctl.step][0]}`:'';
+  const on=!!room&&(held||!!net.db&&ctl.lock),e=$('#cover'),app=$('#app'),wait=ctl.tab===0&&ctl.step<0,now=wait||!room||ctl.mode||!room.grade?'':FLOW[room.grade][ctl.tab][1];
   app.inert=on;
   if(!on){if(e)e.remove();return;}
   if(!e){
@@ -624,8 +692,8 @@ function cover(){
     document.activeElement&&document.activeElement.blur();
     stopMusic();if(cleanup)cleanup();
   }
-  const d=document.createElement('div');d.innerHTML='<svg viewBox="0 0 80 90" aria-hidden="true"><path d="M22 42V28a18 18 0 0 1 36 0v14" fill="none" stroke="#fff" stroke-width="8"/><rect x="10" y="40" width="60" height="46" rx="8" fill="#ffd23f"/><path d="M40 56v14" stroke="#20264d" stroke-width="8" stroke-linecap="round"/></svg>';
-  const c=h('div',{id:'cover',class:'cover',role:'status'},d.firstElementChild,h('h2',{},'잠깐! 선생님을 보세요'),now&&h('p',{class:'now'},now),h('p',{},'선생님이 화면을 열어 주면 시작해요.'));
+  const d=document.createElement('div');d.innerHTML='<svg viewBox="0 0 80 90" aria-hidden="true">'+(wait?'<circle cx="40" cy="45" r="38" fill="#ffd23f"/><path d="m22 46 13 14 24-28" fill="none" stroke="#20264d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M22 42V28a18 18 0 0 1 36 0v14" fill="none" stroke="#fff" stroke-width="8"/><rect x="10" y="40" width="60" height="46" rx="8" fill="#ffd23f"/><path d="M40 56v14" stroke="#20264d" stroke-width="8" stroke-linecap="round"/>')+'</svg>';
+  const c=h('div',{id:'cover',class:'cover',role:'status'},d.firstElementChild,h('h2',{},wait?'들어왔어요!':'잠깐! 선생님을 보세요'),h('p',{class:'now'},wait?room.name:now),h('p',{},wait?'선생님이 시작하면 화면이 바뀌어요.':'선생님이 화면을 열어 주면 시작해요.'));
   if(e)e.replaceWith(c);else document.body.append(c);
 }
 function onCtl(n){
@@ -634,6 +702,7 @@ function onCtl(n){
 }
 function follow(o,n){
   if(!n.mode&&!o.mode&&n.ans!==o.ans&&n.step===o.step&&caseV)caseV.redraw();
+  if(n.who!==o.who&&whoV)whoV();
   const shut=()=>{if($('#dlg').open)$('#dlg').close();};
   if(n.mode){shut();drawLive();return;}
   clearInterval(tick);
@@ -656,12 +725,21 @@ function drawLive(){
   else body=h('div',{},c.ph==='ask'&&h('div',{class:'time','aria-hidden':'true'},h('i')),quizEl(c,grade,{pick:mine.val,onpick:(v,max)=>{if(v===null){mine.msg=`${max}개만 고를 수 있어요. 고른 것을 다시 누르면 빠져요.`;drawLive();}else send(v);}}),
     c.ph==='ask'?h('p',{class:'result',style:'font-size:22px',role:'status'},mine.msg||'답을 골라요'):h('p',{class:'result',role:'status'},g_?`+${g_}점! 지금까지 ${my}점`:mine.val?`아쉬워요. 지금까지 ${my}점`:`다음 문제에서는 꼭 골라 봐요. 지금까지 ${my}점`));
   const k=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k;
-  $('#app').replaceChildren(h('header',{class:'bar'},h('strong',{style:'flex:1;font:400 24px var(--head)'},modeName(c.mode,grade)),h('span',{class:'lock'},'선생님과 함께 하는 중')),h('main',{},body));
+  $('#app').replaceChildren(h('header',{class:'now-bar'},h('strong',{},modeName(c.mode,grade)),h('span',{},room.name)),h('main',{},body));
   if(k){const e=[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k);e&&!e.disabled&&e.focus({preventScroll:true});}
   const bar=$('.time i');if(bar){const S_=SECS[c.mode]*1000,f=()=>bar.style.width=Math.max(0,100-(Date.now()-mine.t0)/S_*100)+'%';f();tick=setInterval(f,200);}
 }
 
-function leave(){caseV=null;stopMusic();if(cleanup){cleanup();cleanup=null;}}
+/* 긴 활동을 한 번에 하나씩 보여 준다 */
+let part_={},whoV=null;
+function wiz(id,parts){
+  const v=live(()=>{const n=parts.length,i=Math.min(part_[id]||0,n-1),to=x=>{part_[id]=x;v.redraw();window.scrollTo(0,0);};
+    return h('div',{class:'stack'},h('ol',{class:'wz'},parts.map(([t],k)=>h('li',{},h('button',{type:'button','aria-current':i===k?'step':null,'data-k':'wz'+k,onclick:()=>to(k)},h('b',{},k+1),t)))),parts[i][1](),
+      h('div',{class:'row wzn'},i>0&&btn('이전',()=>to(i-1)),i<n-1?btn('다음: '+parts[i+1][0],()=>to(i+1),'go',{'data-k':'wznext'}):h('p',{class:'note'},'다 했으면 처음부터 다시 살펴봐요. 고칠 곳은 위 번호를 눌러요.')));});
+  return v.el;
+}
+
+function leave(){caseV=whoV=null;stopMusic();if(cleanup){cleanup();cleanup=null;}}
 /* free: 화면이 맞춰져 있어도 이 활동만 잠깐 연다 */
 function go(g,s,free){
   if(g&&room&&ctl.mode){drawLive();return;}
@@ -669,20 +747,20 @@ function go(g,s,free){
   leave();grade=g;step=s;document.body.className=g?'g'+g:'';
   const app=$('#app');
   if(!g){app.replaceChildren(home());netDraw();return;}
-  const st=STEPS[g];
+  const st=STEPS[g],led=locked()||!!DEMO; /* 선생님이 이끄는 동안에는 지금 활동만 보여 준다 */
   app.replaceChildren(
+    led?h('header',{class:'now-bar'},h('strong',{},st[s][0]),room&&h('span',{},room.name),room&&s!==ctl.step&&btn('돌아가기',()=>go(g,ctl.step))):
     h('header',{class:'bar'},
       h('button',{class:'home',onclick:()=>go(0,0)},'처음 화면'),
-      h('nav',{'aria-label':'활동 순서',style:'flex:1'},h('ol',{class:'steps'},st.map((x,i)=>h('li',{},h('button',{'aria-current':i===s?'step':null,disabled:locked()&&i!==ctl.step,onclick:()=>go(g,i)},`${i+1}. ${x[0]}`))))),
-      locked()&&h('span',{class:'lock'},'선생님과 함께 보는 중'),h('button',{class:'netbtn',onclick:()=>go(0,0)})),
+      h('nav',{'aria-label':'활동 순서',style:'flex:1'},h('ol',{class:'steps'},st.map((x,i)=>h('li',{},h('button',{'aria-current':i===s?'step':null,onclick:()=>go(g,i)},`${i+1}. ${x[0]}`))))),
+      h('button',{class:'netbtn',onclick:()=>go(0,0)})),
     h('main',{},st[s][1](),
-      locked()&&s<st.length-1?null:s<st.length-1?btn(`다음: ${st[s+1][0]}`,()=>go(g,s+1),'go next'):btn('이 기기에 저장된 내용 모두 지우기',()=>{
-        if(confirm(`${g}학년 활동에서 쓴 내용을 모두 지울까요? 되돌릴 수 없어요.${room?' 방에서도 나가요. 선생님 화면의 작품은 그대로 남아요.':''}`)){S['g'+g]=fresh()['g'+g];answers={};marks={};looks={};if(room)leaveRoom();save();go(g,0);}
+      led?null:s<st.length-1?btn(`다음: ${st[s+1][0]}`,()=>go(g,s+1),'go next'):btn('이 기기에 저장된 내용 모두 지우기',()=>{
+        if(confirm(`${g}학년 활동에서 쓴 내용을 모두 지울까요? 되돌릴 수 없어요.${room?' 방에서도 나가요. 선생님 화면의 작품은 그대로 남아요.':''}`)){S['g'+g]=fresh()['g'+g];answers={};marks={};looks={};part_={};if(room)leaveRoom();save();go(g,0);}
       },'next')));
   window.scrollTo(0,0);netDraw();push();
   if(DEMO&&parent!==window)parent.postMessage({dc:'step',step:s},'*');
 }
-
 function home(){
   const svg=s=>{const d=document.createElement('div');d.innerHTML=s;return d.firstElementChild;};
   return h('div',{class:'pick'},h('h1',{},'디지털 시민 활동실'),h('p',{class:'lead',style:'font-size:20px'},'선생님이 알려 준 방 번호를 넣고 들어가요.'),joinBox(),
@@ -722,13 +800,13 @@ const TOPICS={'개인정보':['인터넷에 글을 쓸','이름과 전화번호�
 function write(){
   const g=S.g4, pv=live(()=>charter([g]));
   const re=()=>pv.redraw();
-  const topics=live(()=>h('fieldset',{},h('legend',{},'우리 모둠 주제'),h('div',{class:'chips'},Object.keys(TOPICS).map(t=>chip(t,g.topic===t,()=>{g.topic=t;save();topics.redraw();arts.redraw();re();})))));
-  const arts=live(()=>{const ex=TOPICS[g.topic]||TOPICS['댓글과 대화 예절'];
-    return h('div',{class:'stack'},g.arts.map((a,i)=>h('div',{class:'art'},h('h3',{},`약속 ${i+1}`),
+  const topics=live(()=>h('fieldset',{},h('legend',{},'우리 모둠 주제'),h('div',{class:'chips'},Object.keys(TOPICS).map(t=>chip(t,g.topic===t,()=>{g.topic=t;save();topics.redraw();re();})))));
+  const art=i=>{const a=g.arts[i],ex=TOPICS[g.topic]||TOPICS['댓글과 대화 예절'];
+    return h('div',{class:'art'},h('h3',{},`약속 ${i+1}`),
       [['w','언제','우리는','때',0],['d','무엇을','','.',1],['y','왜','왜냐하면','때문입니다.',2]].map(([k,nm,pre,post,xi])=>h('div',{},pre&&h('span',{style:'font-weight:600'},pre),h('div',{class:'frame'},
-        h('input',{class:'in',value:a[k],maxlength:60,'aria-label':`약속 ${i+1} ${nm}`,'data-k':i+k,placeholder:i===0?'예) '+ex[xi]:['예) ~할','예) ~하겠습니다','예) ~하기'][xi],oninput:e=>{a[k]=e.target.value;save();re();}}),h('span',{},post)))))));});
+        h('input',{class:'in',value:a[k],maxlength:60,'aria-label':`약속 ${i+1} ${nm}`,'data-k':i+k,placeholder:i===0?'예) '+ex[xi]:['예) ~할','예) ~하겠습니다','예) ~하기'][xi],oninput:e=>{a[k]=e.target.value;save();re();}}),h('span',{},post)))));};
   return h('section',{},h('h2',{},'우리 모둠의 약속을 써요'),h('p',{class:'lead'},'모둠이 함께 의논해서 약속 2개를 만들어요. “하지 말자”보다 “이렇게 하자”로 쓰면 지키기 쉬워요.'),
-    h('div',{class:'two'},h('div',{class:'stack'},field('모둠 이름',g,'team',{max:12,ph:'예) 반짝별 모둠',on:re}),topics.el,arts.el),pv.el));
+    h('div',{class:'two'},wiz('write',[['이름과 주제',()=>h('div',{class:'stack'},field('모둠 이름',g,'team',{max:12,ph:'예) 반짝별 모둠',on:re}),topics.el)],['약속 1',()=>art(0)],['약속 2',()=>art(1)]]),pv.el));
 }
 
 /* 주제별 예시 가사: [아기상어, 우리 모두 다 같이, 징글벨] */
@@ -759,31 +837,31 @@ function music(){
         h('button',{class:'x','aria-label':`${i+1}번째 블록 위로`,disabled:!i,style:i?'':'visibility:hidden',onclick:()=>{[q[i-1],q[i]]=[q[i],q[i-1]];ed();}},'↑'),h('button',{class:'x',style:'margin-left:0','aria-label':`${i+1}번째 블록 지우기`,onclick:()=>{q.splice(i,1);ed();}},'✕'))),
       h('div',{class:'add'},btn(shark?'절 블록 추가':'노래 블록 추가',()=>{q.push({p:0,n:shark?3:1});ed();},'small',{disabled:q.length>=8}),btn('손뼉 블록 추가',()=>{q.push({p:'c',n:1});ed();},'small',{disabled:q.length>=8})));});
   const speed=live(()=>h('fieldset',{},h('legend',{},'빠르기'),h('div',{class:'chips'},SPEED.map(([n],i)=>chip(n,G.sp===i,()=>{G.sp=i;save();speed.redraw();})))));
+  const sing=c=>btn('노래 틀기',()=>{if(!G.seq[G.id].length){msg.textContent='블록을 하나 이상 넣어요.';return;}msg.textContent='';showSong(teamOf(g),{auto:true});},c);
   return h('section',{},h('h2',{},'우리 약속을 노래로 만들어요'),h('p',{class:'lead'},'아는 노래에 우리 모둠의 약속을 가사로 붙여요. 노란 칸 하나에 한 글자씩 들어가요.'),
-    h('div',{class:'two'},h('div',{class:'stack'},pick.el,words.el),h('div',{class:'stack'},h('h3',{},'노래 순서 블록'),seq.el,speed.el,
-      h('div',{class:'row'},btn('노래 틀기',()=>{if(!G.seq[G.id].length){msg.textContent='블록을 하나 이상 넣어요.';return;}msg.textContent='';showSong(teamOf(g),{auto:true});},'go')),msg)));
+    h('div',{class:'solo1'},wiz('song',[['멜로디',()=>pick.el],['가사',()=>h('div',{class:'stack'},words.el,sing(''))],['순서와 빠르기',()=>h('div',{class:'stack'},seq.el,speed.el,sing('go'))]]),msg));
 }
 
 const codeBtn=(g,m)=>btn('작품 코드 복사',async()=>{m.textContent=await copy(enc(snapshot(g)))?'복사했어요. 방에 들어갈 수 없을 때 이 코드를 선생님께 보내요.':'복사하지 못했어요. 브라우저의 복사 권한을 확인해요.';});
 function present4(){
-  const g=S.g4;
-  const F={team:'',good:'',idea:''};
-  const fb=live(()=>h('div',{class:'stack'},field('발표한 모둠',F,'team',{max:12}),field('칭찬할 점 1가지',F,'good',{max:80,ph:'예) 가사가 짧고 쉬워서 약속이 잘 기억나요'}),field('더 좋아질 점 1가지',F,'idea',{max:80,ph:'예) 2절은 조금 더 천천히 부르면 좋겠어요'}),
-    btn('의견 남기기',()=>{if(!F.team.trim()||!(F.good.trim()||F.idea.trim())){m2.textContent='모둠 이름과 의견을 써요.';return;}g.fb.push({...F});F.team=F.good=F.idea='';save();m2.textContent='의견을 남겼어요.';fb.redraw();}),
-    g.fb.map((x,i)=>h('div',{class:'item'},h('div',{style:'flex:1'},h('strong',{},x.team),x.good&&h('p',{},'칭찬: '+x.good),x.idea&&h('p',{},'제안: '+x.idea)),btn('지우기',()=>{g.fb.splice(i,1);save();fb.redraw();},'small')))));
-  const m2=h('p',{class:'msg',role:'status'});
-  const m1=h('p',{class:'msg',role:'status'});
-  return h('section',{},h('h2',{},'헌장과 노래를 발표해요'),h('p',{class:'lead'},'먼저 헌장을 함께 읽고, 노래를 틀어 다 같이 불러요. 듣는 모둠은 칭찬 하나, 제안 하나를 남겨요.'),
-    h('div',{class:'two'},h('div',{class:'stack'},charter([g]),h('div',{class:'row'},btn('헌장 크게 보기',()=>showCharter([g]),'go'),btn('노래 부르기',()=>{if(!hasSong(teamOf(g))){m1.textContent='아직 가사가 없어요. 노래 만들기에서 가사를 써요.';return;}m1.textContent='';showSong(teamOf(g));},'go'),btn('인쇄하기',()=>printEl(charter([g]))),
-      codeBtn(4,m1)),m1),
-      h('div',{class:'stack'},h('h3',{},'친구 모둠에게 의견 남기기'),fb.el,m2)));
+  const g=S.g4,F={team:'',good:'',idea:''},m1=h('p',{class:'msg',role:'status'}),m2=h('p',{class:'msg',role:'status'});
+  const turn=()=>locked()?ctl.who:'',me=()=>!!turn()&&turn()===(g.team.trim()||room.name);
+  const fb=live(()=>{if(turn()&&!(F.good.trim()||F.idea.trim()))F.team=turn();
+    if(me()&&F.team===turn())return h('div',{class:'panel'},h('h3',{},'우리 모둠이 발표할 차례예요!'),h('p',{},'헌장을 큰 소리로 읽고 노래를 함께 불러요.'));
+    return h('div',{class:'stack'},h('h3',{},F.team&&turn()?`${F.team}에게 의견 남기기`:'친구 모둠에게 의견 남기기'),!turn()&&field('발표한 모둠',F,'team',{max:12}),field('칭찬할 점 1가지',F,'good',{max:80,ph:'예) 가사가 짧고 쉬워서 약속이 잘 기억나요'}),field('더 좋아질 점 1가지',F,'idea',{max:80,ph:'예) 2절은 조금 더 천천히 부르면 좋겠어요'}),
+    btn('의견 남기기',()=>{if(!F.team.trim()||!(F.good.trim()||F.idea.trim())){m2.textContent=turn()?'칭찬이나 제안을 써요.':'모둠 이름과 의견을 써요.';return;}g.fb.push({...F});m2.textContent=`${F.team}에게 의견을 남겼어요.`;F.team=F.good=F.idea='';save();fb.redraw();},'go'),
+    g.fb.map((x,i)=>h('div',{class:'item'},h('div',{style:'flex:1'},h('strong',{},x.team),x.good&&h('p',{},'칭찬: '+x.good),x.idea&&h('p',{},'제안: '+x.idea)),btn('지우기',()=>{g.fb.splice(i,1);save();fb.redraw();},'small'))));});
+  whoV=()=>{m2.textContent='';fb.redraw();};
+  return h('section',{},h('h2',{},'헌장과 노래를 발표해요'),h('p',{class:'lead'},'발표하는 모둠을 보고, 칭찬 하나와 제안 하나를 남겨요.'),
+    h('div',{class:'two'},h('div',{},fb.el,m2),h('div',{class:'stack'},charter([g]),h('div',{class:'row'},btn('노래 부르기',()=>{if(!hasSong(teamOf(g))){m1.textContent='아직 가사가 없어요.';return;}m1.textContent='';showSong(teamOf(g));}),!led_()&&[btn('인쇄하기',()=>printEl(charter([g]))),codeBtn(4,m1)]),m1)));
 }
+const led_=()=>locked()||!!DEMO;
 function pledge4(){
   const g=S.g4;
   const v=live(()=>{const all=g.arts.map(artText).filter(Boolean);
-    return h('fieldset',{class:'stack'},h('legend',{},'오늘부터 꼭 지킬 약속 하나를 골라요'),all.length?all.map((a,i)=>h('button',{class:'chip','data-k':'p'+i,style:'display:block;text-align:left;width:100%;border-radius:12px;padding:12px 18px','aria-pressed':String(g.pledge===a),onclick:()=>{g.pledge=a;save();v.redraw();}},a)):h('p',{},'아직 쓴 약속이 없어요. 헌장 쓰기로 돌아가 약속을 만들어요.'));});
+    return h('fieldset',{class:'stack'},h('legend',{},'오늘부터 꼭 지킬 약속 하나를 골라요'),all.length?all.map((a,i)=>h('button',{class:'chip','data-k':'p'+i,style:'display:block;text-align:left;width:100%;border-radius:12px;padding:12px 18px','aria-pressed':String(g.pledge===a),onclick:()=>{g.pledge=a;save();v.redraw();}},a)):h('p',{},'아직 쓴 약속이 없어요. 아래 칸에 지킬 약속을 직접 써요.'));});
   return h('section',{},h('h2',{},'내가 지킬 약속을 골라요'),h('p',{class:'lead'},'왜 이 약속을 골랐는지 짝에게 말해 봐요.'),v.el,
-    h('div',{style:'margin-top:22px;max-width:640px'},field('다른 모둠의 약속이 마음에 들면 여기에 써요',g,'pledge',{max:200})));
+    h('div',{style:'margin-top:22px;max-width:640px'},field('직접 쓰거나, 마음에 드는 다른 모둠의 약속을 써요',g,'pledge',{max:200})));
 }
 
 /* ========== 5학년 ========== */
@@ -897,10 +975,10 @@ function alarm(){
   const cl=h('strong',{},P.conf+'%');
   cleanup=stop;
   return h('section',{},h('h2',{},'핸드폰을 보면 알려 주는 AI를 코딩해요'),h('p',{class:'lead'},'카메라가 본 물건을 AI가 맞히면, 내가 넣은 블록이 실행돼요. 블록을 넣고 실행하며 고쳐 봐요.'),
-    h('div',{class:'two'},h('div',{class:'stack'},prog.el,h('div',{class:'panel'},h('h3',{style:'margin-bottom:10px'},'도전 과제'),miss.el)),
-      h('div',{class:'stack'},stage,ctl.el,stat,
-        h('div',{class:'panel'},h('label',{class:'f'},'AI가 이만큼 확신할 때만 믿기: ',cl,h('input',{type:'range',min:30,max:90,step:5,value:P.conf,style:'padding:0',oninput:e=>{P.conf=+e.target.value;cl.textContent=P.conf+'%';save();}})),h('p',{class:'note'},'카메라로 실행할 때 쓰여요. 낮추면 잘못 알아보고, 높이면 못 알아볼 수 있어요. 바꿔 가며 비교해요.')),
-        h('div',{class:'panel'},h('h3',{},'AI가 틀렸어요'),h('p',{class:'note',style:'margin-bottom:10px'},'멀리서, 옆으로, 비슷한 물건으로 시험해 봐요. 왜 틀렸을까요?'),errs.el,m3))));
+    h('div',{class:'two'},wiz('alarm',[['블록 넣기',()=>prog.el],
+        ['시험하기',()=>h('div',{class:'stack'},h('div',{class:'panel'},h('h3',{style:'margin-bottom:10px'},'도전 과제'),miss.el),h('div',{class:'panel'},h('label',{class:'f'},'AI가 이만큼 확신할 때만 믿기: ',cl,h('input',{type:'range',min:30,max:90,step:5,value:P.conf,style:'padding:0',oninput:e=>{P.conf=+e.target.value;cl.textContent=P.conf+'%';save();}})),h('p',{class:'note'},'카메라로 실행할 때 쓰여요. 낮추면 잘못 알아보고, 높이면 못 알아볼 수 있어요.')))],
+        ['AI가 틀린 순간',()=>h('div',{class:'panel'},h('p',{style:'margin-bottom:10px'},'멀리서, 옆으로, 비슷한 물건으로 시험해 봐요. 왜 틀렸을까요?'),errs.el,m3)]]),
+      h('div',{class:'stack'},stage,ctl.el,stat)));
 }
 
 /* 포스터 */
@@ -908,12 +986,12 @@ function poster(){
   const g=S.g5,p=g.po,cv=h('canvas',{class:'poster',role:'img','aria-label':'만들고 있는 캠페인 포스터'});const re=()=>drawPoster(cv,p);
   const form=live(()=>h('div',{class:'stack'},field('모둠 이름',p,'team',{max:12,on:re}),field('구호 (짧고 외치기 쉽게)',p,'slogan',{max:30,ph:'예) 식탁 위엔 밥만, 폰은 잠깐 안녕',on:re}),
     h('fieldset',{},h('legend',{},'떠오르지 않으면 골라서 고쳐 써요'),h('div',{class:'chips'},HABITS.map(x=>chip(x[2],p.slogan===x[2],()=>{p.slogan=x[2];p.how=x[1];save();form.redraw();re();})))),
-    field('실천 방법',p,'how',{max:50,ph:'예) 밥 먹을 때는 화면을 끄고 가족과 이야기하기',on:re}),
-    h('fieldset',{},h('legend',{},'그림'),h('div',{class:'chips'},ARTS.map((a,i)=>chip(a,p.art===i,()=>{p.art=i;save();form.redraw();re();})))),
-    h('fieldset',{},h('legend',{},'색'),h('div',{class:'row'},THEMES.map((t,i)=>h('button',{class:'sw','data-k':t[0],style:'background:'+t[1],'aria-label':t[0],'aria-pressed':String(p.theme===i),onclick:()=>{p.theme=i;save();form.redraw();re();}})))),
-    btn('포스터 그림으로 저장',()=>{re().then(()=>cv.toBlob(b=>{const u=URL.createObjectURL(b);h('a',{href:u,download:'디지털웰빙_포스터.png'}).click();setTimeout(()=>URL.revokeObjectURL(u),3000);}));},'go')));
+    field('실천 방법',p,'how',{max:50,ph:'예) 밥 먹을 때는 화면을 끄고 가족과 이야기하기',on:re})));
+  const look=live(()=>h('div',{class:'stack'},h('fieldset',{},h('legend',{},'그림'),h('div',{class:'chips'},ARTS.map((a,i)=>chip(a,p.art===i,()=>{p.art=i;save();look.redraw();re();})))),
+    h('fieldset',{},h('legend',{},'색'),h('div',{class:'row'},THEMES.map((t,i)=>h('button',{class:'sw','data-k':t[0],style:'background:'+t[1],'aria-label':t[0],'aria-pressed':String(p.theme===i),onclick:()=>{p.theme=i;save();look.redraw();re();}})))),
+    btn('포스터 그림으로 저장',()=>{re().then(()=>cv.toBlob(b=>{const u=URL.createObjectURL(b);h('a',{href:u,download:'디지털웰빙_포스터.png'}).click();setTimeout(()=>URL.revokeObjectURL(u),3000);}));})));
   re();
-  return h('section',{},h('h2',{},'디지털 웰빙 캠페인을 만들어요'),h('p',{class:'lead'},'누구에게 무엇을 바꾸자고 말할지 모둠에서 정하고, 한 번 들으면 기억나는 구호를 써요.'),h('div',{class:'two'},form.el,cv));
+  return h('section',{},h('h2',{},'디지털 웰빙 캠페인을 만들어요'),h('p',{class:'lead'},'누구에게 무엇을 바꾸자고 말할지 모둠에서 정하고, 한 번 들으면 기억나는 구호를 써요.'),h('div',{class:'two'},wiz('poster',[['구호',()=>form.el],['그림과 색',()=>look.el]]),cv));
 }
 function pledge5(){
   const g=S.g5,mc=h('p',{class:'msg',role:'status'});g.shown=true;save();
@@ -921,12 +999,11 @@ function pledge5(){
     h('table',{},h('thead',{},h('tr',{},[1,2,3,4,5,6,7].map(d=>h('th',{scope:'col'},d+'일')))),h('tbody',{},h('tr',{},[1,2,3,4,5,6,7].map(()=>h('td',{}))))),h('div',{class:'stamps'},g.name.trim()&&h('span',{class:'stamp',style:'color:var(--green);border-color:var(--green)'},g.name)));
   const v=live(card);const re=()=>v.redraw();
   return h('section',{},h('h2',{},'캠페인을 발표하고 약속해요'),h('p',{class:'lead'},'구호를 함께 외치고, 알리미를 시연하고, AI가 틀린 순간도 소개해요. 모둠마다 2분이에요.'),
-    h('div',{class:'row',style:'margin-bottom:28px'},btn('포스터 크게 보기',()=>{const cv=h('canvas',{class:'poster',role:'img','aria-label':'캠페인 포스터: '+g.po.slogan});drawPoster(cv,g.po);show(h('div',{class:'row'},closeBtn()),cv);},'go'),btn('AI 알리미 시연하기',()=>go(5,2,true)),codeBtn(5,mc),mc),
-    h('div',{class:'two'},h('div',{class:'stack'},h('h3',{},'일주일 실천 약속'),field('별명',g,'name',{max:12,on:re}),field('일주일 동안 지킬 약속',g,'act',{area:true,max:60,on:re}),btn('약속 카드 인쇄',()=>printEl(card()))),v.el));
+    h('div',{class:'row',style:'margin-bottom:28px'},btn('포스터 크게 보기',()=>{const cv=h('canvas',{class:'poster',role:'img','aria-label':'캠페인 포스터: '+g.po.slogan});drawPoster(cv,g.po);show(h('div',{class:'row'},closeBtn()),cv);},'go'),btn('AI 알리미 시연하기',()=>go(5,2,true)),!led_()&&codeBtn(5,mc),mc),
+    h('div',{class:'two'},h('div',{class:'stack'},h('h3',{},'일주일 실천 약속'),field('별명',g,'name',{max:12,on:re}),field('일주일 동안 지킬 약속',g,'act',{area:true,max:60,on:re}),!led_()&&btn('약속 카드 인쇄',()=>printEl(card()))),v.el));
 }
 if(DEMO){
   document.documentElement.classList.add('demo');go(+DEMO[1],+DEMO[2]);
-  addEventListener('hashchange',()=>{const m=location.hash.match(/^#demo([45])-([0-4])$/);if(m&&(+m[1]!==grade||+m[2]!==step)){if($('#dlg').open)$('#dlg').close();go(+m[1],+m[2]);}});
 }else go(0,0);
 try{held=!!room&&sessionStorage.getItem('dc-lock')===room.code;}catch(e){}
 if(held){cover();setTimeout(()=>{if(held){held=false;cover();}},8000);}
