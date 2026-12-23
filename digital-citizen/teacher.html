@@ -125,6 +125,7 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 @media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}}
 
 /* 다 함께 하기 */
+.chip:disabled{cursor:default}.chip.right{outline:4px solid var(--sun);border-color:var(--ink);font-weight:700}.chip.dim{opacity:.5}.chip em{font-style:normal;font-weight:700;margin-left:10px}
 .steps button:disabled{opacity:.4;cursor:default}.steps button:disabled:hover{background:none}
 .lock{background:var(--sun);border-radius:20px;padding:3px 14px;font-weight:600;font-size:15px}
 .cover{position:fixed;inset:0;z-index:50;background:var(--ink);color:#fff;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px;touch-action:none}
@@ -412,7 +413,7 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
-const VER='20261223-3'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+const VER='20261223-4'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
 /* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
 async function freshen(){
   if(location.protocol!=='https:')return;
@@ -494,7 +495,7 @@ function cleanCtl(v){
   v=v&&typeof v==='object'?v:{};
   const o=(x,f)=>Object.fromEntries(Object.entries(x&&typeof x==='object'?x:{}).filter(([k])=>/^[a-z0-9]{8,40}$/.test(k)).slice(0,80).map(([k,y])=>[k,f(y)]));
   const n=x=>num(x,0,9999,0)|0;
-  return {lock:v.lock===true,step:num(v.step,-1,4,-1)|0,at:num(v.at,0,1e14,0),mode:Object.hasOwn(MODES,v.mode)?v.mode:'',run:/^[a-f0-9]{8}$/.test(v.run)?v.run:'',i:num(v.i,0,7,0)|0,
+  return {lock:v.lock===true,ans:num(v.ans,0,9,0)|0,step:num(v.step,-1,4,-1)|0,at:num(v.at,0,1e14,0),mode:Object.hasOwn(MODES,v.mode)?v.mode:'',run:/^[a-f0-9]{8}$/.test(v.run)?v.run:'',i:num(v.i,0,7,0)|0,
     ph:['ask','show','end'].includes(v.ph)?v.ph:'ask',end:num(v.end,0,1e14,0),pts:o(v.pts,n),gain:o(v.gain,n),cand:o(v.cand,x=>str(x,12)),
     top:arr(v.top).slice(0,5).map(x=>[str(arr(x)[0],12),n(arr(x)[1])]),win:arr(v.win).slice(0,6).map(x=>str(x,12))};
 }
@@ -673,7 +674,7 @@ let C=cleanCtl(null),A={},frame=null;
 const STEPTAB={4:[0,0,1,1,3],5:[0,2,1,0,3]};
 const setCtl=o=>{if(!D)return setStatus('파이어베이스에 연결된 뒤 다시 눌러 주세요.');const n={...C,...o,at:Date.now()};return D.set(`rooms/${R.code}/ctl`,n).catch(e=>setStatus(dbErr(e)));};
 /* 새 활동으로 넘기면 잠그고, 자유롭게 두면 연다. 설명이 끝나면 선생님이 연다 */
-const setStep=s=>{setCtl(s<0?{step:s,lock:false}:s!==C.step?{step:s,lock:true}:{});};
+const setStep=s=>{setCtl(s<0?{step:s,lock:false,ans:0}:s!==C.step?{step:s,lock:true,ans:0}:{});};
 const lockBtn=fix=>h('div',{class:'lkb'+(C.lock?' on':'')+(fix?' fix':''),'data-fix':fix?'1':null},h('span',{role:'status'},C.lock?'학생 화면 잠김':'학생 화면 열림'),btn(C.lock?'학생 화면 열기':'학생 화면 잠그기',()=>setCtl({lock:!C.lock}),C.lock?'go':'',{'data-k':'lk'+(fix?1:0)}));
 const pname=id=>R.works[id]?cname(R.works[id]):'';
 const keyNow=()=>C.run+'-'+(C.mode==='vote'?'v':C.i);
@@ -683,10 +684,11 @@ function gotCtl(v){
   document.querySelectorAll('.lkb').forEach(e=>swap(e,lockBtn(!!e.dataset.fix)));
   if(C.step>=0&&C.step!==o.step){tab=STEPTAB[R.grade][C.step];draw();}else{const e=$('#ctl');if(e)swap(e,ctlPanel());}
   if(frame&&C.step>=0&&frame.step!==C.step){frame.step=C.step;frame.el.src=demoUrl(C.step);}
+  if(frame)viewSync();
   if(C.mode&&(C.mode!==o.mode||C.run!==o.run||C.i!==o.i||C.ph!==o.ph)){if(!o.mode||$('#dlg').querySelector('.game'))gameDlg();}
-  else if(!C.mode&&o.mode&&$('#dlg').querySelector('.game'))$('#dlg').close();
+  else if(!C.mode&&o.mode&&$('#dlg').querySelector('.game')){if(C.step>=0&&!NOVIEW[R.grade].includes(C.step))openDemo(C.step);else $('#dlg').close();}
 }
-function gotAns(v){A=v&&typeof v==='object'?v:{};const e=$('#acnt');if(e)e.textContent=acnt();}
+function gotAns(v){A=v&&typeof v==='object'?v:{};const e=$('#acnt');if(e)e.textContent=acnt();if(frame)viewSync();}
 const acnt=()=>`${C.mode==='vote'?'투표':'답'}한 학생·모둠 ${ansNow().length} / ${works().filter(w=>online(w.id)).length}`;
 function startGame(mode){
   const cand={};
@@ -694,8 +696,8 @@ function startGame(mode){
     if(Object.keys(cand).length<2){setStatus('시상식은 작품을 만든 모둠이 둘 이상일 때 열 수 있어요.');return;}}
   else if(!works().length){setStatus('학생이 한 명 이상 들어온 뒤에 시작해 주세요.');return;}
   if(!D)return setCtl({});
-  A={};audio();
-  D.set(`rooms/${R.code}/ans`,null).then(()=>setCtl({mode,lock:false,run:newId().slice(0,8),i:0,ph:'ask',end:Date.now()+(SECS[mode]||0)*1000,pts:{},gain:{},cand,top:[],win:[]})).catch(e=>setStatus(dbErr(e)));
+  audio();
+  Promise.all(Object.keys(A).filter(k=>!/^s\d$/.test(k)).map(k=>D.set(`rooms/${R.code}/ans/${k}`,null))).then(()=>setCtl({mode,lock:false,run:newId().slice(0,8),i:0,ph:'ask',end:Date.now()+(SECS[mode]||0)*1000,pts:{},gain:{},cand,top:[],win:[]})).catch(e=>setStatus(dbErr(e)));
 }
 function reveal(){
   if(C.ph!=='ask'||!C.mode)return;
@@ -732,18 +734,37 @@ function gameDlg(){
 setInterval(()=>{if(!R||!D||!SECS[C.mode]||C.ph!=='ask')return;const l=C.end-Date.now(),b=$('#tbar');if(b)b.style.width=Math.min(100,Math.max(0,l/(SECS[C.mode]*10)))+'%';if(l<=0)reveal();},250);
 /* 학생 앱을 연습 모드로 띄워 선생님이 넘기면 학생 화면도 넘어간다 */
 const demoUrl=s=>(location.protocol==='file:'?encodeURIComponent('디지털시민_활동앱.html'):'./')+`#demo${R.grade}-${s}`;
-function openDemo(){
-  const s=C.step>=0?C.step:0,el=h('iframe',{src:demoUrl(s),title:'활동 화면',allow:'camera; autoplay; fullscreen; clipboard-write',style:'width:100%;height:calc(100vh - 125px);border:0;border-radius:12px;background:#fff'});
-  frame={el,step:s};if(C.step!==s)setStep(s);
-  const d=$('#dlg');d.replaceChildren(h('div',{class:'row',style:'margin-bottom:10px'},h('strong',{style:'flex:1'},'활동을 넘기면 학생 화면도 넘어가고 잠겨요. 설명이 끝나면 화면을 열어 주세요.'),lockBtn(false),closeBtn()),el);d.showModal();
+/* 문제가 있는 활동의 문제 수, 예시를 채울 수 있는 활동, 바로 학생 작품을 볼 활동 */
+const ASK={4:{0:4},5:{1:3}},FILL={4:[1,2],5:[2,3]},NOVIEW={4:[3],5:[4]};
+const picks=()=>Object.entries(A['s'+C.step]||{}).filter(([id,x])=>R.works[id]&&x).map(([,x])=>str(x.c,40).split(','));
+const post=m=>frame&&frame.el.contentWindow&&frame.el.contentWindow.postMessage(m,'*');
+function viewBar(){
+  const s=C.step,g=R.grade,n=ASK[g][s]||0,a=C.ans;
+  return h('div',{class:'row',id:'vbar',style:'margin-bottom:10px'},
+    h('strong',{style:'flex:1;min-width:200px',role:'status'},n?(a<n?`${a+1}번에 답한 학생·모둠 ${picks().filter(p=>p[a]).length} / ${works().filter(w=>online(w.id)).length}`:'정답을 모두 보여 줬어요'):'학생이 보는 화면이에요. 여기에 쓴 것은 학생에게 보이지 않아요.'),
+    n>0&&a<n&&btn(`${a+1}번 정답 보기`,()=>{beep('딩동');setCtl({ans:a+1});},'go',{'data-k':'ans'}),n>0&&a<n-1&&btn('정답 모두 보기',()=>setCtl({ans:n}),'',{'data-k':'ansall'}),
+    FILL[g].includes(s)&&[btn('예시 채우기',()=>post({dc:'fill',on:true})),btn('비우기',()=>post({dc:'fill',on:false}))],
+    lockBtn(false),btn('학생 작품 보기',()=>$('#dlg').close()));
+}
+/* 열어 준 정답과 고른 사람 수를 선생님 화면에 보여 준다 */
+function viewSync(){
+  const e=$('#vbar');if(e)swap(e,viewBar());
+  const p=picks(),n=ASK[R.grade][C.step]||0;
+  post({dc:'ans',n:C.ans,t:Array.from({length:Math.min(n,C.ans)},(_,i)=>[0,1].map(o=>p.filter(x=>x[i]===String(o)).length))});
+}
+function openDemo(to){
+  if(!D)return setStatus('파이어베이스에 연결된 뒤 다시 눌러 주세요.');
+  const s=Number.isInteger(to)?to:C.step>=0?C.step:0,el=h('iframe',{src:demoUrl(s),title:'활동 화면',allow:'camera; autoplay; fullscreen; clipboard-write',style:'width:100%;height:calc(100vh - 125px);border:0;border-radius:12px;background:#fff'});
+  frame={el,step:s};el.addEventListener('load',()=>frame&&frame.el===el&&viewSync());if(C.step!==s)setStep(s);
+  const d=$('#dlg');d.replaceChildren(viewBar(),el);if(!d.open)d.showModal();
 }
 $('#dlg').addEventListener('close',()=>{if(frame){frame=null;$('#dlg').replaceChildren();}});
-addEventListener('message',e=>{if(!frame||e.source!==frame.el.contentWindow||!e.data||e.data.dc!=='step')return;const s=e.data.step;if(Number.isInteger(s)&&s>=0&&s<=4&&s!==frame.step){frame.step=s;setStep(s);}});
+addEventListener('message',e=>{if(!frame||e.source!==frame.el.contentWindow||!e.data||e.data.dc!=='step')return;const s=e.data.step;if(Number.isInteger(s)&&s>=0&&s<=4){if(s!==frame.step){frame.step=s;setStep(s);}else viewSync();}});
 function ctlPanel(){
   const N=STEPNAMES[R.grade];
   return h('section',{id:'ctl',class:'panel',style:'margin-bottom:22px'},
-    h('h3',{},'학생 화면 함께 넘기기'),h('p',{class:'note',style:'margin:2px 0 10px'},C.step<0?(C.lock?'학생 화면을 열면 학생이 활동을 자유롭게 넘겨요.':'지금은 학생이 자유롭게 넘겨요.')+' 활동을 누르면 모두 그 화면으로 와요.':`모두 “${C.step+1}. ${N[C.step]}” 화면에 맞춰져 있어요. 학생은 다른 활동으로 넘어갈 수 없어요.`,' 새 활동으로 넘기면 학생 화면이 잠겨요. 설명이 끝나면 오른쪽 아래 “학생 화면 열기”를 누르세요.'),
-    h('div',{class:'chips'},chip('자유롭게',C.step<0,()=>setStep(-1)),N.map((x,i)=>chip(`${i+1}. ${x}`,C.step===i,()=>setStep(i))),btn('활동 화면 띄우기',openDemo,'small')),
+    h('h3',{},'학생 화면 함께 넘기기'),h('p',{class:'note',style:'margin:2px 0 10px'},C.step<0?(C.lock?'학생 화면을 열면 학생이 활동을 자유롭게 넘겨요.':'지금은 학생이 자유롭게 넘겨요.')+' 활동을 누르면 모두 그 화면으로 오고, 선생님 화면에도 떠요.':`모두 “${C.step+1}. ${N[C.step]}” 화면에 맞춰져 있어요. 학생은 다른 활동으로 넘어갈 수 없어요.`,' 새 활동으로 넘기면 학생 화면이 잠겨요. 설명이 끝나면 오른쪽 아래 “학생 화면 열기”를 누르세요.'),
+    h('div',{class:'chips'},chip('자유롭게',C.step<0,()=>setStep(-1)),N.map((x,i)=>chip(`${i+1}. ${x}`,C.step===i,()=>NOVIEW[R.grade].includes(i)?setStep(i):openDemo(i))),C.step>=0&&btn('활동 화면 띄우기',()=>openDemo(),'small')),
     h('h3',{style:'margin:18px 0 10px'},'다 함께 놀이'),
     C.mode?h('div',{class:'row'},h('strong',{},modeName(C.mode,R.grade)+' 하는 중'),btn('놀이 화면 열기',gameDlg,'go'),btn('놀이 끝내기',stopGame)):h('div',{class:'row'},Object.keys(MODES).map(m=>btn(modeName(m,R.grade),()=>startGame(m)))));
 }
