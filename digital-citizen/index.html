@@ -189,6 +189,15 @@ button.opt:disabled,button.ln:disabled{cursor:default}
 .ht{flex:1;min-width:0}.ht h2{font-size:clamp(28px,3vw,38px)}.ht>p{color:var(--soft);margin-top:2px}
 .acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
 .acts .btn{min-height:60px;font-size:20px;padding:6px 24px;border-radius:14px}
+/* 설명 그림이 크게 보이도록 제목 줄을 줄인다. 이름은 위쪽 탭에 있다 */
+#head.sm{align-items:center;padding:8px 0}.sm h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sm .segs{margin-top:0}.sm .acts .btn{min-height:50px}
+.segs:empty{display:none}
+.pgs{display:inline-flex;flex-wrap:wrap;gap:4px;margin-right:8px}
+.pgs button{border:0;background:none;color:var(--soft);min-height:44px;padding:2px 14px;border-radius:22px;font-weight:600}
+.pgs button:hover{background:#c9d5e8}
+.pgs [aria-current]{background:var(--ink)!important;color:#fff}
+.sl{display:block;max-width:100%;max-height:100%;margin:0 auto;border-radius:14px}
+.fit #stage:has(.sl){padding-bottom:14px}
 .segs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .seg{display:inline-flex;background:#c9d5e8;border-radius:12px;padding:3px}
 .seg button{border:0;background:none;border-radius:10px;min-height:44px;padding:2px 18px;font-weight:600}
@@ -455,7 +464,7 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
-const VER='20261223-6'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+const VER='20261223-7'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
 /* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
 async function freshen(){
   if(location.protocol!=='https:')return;
@@ -540,7 +549,7 @@ function cleanCtl(v){
   v=v&&typeof v==='object'?v:{};
   const o=(x,f)=>Object.fromEntries(Object.entries(x&&typeof x==='object'?x:{}).filter(([k])=>/^[a-z0-9]{8,40}$/.test(k)).slice(0,80).map(([k,y])=>[k,f(y)]));
   const n=x=>num(x,0,9999,0)|0;
-  return {tab:num(v.tab,0,8,0)|0,who:str(v.who,12),lock:v.lock===true,ans:num(v.ans,0,9,0)|0,step:num(v.step,-1,4,-1)|0,at:num(v.at,0,1e14,0),mode:Object.hasOwn(MODES,v.mode)?v.mode:'',run:/^[a-f0-9]{8}$/.test(v.run)?v.run:'',i:num(v.i,0,7,0)|0,
+  return {tab:num(v.tab,0,8,0)|0,pg:num(v.pg,0,9,0)|0,who:str(v.who,12),lock:v.lock===true,ans:num(v.ans,0,9,0)|0,step:num(v.step,-1,4,-1)|0,at:num(v.at,0,1e14,0),mode:Object.hasOwn(MODES,v.mode)?v.mode:'',run:/^[a-f0-9]{8}$/.test(v.run)?v.run:'',i:num(v.i,0,7,0)|0,
     ph:['ask','show','end'].includes(v.ph)?v.ph:'ask',end:num(v.end,0,1e14,0),pts:o(v.pts,n),gain:o(v.gain,n),cand:o(v.cand,x=>str(x,12)),
     top:arr(v.top).slice(0,5).map(x=>[str(arr(x)[0],12),n(arr(x)[1])]),win:arr(v.win).slice(0,6).map(x=>str(x,12))};
 }

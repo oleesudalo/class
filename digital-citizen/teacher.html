@@ -189,6 +189,15 @@ button.opt:disabled,button.ln:disabled{cursor:default}
 .ht{flex:1;min-width:0}.ht h2{font-size:clamp(28px,3vw,38px)}.ht>p{color:var(--soft);margin-top:2px}
 .acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
 .acts .btn{min-height:60px;font-size:20px;padding:6px 24px;border-radius:14px}
+/* 설명 그림이 크게 보이도록 제목 줄을 줄인다. 이름은 위쪽 탭에 있다 */
+#head.sm{align-items:center;padding:8px 0}.sm h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sm .segs{margin-top:0}.sm .acts .btn{min-height:50px}
+.segs:empty{display:none}
+.pgs{display:inline-flex;flex-wrap:wrap;gap:4px;margin-right:8px}
+.pgs button{border:0;background:none;color:var(--soft);min-height:44px;padding:2px 14px;border-radius:22px;font-weight:600}
+.pgs button:hover{background:#c9d5e8}
+.pgs [aria-current]{background:var(--ink)!important;color:#fff}
+.sl{display:block;max-width:100%;max-height:100%;margin:0 auto;border-radius:14px}
+.fit #stage:has(.sl){padding-bottom:14px}
 .segs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .seg{display:inline-flex;background:#c9d5e8;border-radius:12px;padding:3px}
 .seg button{border:0;background:none;border-radius:10px;min-height:44px;padding:2px 18px;font-weight:600}
@@ -2778,7 +2787,7 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
-const VER='20261223-6'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+const VER='20261223-7'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
 /* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
 async function freshen(){
   if(location.protocol!=='https:')return;
@@ -2863,7 +2872,7 @@ function cleanCtl(v){
   v=v&&typeof v==='object'?v:{};
   const o=(x,f)=>Object.fromEntries(Object.entries(x&&typeof x==='object'?x:{}).filter(([k])=>/^[a-z0-9]{8,40}$/.test(k)).slice(0,80).map(([k,y])=>[k,f(y)]));
   const n=x=>num(x,0,9999,0)|0;
-  return {tab:num(v.tab,0,8,0)|0,who:str(v.who,12),lock:v.lock===true,ans:num(v.ans,0,9,0)|0,step:num(v.step,-1,4,-1)|0,at:num(v.at,0,1e14,0),mode:Object.hasOwn(MODES,v.mode)?v.mode:'',run:/^[a-f0-9]{8}$/.test(v.run)?v.run:'',i:num(v.i,0,7,0)|0,
+  return {tab:num(v.tab,0,8,0)|0,pg:num(v.pg,0,9,0)|0,who:str(v.who,12),lock:v.lock===true,ans:num(v.ans,0,9,0)|0,step:num(v.step,-1,4,-1)|0,at:num(v.at,0,1e14,0),mode:Object.hasOwn(MODES,v.mode)?v.mode:'',run:/^[a-f0-9]{8}$/.test(v.run)?v.run:'',i:num(v.i,0,7,0)|0,
     ph:['ask','show','end'].includes(v.ph)?v.ph:'ask',end:num(v.end,0,1e14,0),pts:o(v.pts,n),gain:o(v.gain,n),cand:o(v.cand,x=>str(x,12)),
     top:arr(v.top).slice(0,5).map(x=>[str(arr(x)[0],12),n(arr(x)[1])]),win:arr(v.win).slice(0,6).map(x=>str(x,12))};
 }
@@ -3004,17 +3013,74 @@ function start(){
       h('form',{class:'row',style:'align-items:flex-end',onsubmit:e=>{e.preventDefault();const c=F1.code.replace(/\D/g,'');if(c.length!==6){m2.textContent='방 번호는 숫자 6자리예요.';return;}open(c);}},
         h('div',{style:'flex:1;min-width:200px'},field('다른 컴퓨터에서 만든 방 번호',F1,'code',{max:7,ph:'숫자 6자리'})),h('button',{class:'btn'},'방 열기')),m2)));
 }
+/* ---------- 설명 화면: 수업 순서마다 보여 줄 장. 숫자는 slides 폴더의 그림, L은 활동, ban은 우리 반 헌장, pl은 학생 약속 ---------- */
+const PAGES={4:[[1,2,3,'L'],['L'],[6,'L',7],[8,9,10,11,'L'],['L'],[14,15,'L'],[17,'L','ban'],['L'],[19,'L']],
+  5:[[1,2,3,'L'],['L'],[6,7,'L'],[8,9,'L'],['L'],[11,'L',13,'L',14,'L'],[15,'L'],[17,'L',18,'pl'],['L']]};
+const INTRO={4:{quiz:5,hunt:13},5:{quiz:5,hunt:10}};
+const SLIDES={4:{1:'우리가 만드는 디지털 시민 헌장',2:'수업 시작 전, 우리의 약속. 선생님이 말하기 전까지는 터치 금지! 1. 손을 들고 허락을 받은 후 말해요. 2. 꼭 필요한 말인지 생각해요. 3. 화장실, 물은 쉬는 시간에. 4. 불필요한 이야기는 금지.',3:'오늘 할 일: 생각하기, 쓰기, 노래 만들기, 발표하기',5:'스피드 퀴즈 놀이 방법',6:'단체 대화방에 친구의 웃긴 사진이 있어요. 다른 방에도 올리고 싶어요.',7:'네 가지 상황에 숨은 말: 초상권, 출처, 오해, 저작권',8:'헌장은 함께 정한 중요한 약속이에요',9:'우리 모둠은 어떤 약속을 맡을까요?',10:'이렇게 이어 쓰면 약속이 돼요',11:'하지 말자를 이렇게 하자로 바꿔요',13:'찾아라! 위험한 곳 놀이 방법',14:'코딩은 순서와 반복이에요',15:'어떤 노래에 가사를 붙일까요?',17:'발표는 이렇게 해요',19:'오늘부터 내가 꼭 지킬 약속은 무엇인가요?'},
+  5:{1:'핸드폰 멈춤 AI 알리미 만들기',2:'수업 시작 전, 우리의 약속. 선생님이 말하기 전까지는 터치 금지! 1. 손을 들고 허락을 받은 후 말해요. 2. 꼭 필요한 말인지 생각해요. 3. 화장실, 물은 쉬는 시간에. 4. 불필요한 이야기는 금지.',3:'오늘 할 일: 돌아보기, 이해하기, 코딩하기, 알리기',5:'스피드 퀴즈 놀이 방법',6:'어제 하루, 언제 핸드폰을 가장 오래 봤나요?',7:'디지털 웰빙은 내가 기기의 주인이 되는 거예요',8:'AI는 사진을 많이 보고 배워요',9:'AI의 답은 정답이 아니라 추측이에요',10:'찾아라! 이상한 곳 놀이 방법',11:'만약 ~라면, 아니면으로 결정해요',13:'AI를 헷갈리게 해 보세요',14:'확신 기준을 바꾸면 무엇이 달라질까요?',15:'한 번 들으면 기억나는 구호',17:'2분 발표, 이렇게 해요',18:'일주일 동안 나는 무엇을 지킬까요?'}};
+/* 진행 메모: 숫자는 설명 그림, 글자는 활동(순서 번호와 장 번호) */
+const MIN={4:[5,6,8,17,5,19,14,0,4],5:[5,6,7,9,5,25,11,12,0]};
+const GAMENOTE=['“시작하기”를 누르면 학생 화면이 저절로 열려요.','시간이 지나면 정답이 저절로 나와요. 까닭을 한마디로 짚고 “다음 문제”를 눌러요.','시간이 모자라면 중간에 다음 순서를 눌러도 돼요.'];
+const JOINNOTE=['모둠에 기기 1대면 모둠 이름으로 들어와요. 진짜 이름은 쓰지 않게 해 주세요.','“방이 없어요”가 나오면 번호를 다시 확인하고, 그래도 안 되면 두 화면을 새로고침해요.','화면의 이름을 누르면 그 학생을 내보낼 수 있어요.'];
+const RULE=['맨 위 “터치 금지!”는 다 같이 큰 소리로 읽어요.','수업 중에 어수선해지면 번호로 짚어 줘요. “약속 1번!”'];
+const NOTES={4:{1:['처음 만나는 반이니 1~2분만 짧게 자기소개를 해요.','말하기: “오늘은 우리 반이 온라인에서 지킬 약속을 직접 만들고, 그 약속을 아는 노래에 붙여 신나게 불러 볼 거예요.”'],2:RULE,3:['전체 흐름만 짚고 바로 넘어가요.','쉬는 시간이 있다면 헌장 쓰기가 끝난 36분쯤에 쉬고, “찾아라!”로 다시 시작하면 좋아요.'],
+  '0-3':JOINNOTE,'1-0':GAMENOTE,6:['다 같이 손들기로 풀어요. 답은 “나”, 사진 속 친구에게는 초상권이 있어요.','발문: “사진 속 친구라면 기분이 어떨까요?”','발문: “비슷한 일을 겪은 적 있나요?” (이름은 말하지 않게 해요)'],'2-1':['짝과 이야기하며 네 상황을 풀게 해요(4분).','다 고르면 정답을 한 문제씩 열어요.'],7:['한 카드씩 “어느 상황이었죠?” 하고 물으며 정리해요.','초상권: 친구 사진 / 출처: “내일 학교 쉰대!” / 오해: “헐ㅋㅋ” / 저작권: 발표 자료 그림'],
+  8:['디지털 시민과 헌장의 뜻을 짧게 설명해요. 우리나라에는 “어린이헌장”도 있어요.','강조: “선생님이 정해 주는 규칙이 아니라 여러분이 직접 정합니다.”'],9:['모둠마다 주제를 하나씩 맡아요. 겹치지 않게 가위바위보로 정해요.','모둠이 6개보다 많으면 같은 주제를 맡고, 약속은 서로 다르게 써요.'],10:['문장 틀을 큰 소리로 함께 읽고, 예시를 읽어요.','발문: “왜 까닭까지 쓸까요?” 까닭을 알면 더 잘 지키게 돼요.','“우리는, 때, 왜냐하면, 때문입니다”는 앱이 붙여 줘요. 또 쓰지 않게 알려 주세요.'],11:['왼쪽을 먼저 읽고, 오른쪽으로 바꾸면 무엇이 달라지는지 물어요.','핵심: 무엇을 하면 되는지 알 수 있어야 지킬 수 있어요.'],
+  '3-4':['약속 1과 약속 2를 나누어 맡겨 모두 참여하게 해요(11분).','막히면 “언제 이런 일이 생겨?”부터 물어요.','학생 작품에서 아직 비어 있는 모둠을 먼저 도와줘요. 시간이 부족하면 약속을 1개만 써도 돼요.'],'4-0':['정답이 나오면 “왜 여기를 골라야 할까요?” 하고 한 명에게만 물어요.',...GAMENOTE],
+  14:['순차: 위에서 아래로 차례대로 / 반복: 같은 것을 여러 번.','손뼉 “짝짝”을 2번 치고 아는 노래 한 줄을 불러요. 숫자를 바꾸면 무엇이 달라지는지 몸으로 해 봐요.','발문: “아기상어에서 똑같이 되풀이되는 말은 무엇이죠?”'],15:['세 노래를 한 소절씩 불러 보고 모둠마다 하나를 골라요.','아기상어가 가장 쉬워요. 징글벨은 네 줄을 모두 써야 해서 잘하는 모둠에게 권해요.','발문: “다른 사람의 노래를 마음대로 써도 될까요?” 세 곡은 아주 오래된 노래예요. 요즘 노래는 만든 사람의 허락이 필요해요.'],'5-2':['처음 3분은 “예시 보기”를 누르고 노래를 틀어 다 같이 불러 봐요. 그다음 학생 화면을 열어요(15분).','막히는 모둠은 “예시 가사로 빈칸 채우기”를 누르고 한 줄만 바꾸게 해요.','글자 수가 조금 안 맞아도 괜찮아요. 앱은 멜로디만 들려주고 노래는 아이들이 불러요.','빨리 끝난 모둠: 동작 만들기, 손뼉 장단 넣기, 빠르기를 “신나게”로 바꾸기'],
+  17:['모둠당 약 2분이에요.','제안은 “~하면 더 좋겠어요”로 말하게 해요.'],'6-1':['학생 화면을 열면 듣는 모둠이 칭찬과 제안을 쓸 수 있어요.','헌장을 읽은 뒤 “노래 틀기”를 눌러 함께 불러요. 듣는 모둠도 손뼉으로 함께해요.','아이들 발표 영상을 인터넷에 올리는 것은 피해 주세요.'],'6-2':['다 함께 한 목소리로 읽어요.','“인쇄하기”로 뽑아 담임 선생님께 드리면 교실에 붙일 수 있어요.'],'7-0':['시간이 남을 때만 해요. 안 할 때는 다음 순서를 눌러요.'],19:['고른 까닭을 짝에게 말하고, 두세 명만 발표해요.'],'8-1':['마무리 말: “오늘 여러분은 약속을 스스로 만들었어요. 스스로 만든 약속을 지키는 사람이 디지털 시민이에요.”','수업 뒤: 필요 없어진 방은 “방 목록”에서 지워요.']},
+5:{1:['시작 전에 학생 기기 1대로 카메라가 되는지 확인해요. 안 되면 “연습 모드”로 해요.','말하기: “오늘은 핸드폰을 너무 오래 보면 알려 주는 AI를 직접 만들어 볼 거예요.”'],2:RULE,3:['전체 흐름만 짚고 바로 넘어가요.','쉬는 시간이 있다면 “찾아라!”가 끝난 32분쯤이 좋아요.','코딩이 가장 밀리기 쉬워요. 57분쯤에는 캠페인으로 넘어가 주세요.'],
+  '0-3':JOINNOTE,'1-0':GAMENOTE,6:['손을 들지 않고 눈을 감고 떠올리게 해요. 친구와 비교하지 않아요.','핸드폰이 없는 학생도 있으니 “태블릿, 컴퓨터, 텔레비전도 괜찮아요”라고 말해 주세요.'],7:['뜻을 설명하고, 답은 선생님에게도 보이지 않는다고 알려 주세요. 그래야 솔직하게 답해요.','점수를 매기는 검사가 아니에요.'],'2-2':['6문항에 답하고 바꾸고 싶은 습관 하나를 골라요(5분).'],
+  8:['사람이 강아지를 배우는 것과 비교해요. “여러 강아지를 봤기 때문에 처음 보는 강아지도 알아보죠?”','많이 보고, 공통점을 찾고, 추측하는 과정을 “학습”이라고 해요.'],9:['그래프의 숫자는 설명을 위해 만든 예시예요.','발문: “60%면 믿어도 될까요?”','발문: “가장 헷갈린 물건은? 왜 그럴까요?” 리모컨. 모양과 크기가 비슷해서.'],'3-2':['3문제를 풀고(3분) 정답을 하나씩 열어요.'],'4-0':['AI의 답도 틀릴 수 있다는 것을 놀이로 확인해요. 마지막 글에서는 고쳐야 할 디지털 습관을 찾아요.','정답이 나오면 “왜 여기를 골라야 할까요?” 하고 한 명에게만 물어요.',...GAMENOTE],
+  11:['코딩에서 이것을 “조건”이라고 해요.','몸으로 해 보기: 선생님이 핸드폰을 들면 “잠깐!”, 내리면 “좋아요!”를 외쳐요.','“계속 반복하기”가 있어야 계속 지켜볼 수 있어요.'],'5-1':['말하기 블록 하나를 넣고 실행하는 것까지는 다 함께 해요. 그다음 학생 화면을 열어요(14분).','카메라를 처음 켜면 AI를 불러오는 데 시간이 걸려요. 느리거나 막히면 “연습 모드로 실행”을 써요.','카메라 영상은 저장하거나 보내지 않아요.','도전: 소리나 화면 색 블록을 넣어 더 눈에 띄게 만들기'],13:['비슷한 물건: 필통, 지갑, 계산기, 리모컨','AI가 하나도 틀리지 않아도 괜찮아요. “언제 잘 맞혔는지”를 말하게 해요.'],'5-3':['2~3명이 함께 실험하고 “3. AI가 틀린 순간”에 기록해요(5분).','카메라 없이 하는 모둠은 다른 모둠의 실험을 함께 보고 기록해요.'],14:['발문: “알리미에는 어느 쪽이 더 좋을까요?” 정답은 없어요. 까닭을 말하게 해요.','“병을 찾는 AI라면요?”처럼 상황이 바뀌면 기준도 달라질 수 있어요.'],'5-5':['“2. 시험하기”의 막대를 30%와 90%로 바꿔 비교해요(3분). 카메라로 실행할 때만 차이가 보여요.'],
+  15:['왼쪽과 오른쪽을 번갈아 읽고 무엇이 다른지 물어요.','남을 혼내는 말보다 함께 하자는 말이 좋아요.'],'6-1':['누구에게 말할지 먼저 정해요. 예) 동생, 부모님, 우리 반 (9분)','떠오르지 않으면 앱의 예시 구호를 골라 고쳐 써요.','시간이 부족하면 구호만 쓰고 그림과 색은 처음 그대로 둬요.'],17:['모둠당 2분이에요. 모둠이 많으면 구호와 시연만 하고 1분으로 줄여요.'],'7-1':['알리미 시연은 학생 기기를 TV 앞으로 가져오거나 연습 모드로 보여 줘요.'],18:['지킬 수 있을 만큼 작게 정하게 해요. 예) “밥 먹을 때만 끄기”','하루를 못 지켜도 다음 날 다시 하면 된다고 말해 줘요.'],'7-3':['학생 화면을 열고 약속을 쓰게 해요(3분).','마무리 말: “AI 알리미보다 더 좋은 알리미는 내 마음속 약속이에요.”'],'8-0':['시간이 남을 때만 해요.','수업 뒤: 필요 없어진 방은 “방 목록”에서 지워요.']}};
+const pages=()=>PAGES[R.grade][C.tab],pgNo=()=>Math.min(C.pg,pages().length-1),page=()=>pages()[pgNo()],isSlide=()=>typeof page()==='number',live1=()=>page()==='L';
+/* 설명으로 넘기면 학생 화면을 잠근다 */
+function goPage(p){if(p===pgNo()||p<0||p>=pages().length)return;stopMusic();setCtl({pg:p,lock:true});}
+const pgName=(p,i)=>typeof p==='number'?`설명 ${pages().slice(0,i+1).filter(x=>typeof x==='number').length}`:p==='ban'?'우리 반 헌장':p==='pl'?'학생 약속':C.tab===0?'방 번호':pages().filter(x=>x==='L').length>1?`활동 ${pages().slice(0,i+1).filter(x=>x==='L').length}`:'활동';
+/* 이 순서 안의 다음 장, 마지막이면 다음 순서로 */
+function nextBtn(cls){
+  const i=pgNo()+1,p=pages()[i];
+  if(p!==undefined)return btn(p==='L'?(C.tab===0?'방 번호 보기':'활동하기'):p==='ban'?'우리 반 헌장 보기':p==='pl'?'약속 쓰기':isSlide()?'다음':'다음 설명',()=>goPage(i),cls,{'data-k':'next'});
+  const t=flow()[C.tab+1];return t&&btn('다음: '+t[1],()=>goTab(C.tab+1),cls,{'data-k':'next'});
+}
+const pagesEl=()=>pages().length>1&&h('div',{class:'pgs',role:'group','aria-label':'이 순서의 화면'},pages().map((p,i)=>h('button',{type:'button','aria-current':i===pgNo()?'step':null,'data-k':'p'+i,onclick:()=>goPage(i)},pgName(p,i))));
+const slideUrl=n=>(location.protocol==='file:'?site:'./')+`slides/${R.grade}-${n}.webp?v=${VER}`;
+const slideEl=n=>h('img',{class:'sl',src:slideUrl(n),alt:SLIDES[R.grade][n]});
+function preload(){Object.keys(SLIDES[R.grade]).forEach(n=>{new Image().src=slideUrl(n);});}
+/* 진행 메모는 따로 뜨는 작은 창이라 TV에 비치지 않게 옮겨 둘 수 있다 */
+let memo=null;
+function openMemo(){
+  memo=window.open('','dc-memo','width=460,height=680');
+  if(!memo){setStatus('메모 창이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요.');return;}
+  memo.document.title='진행 메모';memo.document.documentElement.lang='ko';memo.document.body.style.cssText='margin:0;padding:22px 24px;font:19px/1.6 "Malgun Gothic",sans-serif;color:#20264d;background:#fff;word-break:keep-all';
+  drawMemo();memo.focus();
+}
+function drawMemo(){
+  if(!memo||memo.closed||!R)return;
+  const s=page(),g=R.grade,L=NOTES[g][isSlide()?s:C.tab+'-'+pgNo()]||[],m=MIN[g][C.tab],past=MIN[g].slice(0,C.tab).reduce((a,b)=>a+b,0);
+  memo.document.body.replaceChildren(h('p',{style:'margin:0;color:#545c82'},`${flow()[C.tab][1]} ${m?`(${m}분, 시작하고 ${past}분쯤)`:'(시간이 남을 때)'}`),h('h1',{style:'font-size:25px;line-height:1.35;margin:4px 0 14px'},isSlide()?SLIDES[g][s].split('.')[0]:pages().length>1?pgName(s,pgNo()):flow()[C.tab][1]),h('ul',{style:'margin:0;padding-left:22px'},L.map(x=>h('li',{style:'margin-bottom:10px'},x))));
+}
+/* 리모컨과 화살표: 설명 화면과 놀이 결과에서만 넘어간다. 활동 중에는 실수로 넘어가지 않게 둔다 */
+addEventListener('keydown',e=>{
+  if(!R||!$('#head')||$('#dlg').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  const f=['ArrowRight','PageDown'].includes(e.key),b=['ArrowLeft','PageUp'].includes(e.key);if(!f&&!b)return;
+  const free=isSlide()||C.tab===0||!isAct()&&(!C.mode||C.ph!=='ask');if(!free)return;
+  e.preventDefault();
+  if(b){if(isSlide()||C.tab===0)goPage(pgNo()-1);}else{const n=$('#head [data-k=next]');if(n)n.click();}
+});
 /* ---------- 수업 진행: 위쪽 순서 하나를 누르면 선생님과 학생 화면이 함께 바뀐다 ---------- */
 let C=cleanCtl(null),A={},synced=false,view='demo',shown='',frame=null,example=false;
 const OFF={mode:'',ph:'ask',i:0,gain:{},cand:{},win:[],top:[],pts:{}};
 /* 문제가 있는 활동의 문제 수, 예시를 채울 수 있는 활동, 학생 작품이 모이는 활동(part 번호), 발표하는 활동 */
 const ASK={4:{0:4},5:{1:3}},FILL={4:[1,2],5:[2,3]},WORK={4:{1:0,2:1,4:3},5:{2:1,3:0}},SHOW={4:3,5:4};
-const flow=()=>FLOW[R.grade],kind=()=>flow()[C.tab][0],isAct=()=>typeof kind()==='number',isShow=()=>kind()===SHOW[R.grade],workPart=()=>isAct()?WORK[R.grade][kind()]:undefined;
+const flow=()=>FLOW[R.grade],kind=()=>flow()[C.tab][0],isAct=()=>typeof kind()==='number',isShow=()=>live1()&&kind()===SHOW[R.grade],workPart=()=>page()==='pl'?3:isAct()?WORK[R.grade][kind()]:undefined;
 const setCtl=o=>{if(!D)return setStatus('파이어베이스에 연결된 뒤 다시 눌러 주세요.');setStatus('');const n={...C,...o,at:Date.now()};return D.set(`rooms/${R.code}/ctl`,n).catch(e=>setStatus(dbErr(e)));};
 function goTab(i){
   if(i===C.tab)return;
   if(C.mode&&C.ph!=='end'&&!confirm('놀이가 아직 끝나지 않았어요. 다른 활동으로 넘어갈까요?'))return;
-  const k=flow()[i][0],go=()=>setCtl({...OFF,tab:i,step:typeof k==='number'?k:-1,lock:true,ans:0,who:k===SHOW[R.grade]&&shows()[0]?cname(shows()[0]):''});
+  const k=flow()[i][0],go=()=>setCtl({...OFF,tab:i,pg:0,step:typeof k==='number'?k:-1,lock:true,ans:0,who:k===SHOW[R.grade]&&shows()[0]?cname(shows()[0]):''});
   pid=(shows()[0]||{}).id||'';stopMusic();go();
 }
 const pname=id=>R.works[id]?cname(R.works[id]):'';
@@ -3024,8 +3090,9 @@ const here=()=>works().filter(w=>online(w.id)).length;
 function gotCtl(v){
   const o=C,first=!synced;synced=true;C=cleanCtl(v);
   if(!v||v.tab===undefined)C.tab=Math.max(0,flow().findIndex(x=>x[0]===(C.mode||C.step)));
-  if(first||C.tab!==o.tab){view=C.lock?'demo':'work';example=false;}
+  if(first||C.tab!==o.tab||C.pg!==o.pg){view=C.lock?'demo':'work';example=false;}
   else if(o.lock&&!C.lock)view='work';
+  if(first)preload();
   paint();
 }
 function gotAns(v){A=v&&typeof v==='object'?v:{};paintHead();if(frame)viewSync();}
@@ -3086,8 +3153,10 @@ function showEl(){
 function navEl(){return h('nav',{id:'nav','aria-label':'수업 순서'},flow().map(([,n],i)=>h('button',{type:'button','aria-current':i===C.tab?'step':null,class:i<C.tab?'past':null,'data-k':'t'+i,onclick:()=>goTab(i)},h('i',{},i+1),n)));}
 function headEl(){
   const g=R.grade,k=kind(),t=C.tab,name=flow()[t][1],A_=[];let title=name,sub='',seg=null;
-  const next=cls=>t+1<flow().length&&btn('다음: '+flow()[t+1][1],()=>goTab(t+1),cls,{'data-k':'next'});
-  if(k==='join'){title='방에 들어와요';sub=works().length?`${works().length}모둠이 들어왔어요. 다 들어오면 다음을 눌러요.`:'학생이 QR을 찍거나 주소로 들어와 방 번호를 넣어요.';A_.push(next('go'));}
+  const next=nextBtn;
+  if(isSlide())A_.push(next('go'));
+  else if(page()==='ban'){title='우리 반 디지털 시민 헌장';sub='다 함께 한 목소리로 읽어요.';A_.push(ban().length>0&&btn('인쇄하기',()=>printEl(charter(ban(),'우리 반 디지털 시민 헌장'))),next('go'));}
+  else if(k==='join'){title='방에 들어와요';sub=works().length?`${works().length}모둠이 들어왔어요. 다 들어오면 다음을 눌러요.`:'학생이 QR을 찍거나 주소로 들어와 방 번호를 넣어요.';A_.push(next('go'));}
   else if(!isAct()){
     const m=k;title=modeName(m,g);
     if(!C.mode){const few=m==='vote'&&voters().length<2;sub=few?'작품을 만든 모둠이 둘 이상일 때 열 수 있어요.':'시작을 누르면 학생 화면에 바로 떠요.';A_.push(few?next('go'):btn('시작하기',()=>startGame(m),'go',{'data-k':'next'}));}
@@ -3108,18 +3177,20 @@ function headEl(){
       if(i>0)A_.unshift(btn('이전 모둠',()=>showTo(list[i-1].id)));
       A_.push(x?btn('다음 모둠: '+cname(x),()=>showTo(x.id),C.lock?'':'go',{'data-k':'next'}):next(C.lock?'':'go'));
     }else A_.push(next(C.lock?'':'go'));
-    if(w!==undefined){
+    if(w!==undefined&&!live1())sub=C.lock?sub:`약속을 쓴 학생 ${works().filter(x=>filled(x,w)).length} / ${works().length}. 카드를 누르면 크게 보여요.`;
+    else if(w!==undefined){
       const pick=(v,x)=>h('button',{type:'button','aria-pressed':String(view===v),'data-k':'v'+v,onclick:()=>{view=v;paint();}},x);
       if(view==='work'&&!C.lock)sub=`작품을 쓰기 시작한 모둠 ${works().filter(x=>filled(x,w)).length} / ${works().length}. 카드를 누르면 크게 보여요.`;
-      seg=h('div',{class:'segs'},h('div',{class:'seg',role:'group','aria-label':'선생님 화면에 볼 것'},pick('demo','활동 화면'),pick('work','학생 작품')),
-        view==='demo'?FILL[g].includes(k)&&btn(example?'예시 지우기':'예시 보기',()=>{example=!example;post({dc:'fill',on:example});paintHead();},'small',{'data-k':'ex'}):g===4&&k===1&&works().some(hasArt)&&btn('우리 반 헌장 모아 보기',()=>showCharter(ban(),'우리 반 디지털 시민 헌장'),'small'));
+      seg=[].concat(h('div',{class:'seg',role:'group','aria-label':'선생님 화면에 볼 것'},pick('demo','활동 화면'),pick('work','학생 작품')),
+        view==='demo'?FILL[g].includes(k)&&btn(example?'예시 지우기':'예시 보기',()=>{example=!example;post({dc:'fill',on:example});paintHead();},'small',{'data-k':'ex'}):null);
     }
   }
-  return h('div',{id:'head'},h('div',{class:'ht'},h('h2',{},title),h('p',{role:'status'},sub),seg),h('div',{class:'acts'},A_));
+  return h('div',{id:'head',class:isSlide()||!isAct()&&!C.mode&&INTRO[g][k]?'sm':null},h('div',{class:'ht'},h('h2',{},title),sub&&h('p',{role:'status'},sub),h('div',{class:'segs'},pagesEl(),seg)),h('div',{class:'acts'},A_));
 }
-const filled=(w,t)=>w.d&&(w.grade===4?[()=>hasArt(w),()=>hasSong(w.d),0,()=>w.d.pledge]:[()=>w.d.po.slogan.trim(),()=>w.d.prog.yes.length||w.d.prog.no.length])[t]();
+const filled=(w,t)=>w.d&&(w.grade===4?[()=>hasArt(w),()=>hasSong(w.d),0,()=>w.d.pledge]:[()=>w.d.po.slogan.trim(),()=>w.d.prog.yes.length||w.d.prog.no.length,0,()=>w.d.act.trim()])[t]();
 function introEl(m){
-  const L=m==='vote'?GAMES[R.grade].vote:m==='quiz'?[`${GAMES[R.grade].quiz.length}문제, 한 문제에 ${SECS.quiz}초`,'맞히면 10점, 빨리 맞힌 세 모둠은 점수를 더 받아요','정답이 나오기 전까지 답을 바꿀 수 있어요']:[`글 ${GAMES[R.grade].hunt.length}개, 글 하나에 ${SECS.hunt}초`,R.grade===4?'위험하거나 고쳐야 할 문장을 눌러요':'사실과 다르거나 고쳐야 할 문장을 눌러요','하나 찾을 때마다 5점, 모두 찾으면 5점 더'];
+  if(INTRO[R.grade][m])return slideEl(INTRO[R.grade][m]);
+  const L=GAMES[R.grade].vote;
   return h('ol',{class:'intro'},L.map(x=>h('li',{},x)));
 }
 function gameEl(){
@@ -3143,13 +3214,15 @@ function joinEl(){
     h('details',{},h('summary',{},'방에 못 들어오는 학생의 작품 코드로 받기'),h('div',{class:'panel',style:'max-width:760px'},h('p',{class:'note',style:'margin-bottom:10px'},'학생이 발표 단계에서 “작품 코드 복사”를 눌러 보내 준 코드를 붙여 넣으세요.'),ta,h('div',{class:'row',style:'margin-top:10px'},btn('작품 추가',()=>{
       try{const w=dec(ta.value);if(w.grade!==R.grade){cm.textContent=`${w.grade}학년 작품이에요. 이 방은 ${R.grade}학년 방이에요.`;return;}if(!D){cm.textContent='파이어베이스에 연결된 뒤 다시 눌러 주세요.';return;}D.set(`rooms/${R.code}/works/${w.id}`,{...pack(w),code:true,at:D.m.serverTimestamp()}).then(()=>{ta.value='';cm.textContent=`${cname(w)}의 작품을 추가했어요.`;}).catch(e=>cm.textContent=dbErr(e));}catch(e){cm.textContent='코드를 읽을 수 없어요. DC.부터 끝까지 모두 복사했는지 확인하세요.';}}),cm))));
 }
-const demoOn=()=>isAct()&&!isShow()&&(workPart()===undefined||view==='demo');
+const demoOn=()=>isAct()&&live1()&&!isShow()&&(workPart()===undefined||view==='demo');
 function bodyKey(){
   const k=kind();
-  return k==='join'?'join':!isAct()?`g${k}-${C.mode?C.run+C.i+C.ph:''}`:isShow()?'show-'+pid:demoOn()?'demo-'+k:'work-'+k;
+  return isSlide()?'slide-'+page():page()==='ban'?'ban':k==='join'?'join':!isAct()?`g${k}-${C.mode?C.run+C.i+C.ph:''}`:isShow()?'show-'+pid:demoOn()?'demo-'+k:'work-'+k;
 }
 function bodyEl(){
   const k=kind();
+  if(isSlide())return slideEl(page());
+  if(page()==='ban')return ban().length?h('div',{class:'pres one'},charter(ban(),'우리 반 디지털 시민 헌장')):none('아직 쓴 약속이 없어요.');
   if(k==='join')return joinEl();
   if(!isAct())return C.mode?gameEl():introEl(k);
   if(isShow())return showEl();
@@ -3167,13 +3240,16 @@ function paint(force){
   if(isShow()&&!shows().some(w=>w.id===pid))pid=(shows()[0]||{}).id||'';
   swap($('#nav'),navEl());paintHead();
   const k=bodyKey();
-  if(force||k!==shown){const same=shown.split('-')[0]===k.split('-')[0];shown=k;frame=null;$('#stage').replaceChildren(bodyEl());$('#app').classList.toggle('fit',demoOn());if(!same)window.scrollTo(0,0);}
+  if(force||k!==shown){const same=shown.split('-')[0]===k.split('-')[0];shown=k;frame=null;$('#stage').replaceChildren(bodyEl());$('#app').classList.toggle('fit',demoOn()||!!$('#stage .sl'));if(!same)window.scrollTo(0,0);}
   else if(frame)viewSync();
+  drawMemo();
 }
 /* 학생 작품이 바뀌면 보이는 부분만 고친다 */
 function drawCard(id){
   if(!R||!$('#head'))return;const w=R.works[id],k=kind();
-  if(k==='join'){const n=$('#names');if(n)swap(n,namesEl());}
+  if(isSlide());
+  else if(page()==='ban')paint(true);
+  else if(k==='join'){const n=$('#names');if(n)swap(n,namesEl());}
   else if(isShow()){if(!shown.slice(5)||id===pid&&!player)paint(true);}
   else if(isAct()&&!demoOn()){const e=document.getElementById('c-'+id);if(e&&w)swap(e,card(w));else paint(true);}
   paintHead();
@@ -3183,7 +3259,7 @@ function card(w){
 }
 function roomView(){
   shown='';
-  return [h('header',{class:'top'},h('div',{class:'tr'},h('strong',{},R.label),h('span',{class:'rc'},'방 '+R.code),h('span',{id:'cnt',role:'status'}),h('span',{id:'lk',class:'lk',role:'status'}),h('button',{type:'button',onclick:exit},'방 목록')),navEl()),
+  return [h('header',{class:'top'},h('div',{class:'tr'},h('strong',{},R.label),h('span',{class:'rc'},'방 '+R.code),h('span',{id:'cnt',role:'status'}),h('span',{id:'lk',class:'lk',role:'status'}),h('button',{type:'button',onclick:openMemo},'진행 메모'),h('button',{type:'button',onclick:exit},'방 목록')),navEl()),
     h('p',{id:'st',class:'alert',role:'status'}),h('main',{class:'wide'},headEl(),h('div',{id:'stage'}))];
 }
 /* 확인을 마친 작품을 학생이 보내는 모양으로 되돌린다 */
