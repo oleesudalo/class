@@ -2804,7 +2804,7 @@ async function drawPoster(cv,p){
 /* ---------- 방과 작품 주고받기 (학생용과 선생님용이 함께 씀) ---------- */
 const FB={apiKey:"AIzaSyB-NVz-L1Xz3sZl07SWty6OHYOMt1TI_Eo",authDomain:"mc-ms-l3.firebaseapp.com",databaseURL:"https://mc-ms-l3-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mc-ms-l3",appId:"1:390937814807:web:e94b02477bdf27f38ff952"};
 const APP='digital-citizen'; /* 같은 데이터베이스를 쓰는 다른 수업 앱의 방과 구분하는 이름 */
-const VER='20261224-2'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
+const VER='20261224-3'; /* 고쳐서 올릴 때마다 version.json과 함께 바꾼다 */
 /* 브라우저가 기억해 둔 예전 화면이면 새 화면으로 다시 연다 */
 async function freshen(){
   if(location.protocol!=='https:')return;
@@ -3223,8 +3223,8 @@ function gameEl(){
 }
 const site=location.protocol==='https:'?new URL('./',location.href).href:'https://oleesudalo.github.io/class/digital-citizen/';
 function qrEl(){const q=qrcode(0,'M');q.addData(site+'#'+R.code);q.make();const d=h('div',{class:'qr',role:'img','aria-label':'학생용 앱으로 들어가는 QR 코드'});d.innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true});return d;}
-function namesEl(){return h('div',{id:'names',class:'names'},works().length?works().map(w=>h('button',{type:'button',class:online(w.id)?'':'off',title:'누르면 내보낼 수 있어요',onclick:()=>kick(w)},w.name,!online(w.id)&&h('small',{},'연결 끊김'))):h('p',{class:'none'},'아직 들어온 학생이 없어요.'));}
-function kick(w){
+function namesEl(){return h('div',{id:'names',class:'names'},works().length?works().map(w=>h('button',{type:'button',class:online(w.id)?'':'off',title:'누르면 내보낼 수 있어요',onclick:()=>expel(w)},w.name,!online(w.id)&&h('small',{},'연결 끊김'))):h('p',{class:'none'},'아직 들어온 학생이 없어요.'));}
+function expel(w){
   if(!confirm(`${cname(w)}을(를) 방에서 내보내고 작품도 지울까요? 되돌릴 수 없어요.`)||!D)return;
   D.m.update(D.ref('rooms/'+R.code),{['kicked/'+w.id]:true,['on/'+w.id]:null,['works/'+w.id]:null}).catch(e=>setStatus(dbErr(e)));
 }
